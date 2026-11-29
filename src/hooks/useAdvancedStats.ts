@@ -1,5 +1,5 @@
 import type { Player, Match, Team, Result, Roster, GoalEvent, Venue } from "./useFutsalData";
-import { computeNonDuplicatedAP, computeMatchAP } from "./useFutsalData";
+import { computeNonDuplicatedAP, computeMatchAP, countsForUs, isOurOwnGoal } from "./useFutsalData";
 
 // ─── Opponent Record ───
 export interface OpponentRecord {
@@ -169,7 +169,7 @@ export interface OwnGoalData { playerId: number; name: string; count: number; }
 
 export function getOwnGoalRanking(players: Player[], goalEvents: GoalEvent[]): OwnGoalData[] {
   const map = new Map<number, number>();
-  goalEvents.forEach(g => { if (g.is_own_goal && g.goal_player_id) map.set(g.goal_player_id, (map.get(g.goal_player_id) || 0) + 1); });
+  goalEvents.forEach(g => { if (isOurOwnGoal(g)) map.set(g.goal_player_id, (map.get(g.goal_player_id) || 0) + 1); });
   return [...map.entries()].map(([pid, count]) => ({ playerId: pid, name: players.find(p => p.id === pid)?.name || `#${pid}`, count })).sort((a, b) => b.count - a.count);
 }
 
@@ -410,7 +410,7 @@ export function getDeepScoutingReport(
     const mTeams = teams.filter(t => t.match_id === g.match_id);
     const ourTeamIds = new Set(mTeams.filter(t => t.is_ours).map(t => t.id));
     let ourScore = 0, oppScore = 0;
-    matchEvents.forEach(e => { if (e.is_own_goal) oppScore++; else if (ourTeamIds.has(e.team_id)) ourScore++; else oppScore++; });
+    matchEvents.forEach(e => { if (countsForUs(e, ourTeamIds)) ourScore++; else oppScore++; });
     if (ourScore - oppScore >= 3) paddingGoals++;
     else if (Math.abs(ourScore - oppScore) <= 1) clutchGoals++;
   });
@@ -445,7 +445,7 @@ export function getDeepScoutingReport(
       const mt = teams.filter(t => t.match_id === g.match_id);
       const oIds = new Set(mt.filter(t => t.is_ours).map(t => t.id));
       let os = 0, ops = 0;
-      me.forEach(e => { if (e.is_own_goal) ops++; else if (oIds.has(e.team_id)) os++; else ops++; });
+      me.forEach(e => { if (countsForUs(e, oIds)) os++; else ops++; });
       if (Math.abs(os - ops) <= 1) rc++;
     });
     return rs * 0.7 + lerp(rc, 0, 3) * 0.3;

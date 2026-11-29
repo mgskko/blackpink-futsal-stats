@@ -124,15 +124,18 @@ const MatchDetailPage = () => {
     const build = (evs: typeof matchGoalEvents) => {
       const byPlayer = new Map<string, number[]>();
       evs.forEach(g => {
-        const name = g.is_own_goal ? `${L("자책", "OG")} ${pn(g.goal_player_id)}` : pn(g.goal_player_id);
+        const name = g.is_own_goal && !g.goal_player_id ? L("상대 자책골", "Opp. own goal") : g.is_own_goal ? `${L("자책", "OG")} ${pn(g.goal_player_id)}` : pn(g.goal_player_id);
         byPlayer.set(name, [...(byPlayer.get(name) ?? []), g.quarter]);
       });
       return [...byPlayer.entries()].map(([n, qs]) => `${n} ${qs.sort((a, b) => a - b).map(q => `${q}Q`).join(", ")}`);
     };
     if (!match.has_detail_log) return { first: [] as string[], second: [] as string[] };
-    return match.is_custom
-      ? { first: build(matchGoalEvents.filter(g => g.team_id === firstTeamId)), second: build(matchGoalEvents.filter(g => g.team_id !== firstTeamId)) }
-      : { first: build(matchGoalEvents), second: [] as string[] };
+    // an own goal with a scorer counts for the other side
+    const forFirst = (g: (typeof matchGoalEvents)[number]) => {
+      const ourOg = g.is_own_goal && !!g.goal_player_id;
+      return match.is_custom ? (ourOg ? g.team_id !== firstTeamId : g.team_id === firstTeamId) : !ourOg;
+    };
+    return { first: build(matchGoalEvents.filter(forFirst)), second: build(matchGoalEvents.filter(g => !forFirst(g))) };
   })();
 
   const seekTo = (seconds: number) => {

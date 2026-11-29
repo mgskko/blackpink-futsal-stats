@@ -5,6 +5,8 @@ import type { Player } from "@/hooks/useFutsalData";
 import PlayerAvatar from "@/components/player/PlayerAvatar";
 import RatingBadge from "@/components/player/RatingBadge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import Tilt3D from "@/components/fx/Tilt3D";
+import Reveal3D from "@/components/fx/Reveal3D";
 
 export interface LeaderRow {
   player: Player;
@@ -40,12 +42,14 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
     );
 
   return (
+    <Reveal3D>
     <section className="surface overflow-hidden rounded-2xl">
       <h3 className="px-4 pt-3.5 text-[14px] font-bold" style={{ fontFamily: "inherit" }}>{title}</h3>
       {!first ? (
         <p className="px-4 py-6 text-center text-xs text-muted-foreground">{emptyText}</p>
       ) : (
         <>
+          <Tilt3D max={8}>
           <button onClick={() => navigate(`/player/${first.player.id}`)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
             <div className="relative">
               <PlayerAvatar player={first.player} size={52} ring />
@@ -57,6 +61,7 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
             </div>
             <Value r={first} big />
           </button>
+          </Tilt3D>
           <div className="divide-y divide-white/[0.05] border-t border-white/[0.05]">
             {rest.slice(0, 2).map((r, i) => (
               <button key={r.player.id} onClick={() => navigate(`/player/${r.player.id}`)} className="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-white/[0.03]">
@@ -96,5 +101,6 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
         </SheetContent>
       </Sheet>
     </section>
+    </Reveal3D>
   );
 }

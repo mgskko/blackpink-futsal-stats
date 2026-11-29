@@ -69,6 +69,8 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
   const [showAddGoal, setShowAddGoal] = useState(false);
   const [addQuarter, setAddQuarter] = useState(1);
   const [addIsOwnGoal, setAddIsOwnGoal] = useState(false);
+  /** opponent's own goal: a goal for us with no scorer of ours */
+  const [addOppOwnGoal, setAddOppOwnGoal] = useState(false);
   const [addGoalPlayerId, setAddGoalPlayerId] = useState("");
   const [addAssistPlayerId, setAddAssistPlayerId] = useState("");
   const [addTimestamp, setAddTimestamp] = useState("");
@@ -194,6 +196,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
       .sort((a, b) => b.s - a.s)[0];
     if (before) setAddQuarter(before.q);
     setAddIsOwnGoal(false);
+    setAddOppOwnGoal(false);
     setAddGoalPlayerId("");
     setAddAssistPlayerId("");
     setShowAddGoal(true);
@@ -334,11 +337,11 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
         // intrasquad: the selected scoring team; otherwise our team
         team_id: (isCustomMatch && addTeamId) || ourTeam?.id || matchTeams[0]?.id,
         quarter: addQuarter,
-        goal_player_id: addGoalPlayerId ? Number(addGoalPlayerId) : null,
-        assist_player_id: addIsOwnGoal ? null : (addAssistPlayerId && addAssistPlayerId !== "none" ? Number(addAssistPlayerId) : null),
-        is_own_goal: addIsOwnGoal,
+        goal_player_id: addOppOwnGoal ? null : addGoalPlayerId ? Number(addGoalPlayerId) : null,
+        assist_player_id: addIsOwnGoal || addOppOwnGoal ? null : (addAssistPlayerId && addAssistPlayerId !== "none" ? Number(addAssistPlayerId) : null),
+        is_own_goal: addIsOwnGoal || addOppOwnGoal,
         video_timestamp: addTimestamp || null,
-        goal_type: addGoalType || null,
+        goal_type: addOppOwnGoal ? (addGoalType || "상대 자책골") : addGoalType || null,
         assist_type: addAssistType || null,
         build_up_process: addBuildUp || null,
       });
@@ -350,7 +353,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
       invalidateAll();
       toast({ title: `${addQuarter}Q 골 기록 추가 ✅` });
       // keep the quarter selected for fast consecutive entry
-      setAddIsOwnGoal(false); setAddGoalPlayerId(""); setAddAssistPlayerId(""); setAddTimestamp("");
+      setAddIsOwnGoal(false); setAddOppOwnGoal(false); setAddGoalPlayerId(""); setAddAssistPlayerId(""); setAddTimestamp("");
       if (ytId) { setShowAddGoal(false); ytRef.current?.play(); }
       setAddTimestamp(""); setAddGoalType(""); setAddAssistType(""); setAddBuildUp("");
     } catch (err: any) {
@@ -807,10 +810,33 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                   </div>
                 )}
                 <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <p className="text-[11px] font-bold text-muted-foreground">{addIsOwnGoal ? "자책골 선수 (우리 팀)" : "득점자"}</p>
-                    <Chip tone="danger" active={addIsOwnGoal} onClick={() => { setAddIsOwnGoal(v => !v); setAddAssistPlayerId(""); }}>자책골</Chip>
+                  <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">골 종류</p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {([
+                      ["goal", "⚽ 우리 골", "primary"],
+                      ["oppOg", "🎁 상대 자책골", "neutral"],
+                      ["ourOg", "😵 우리 자책골", "danger"],
+                    ] as const).map(([k, label, tone]) => {
+                      const on = k === "goal" ? !addIsOwnGoal && !addOppOwnGoal : k === "oppOg" ? addOppOwnGoal : addIsOwnGoal;
+                      return (
+                        <Chip key={k} tone={tone} active={on} onClick={() => {
+                          setAddIsOwnGoal(k === "ourOg");
+                          setAddOppOwnGoal(k === "oppOg");
+                          setAddAssistPlayerId("");
+                          if (k === "oppOg") setAddGoalPlayerId("");
+                        }}>{label}</Chip>
+                      );
+                    })}
                   </div>
+                  {addOppOwnGoal && (
+                    <p className="mt-1.5 text-[11px] text-muted-foreground">
+                      상대 선수가 넣은 자책골로 {isCustomMatch ? "선택한 팀" : "우리 팀"} 득점에 들어갑니다. 개인 득점·도움에는 집계되지 않아요.
+                    </p>
+                  )}
+                </div>
+                {!addOppOwnGoal && (
+                <div>
+                  <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">{addIsOwnGoal ? "자책골 선수 (우리 팀)" : "득점자"}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {rosterPlayers.map(p => (
                       <Chip
@@ -830,7 +856,8 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                   </div>
                   {rosterPlayers.length === 0 && <p className="text-xs text-muted-foreground">먼저 2단계에서 명단을 등록하세요.</p>}
                 </div>
-                {!addIsOwnGoal && (
+                )}
+                {!addIsOwnGoal && !addOppOwnGoal && (
                   <div>
                     <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">도움</p>
                     <div className="flex flex-wrap gap-1.5">
@@ -852,7 +879,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                       assistType={addAssistType} setAssistType={setAddAssistType} buildUp={addBuildUp} setBuildUp={setAddBuildUp} />
                   </div>
                 </details>
-                <Button onClick={handleAddGoalRecord} disabled={saving || !addGoalPlayerId} className="h-10 w-full gradient-pink font-bold text-primary-foreground">
+                <Button onClick={handleAddGoalRecord} disabled={saving || (!addGoalPlayerId && !addOppOwnGoal)} className="h-10 w-full gradient-pink font-bold text-primary-foreground">
                   {saving ? "저장 중..." : `${addQuarter}Q 골 기록 추가`}
                 </Button>
               </div>
@@ -930,8 +957,10 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                             ▶ {formatSeconds(parseTimestamp(g.video_timestamp)!)}
                           </button>
                         )}
-                        {g.is_own_goal ? (
-                          <span className="text-destructive">자책골</span>
+                        {g.is_own_goal && !g.goal_player_id ? (
+                          <span className="font-semibold text-emerald-400">🎁 상대 자책골</span>
+                        ) : g.is_own_goal ? (
+                          <span className="text-destructive">😵 자책골 · {getPlayerName(players, g.goal_player_id!)}</span>
                         ) : (
                           <>
                             <span className="text-foreground">⚽ {g.goal_player_id ? getPlayerName(players, g.goal_player_id) : (g.video_timestamp?.startsWith("용병:") ? g.video_timestamp.replace("용병: ", "🎽 ") : "?")}</span>

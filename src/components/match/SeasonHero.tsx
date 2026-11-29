@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { CalendarClock, MapPin, Users } from "lucide-react";
 import LazyBall3D from "@/components/fx/LazyBall3D";
 import Tilt3D from "@/components/fx/Tilt3D";
@@ -48,6 +48,10 @@ function dDay(date: string) {
 /** Club record hero: win-rate ring, W/D/L split, last-5 form and the next fixture, with a live 3D ball. */
 export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
   const L = (ko: string, en: string) => (isEn ? en : ko);
+  const { scrollY } = useScroll();
+  const ballRotate = useTransform(scrollY, [0, 500], [0, 220]);
+  const ballY = useTransform(scrollY, [0, 300], [0, -26]);
+  const ballScale = useTransform(scrollY, [0, 300], [1, 1.18]);
   const decided = record.win + record.draw + record.loss;
   const winRate = decided ? Math.round((record.win / decided) * 100) : 0;
   const R = 34;
@@ -112,9 +116,11 @@ export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
           </div>
         </div>
 
-        {/* floating 3D ball */}
+        {/* floating 3D ball — rolls and lifts as the page scrolls */}
         <div className="relative -my-4 -mr-3 shrink-0" style={{ transform: "translateZ(50px)" }}>
-          <LazyBall3D size={96} spin={0.8} />
+          <motion.div style={{ rotate: ballRotate, y: ballY, scale: ballScale }}>
+            <LazyBall3D size={96} spin={0.8} />
+          </motion.div>
         </div>
       </div>
 
