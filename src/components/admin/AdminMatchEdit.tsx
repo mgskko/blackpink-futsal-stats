@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useAllFutsalData, getPlayerName } from "@/hooks/useFutsalData";
+import { useAllFutsalData, getPlayerName, useMatchQuarters } from "@/hooks/useFutsalData";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import CreatableSelect from "@/components/ui/creatable-select";
 import { MATCH_FORMATS, DEFAULT_FORMAT } from "@/lib/positions";
 import AdminQuarterEditor from "@/components/admin/AdminQuarterEditor";
 import AdminCustomQuarterEditor from "@/components/admin/AdminCustomQuarterEditor";
+import AdminPositionPanel from "@/components/admin/AdminPositionPanel";
 import AdminStep, { Chip } from "@/components/admin/AdminStep";
 import YouTubePlayer, { type YouTubeHandle } from "@/components/media/YouTubePlayer";
 import { extractYoutubeId, formatSeconds, parseTimestamp } from "@/lib/youtube";
@@ -181,6 +182,8 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
     const used = Math.max(4, ...matchGoals.map(g => g.quarter));
     return Array.from({ length: Math.min(10, used + 1) }, (_, i) => i + 1);
   })();
+
+  const matchQuartersQ = useMatchQuarters(matchId ?? 0);
 
   // ── video-synced logging ──
   const ytRef = useRef<YouTubeHandle>(null);
@@ -593,15 +596,15 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
             return (
               <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
                 <h3 className="text-sm font-bold text-primary mb-2">상대팀 연령대</h3>
-                <div className="flex gap-2">
-                  <Select value={oppTeam.age_category || ""} onValueChange={async (v) => {
+                <div className="flex flex-wrap gap-1.5">
+                  {AGE_CATEGORIES.map(a => (
+                    <Chip key={a} active={oppTeam.age_category === a} onClick={async () => {
+                      const v = a;
                     await supabase.from("teams").update({ age_category: v, original_age_desc: v }).eq("id", oppTeam.id);
                     invalidateAll();
                     toast({ title: "연령대가 수정되었습니다 ✅" });
-                  }}>
-                    <SelectTrigger className="h-8 text-xs bg-background border-border flex-1"><SelectValue placeholder="연령대 선택" /></SelectTrigger>
-                    <SelectContent>{AGE_CATEGORIES.map(a => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent>
-                  </Select>
+                    }}>{a}</Chip>
+                  ))}
                 </div>
               </div>
             );
@@ -610,22 +613,24 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
           {/* Match Format */}
           <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
             <h3 className="mb-2 text-sm font-bold text-primary">경기 포맷</h3>
-            <Select
-              value={editFormat}
-              onValueChange={async (v) => {
+            <div className="space-y-1.5">
+              {(["futsal", "soccer"] as const).map(sp => (
+                <div key={sp} className="flex flex-wrap items-center gap-1.5">
+                  <span className="w-8 text-[11px] font-bold text-muted-foreground">{sp === "futsal" ? "풋살" : "축구"}</span>
+                  {MATCH_FORMATS.filter(f => f.sport === sp).map(f => (
+                    <Chip key={f.code} active={editFormat === f.code} onClick={async () => {
+                      const v = f.code;
                 setEditFormat(v);
                 try {
-                  await supabase.from("matches").update({ match_format: v } as any).eq("id", matchId!);
+                  await supabase.from("matches").update({ match_format: v, match_type: `${v.replace(/\D/g, "")}:${v.replace(/\D/g, "")} ${MATCH_FORMATS.find(x => x.code === v)?.sport === "soccer" ? "축구" : "풋살"}` } as any).eq("id", matchId!);
                   invalidateAll();
                   toast({ title: "경기 포맷이 변경되었습니다 ✅" });
                 } catch (err: any) { toast({ title: "오류", description: err.message, variant: "destructive" }); }
-              }}
-            >
-              <SelectTrigger className="h-8 text-xs bg-background border-border"><SelectValue placeholder="포맷 선택" /></SelectTrigger>
-              <SelectContent>
-                {MATCH_FORMATS.map(f => <SelectItem key={f.code} value={f.code}>{f.ko}</SelectItem>)}
-              </SelectContent>
-            </Select>
+                    }}>{f.code.replace(/\D/g, "")}:{f.code.replace(/\D/g, "")}</Chip>
+                  ))}
+                </div>
+              ))}
+            </div>
             <p className="mt-2 text-[11px] text-muted-foreground">포맷에 따라 포지션 슬롯(피치 배치)이 달라집니다.</p>
           </div>
 
@@ -680,7 +685,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                       <span className="text-[10px] font-bold text-muted-foreground mb-1 block">{label} {team.name} ({teamRoster.length}명)</span>
                       <div className="flex flex-wrap gap-1.5">
                         {teamRoster.map(r => (
-                          <span key={r.id} className="rounded-full border border-border bg-card px-2.5 py-0.5 text-xs text-foreground">
+                          <span key={r.id} className="inline-flex items-center rounded-xl bg-background/60 py-1 pl-3 pr-1 text-[13px] font-semibold text-foreground">
                             {getPlayerName(players, r.player_id)}
                             <button type="button" onClick={() => setDeleteTarget({ type: "roster", id: r.id })} disabled={saving} className="-my-1 ml-0.5 inline-flex items-center justify-center rounded-full p-1.5 text-destructive hover:bg-destructive/15 active:scale-90 disabled:opacity-40" aria-label="명단에서 제거"><X size={12} /></button>
                           </span>
@@ -695,7 +700,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
               /* 일반 경기 */
               <div className="flex flex-wrap gap-1.5">
                 {matchRoster.map(r => (
-                  <span key={r.id} className="group relative rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs text-foreground">
+                  <span key={r.id} className="group relative inline-flex items-center rounded-xl bg-secondary/70 py-1 pl-3 pr-1 text-[13px] font-semibold text-foreground">
                     {getPlayerName(players, r.player_id)}
                     <button type="button" onClick={() => setDeleteTarget({ type: "roster", id: r.id })} disabled={saving} className="-my-1 ml-0.5 inline-flex items-center justify-center rounded-full p-1.5 text-destructive hover:bg-destructive/15 active:scale-90 disabled:opacity-40" aria-label="명단에서 제거"><X size={12} /></button>
                   </span>
@@ -721,7 +726,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                     <div className="flex flex-wrap gap-1.5">
                       {nonRosterPlayers.map(p => (
                         <button key={p.id} onClick={() => addToTeamId && handleAddPlayerToRoster(p.id, addToTeamId)} disabled={saving || !addToTeamId}
-                          className={`rounded-full border border-dashed px-2.5 py-0.5 text-xs transition-colors ${
+                          className={`min-h-9 rounded-xl border border-dashed px-3 py-1.5 text-[13px] font-semibold transition ${
                             addToTeamId ? "border-primary/30 text-primary hover:bg-primary/10" : "border-muted text-muted-foreground cursor-not-allowed"
                           }`}>
                           + {p.name}
@@ -735,7 +740,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                     <div className="flex flex-wrap gap-1.5">
                       {nonRosterPlayers.map(p => (
                         <button key={p.id} onClick={() => handleAddPlayerToRoster(p.id)} disabled={saving}
-                          className="rounded-full border border-dashed border-primary/30 px-2.5 py-0.5 text-xs text-primary hover:bg-primary/10 transition-colors">
+                          className="min-h-9 rounded-xl border border-dashed border-primary/40 px-3 py-1.5 text-[13px] font-semibold text-primary hover:bg-primary/10 active:scale-95 transition">
                           + {p.name}
                         </button>
                       ))}
@@ -763,7 +768,17 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                 />
               );
             }
-            return <AdminQuarterEditor matchId={matchId} rosterPlayerIds={[...rosterPlayerIds]} players={players} />;
+            return (
+              <div className="space-y-4">
+                <AdminQuarterEditor matchId={matchId} rosterPlayerIds={[...rosterPlayerIds]} players={players} formatCode={editFormat} />
+                {(matchQuartersQ.data?.length ?? 0) > 0 && (
+                  <div>
+                    <p className="mb-1.5 text-[12px] font-bold">세부 포지션 (프리셋으로 한 번에)</p>
+                    <AdminPositionPanel matchId={matchId} quarters={matchQuartersQ.data ?? []} players={players} formatCode={editFormat} />
+                  </div>
+                )}
+              </div>
+            );
           })()}
 
           </AdminStep>

@@ -1,7 +1,44 @@
 import { localISODate } from "@/lib/utils";
 import type { Player, Match, Roster, GoalEvent, MatchQuarter, Team, Result } from "@/hooks/useFutsalData";
-import { computeNonDuplicatedAP } from "@/hooks/useFutsalData";
+import { computeMatchAP } from "@/hooks/useFutsalData";
 import { computeDataMOM, computeDualDataMOM } from "@/hooks/useMatchAnalysis";
+import { computeSeasonRatings } from "@/hooks/useSeasonRating";
+import { sportOfMatch } from "@/lib/sport";
+
+/** Football goals are ~2x scarcer than futsal goals, so they weigh double in award scores. */
+export const SPORT_GOAL_FACTOR = { futsal: 1, soccer: 2 } as const;
+
+/** Members only: no guests, no non-members, no placeholder accounts. */
+export function awardEligible(players: Player[] = []): Player[] {
+  return (players ?? []).filter(p => p && (p as any).is_member !== false && !(p as any).is_guest && !/^용병\d*$/.test(p.name));
+}
+
+/** Sport-weighted attacking output: goals + 0.7 × assists, football ×2. */
+export function attackEquivalent(playerId: number, matches: Match[], rosters: Roster[], events: GoalEvent[]) {
+  let goals = 0, assists = 0, eq = 0;
+  matches.forEach(m => {
+    const ap = computeMatchAP(playerId, m, rosters, events);
+    const f = SPORT_GOAL_FACTOR[sportOfMatch(m)];
+    goals += ap.goals;
+    assists += ap.assists;
+    eq += (ap.goals + 0.7 * ap.assists) * f;
+  });
+  return { goals, assists, eq };
+}
+
+/** Data MOM winners per match (one per team in intrasquad games). */
+export function dataMomCounts(players: Player[], matches: Match[], teams: Team[], results: Result[], events: GoalEvent[], quarters: MatchQuarter[]) {
+  const counts = new Map<number, number>();
+  const withQ = new Set(quarters.map(q => q.match_id));
+  matches.forEach(m => {
+    if (!withQ.has(m.id)) return;
+    const ids = m.is_custom
+      ? (() => { const d = computeDualDataMOM(m.id, players, teams, events, quarters, results, m); return [d.teamA?.playerId, d.teamB?.playerId]; })()
+      : [computeDataMOM(m.id, players, teams, events, quarters, results, m)?.playerId];
+    ids.forEach(id => id != null && counts.set(id, (counts.get(id) ?? 0) + 1));
+  });
+  return counts;
+}
 
 export interface POTMWinner {
   player: Player;
@@ -9,6 +46,7 @@ export interface POTMWinner {
   assists: number;
   appearances: number;
   momCount: number;
+  rating: number;
   score: number;
   prefix: string;
   year: number;
@@ -16,7 +54,10 @@ export interface POTMWinner {
   matchCount: number;
 }
 
-/** Player of the Month winners, newest first. Shared by the Statistics archive and player trophies. */
+/**
+ * Player of the Month (newest first). A month needs ≥ 2 matches; candidates must play
+ * at least half of them. score = (month rating − 6) × 10 + attack equivalent × 1.5 + Data MOM × 4
+ */
 export function computePOTMWinners(
   players: Player[] = [],
   matches: Match[] = [],
@@ -27,38 +68,37 @@ export function computePOTMWinners(
   allQuarters: MatchQuarter[] = [],
 ): POTMWinner[] {
   const today = localISODate();
-  const memberPlayers = (players ?? []).filter(p => p && !(p as any).is_guest);
+  const elig = awardEligible(players);
   const played = (matches ?? []).filter(m => m?.date && m.date <= today);
   const months = [...new Set(played.map(m => m.date.slice(0, 7)))].sort().reverse();
 
-  return months.map(prefix => {
-    const monthMatches = played.filter(m => m.date.startsWith(prefix));
-    if (monthMatches.length < 2) return null;
-    const ids = new Set(monthMatches.map(m => m.id));
-    const monthRosters = (rosters ?? []).filter(r => ids.has(r?.match_id));
-    const monthGoalEvents = (goalEvents ?? []).filter(g => ids.has(g?.match_id));
-    const monthQuarters = (allQuarters ?? []).filter(q => ids.has(q?.match_id));
+  return months
+    .map(prefix => {
+      const monthMatches = played.filter(m => m.date.startsWith(prefix));
+      if (monthMatches.length < 2) return null;
+      const ids = new Set(monthMatches.map(m => m.id));
+      const mRosters = rosters.filter(r => ids.has(r.match_id));
+      const mEvents = goalEvents.filter(g => ids.has(g.match_id));
+      const mQuarters = allQuarters.filter(q => ids.has(q.match_id));
+      const ratings = new Map(computeSeasonRatings(players, monthMatches, mRosters, mEvents, mQuarters).map(r => [r.playerId, r.rating]));
+      const moms = dataMomCounts(players, monthMatches, teams, results, mEvents, mQuarters);
+      const minApps = Math.max(1, Math.ceil(monthMatches.length / 2));
 
-    const scored = memberPlayers.map(p => {
-      const { goals, assists } = computeNonDuplicatedAP(p.id, monthMatches, monthRosters, monthGoalEvents);
-      const appearances = [...new Set(monthRosters.filter(r => r.player_id === p.id).map(r => r.match_id))].length;
-      let momCount = 0;
-      [...new Set(monthQuarters.map(q => q.match_id))].forEach(mid => {
-        const match = monthMatches.find(m => m.id === mid);
-        if (match?.is_custom) {
-          const dual = computeDualDataMOM(mid, players, teams, goalEvents, allQuarters, results, match);
-          if ((dual.teamA && dual.teamA.playerId === p.id) || (dual.teamB && dual.teamB.playerId === p.id)) momCount++;
-        } else {
-          const mom = computeDataMOM(mid, players, teams, goalEvents, allQuarters, results, match);
-          if (mom && mom.playerId === p.id) momCount++;
-        }
-      });
-      return { player: p, goals, assists, appearances, momCount, score: (goals + assists) * 2 + momCount * 5 };
-    }).filter(s => s.appearances >= 1 && s.score > 0);
+      const scored = elig
+        .map(p => {
+          const appearances = new Set(mRosters.filter(r => r.player_id === p.id).map(r => r.match_id)).size;
+          const { goals, assists, eq } = attackEquivalent(p.id, monthMatches, mRosters, mEvents);
+          const rating = ratings.get(p.id) ?? 0;
+          const momCount = moms.get(p.id) ?? 0;
+          const score = (rating ? (rating - 6) * 10 : 0) + eq * 1.5 + momCount * 4;
+          return { player: p, goals, assists, appearances, momCount, rating, score };
+        })
+        .filter(s => s.appearances >= minApps && s.score > 0)
+        .sort((a, b) => b.score - a.score || b.rating - a.rating);
 
-    if (scored.length === 0) return null;
-    const best = scored.sort((a, b) => b.score - a.score)[0];
-    const [y, mo] = prefix.split("-");
-    return { ...best, prefix, year: Number(y), month: Number(mo), matchCount: monthMatches.length };
-  }).filter(Boolean) as POTMWinner[];
+      if (!scored.length) return null;
+      const [y, mo] = prefix.split("-");
+      return { ...scored[0], prefix, year: Number(y), month: Number(mo), matchCount: monthMatches.length };
+    })
+    .filter(Boolean) as POTMWinner[];
 }

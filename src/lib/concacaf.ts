@@ -5,7 +5,7 @@
 // strongest first. Window = the player's last N played matches.
 // ─────────────────────────────────────────────────────────────
 import type { GoalEvent, Match, MatchQuarter, Player, Result, Roster, Team } from "@/hooks/useFutsalData";
-import { computeMatchRatings, type MatchRatingDetail } from "@/lib/matchRating";
+import { computeMatchRatings, isDefensiveGroup, type MatchRatingDetail } from "@/lib/matchRating";
 import { computeDataMOM, computeDualDataMOM } from "@/hooks/useMatchAnalysis";
 import { sportOfMatch } from "@/lib/sport";
 
@@ -145,7 +145,7 @@ export function getConcacafBadges(pid: number, ctx: ConcacafCtx): ConcacafBadge[
       text_en: `Rated 6.8+ in each of the last 5 while playing ${Math.round(avg(shares) * 100)}% of the minutes — German machine consistency.` });
 
   // 🇮🇹 defensive quality as DF/GK
-  const defRated = rated.filter(p => p.rating!.group === "DF" || p.rating!.group === "GK");
+  const defRated = rated.filter(p => isDefensiveGroup(p.rating!.group));
   const defAvg = avg(defRated.map(p => p.rating!.defense));
   const cleanQs = defRated.reduce((a, p) => a + (p.rating!.quartersPlayed - (p.rating!.conceded > 0 ? Math.min(p.rating!.quartersPlayed, p.rating!.conceded) : 0)), 0);
   if (defRated.length >= 3 && defAvg >= 0.45)

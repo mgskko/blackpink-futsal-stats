@@ -2,11 +2,9 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { RotateCw } from "lucide-react";
 import type { Player } from "@/hooks/useFutsalData";
-import type { MatchRatingDetail } from "@/lib/matchRating";
+import { groupLabel, type MatchRatingDetail } from "@/lib/matchRating";
 import PlayerAvatar from "@/components/player/PlayerAvatar";
 import RatingBadge from "@/components/player/RatingBadge";
-
-const GROUP_KO: Record<string, string> = { GK: "골키퍼", DF: "수비수", MF: "미드필더", W: "윙어", FW: "공격수" };
 
 /**
  * FotMob "Player of the Match" card. Tap to flip it in 3D and see how the
@@ -49,7 +47,7 @@ export default function PlayerOfTheMatch({ player, detail, name, teamLabel, isEn
             <div className="truncate text-[18px] font-extrabold">{name}</div>
             {detail && (
               <div className="mt-0.5 flex flex-wrap gap-x-2 font-num text-[11px] text-muted-foreground">
-                <span>{isEn ? detail.group : GROUP_KO[detail.group] ?? detail.group}</span>
+                <span>{groupLabel(detail.group, detail.sport, isEn)}</span>
                 {detail.goals > 0 && <span>⚽ {detail.goals}</span>}
                 {detail.assists > 0 && <span>🅰 {detail.assists}</span>}
                 <span>{detail.quartersPlayed}Q</span>

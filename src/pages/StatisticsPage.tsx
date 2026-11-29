@@ -15,6 +15,7 @@ import RecentFormBoard from "@/components/stats/RecentFormBoard";
 import Leaderboard, { type LeaderRow } from "@/components/stats/Leaderboard";
 import ChemistryTab from "@/components/stats/ChemistryTab";
 import ChartsTab from "@/components/stats/ChartsTab";
+import HonorsTab from "@/components/stats/HonorsTab";
 import UnderlineTabs from "@/components/UnderlineTabs";
 import { useAllQuarters } from "@/hooks/useSquadTable";
 import { localISODate } from "@/lib/utils";
@@ -73,7 +74,7 @@ const StatisticsPage = () => {
   const { data: allQuarters = [] } = useAllQuarters();
   const [sport, setSport] = useState<SportFilter>("all");
   const [season, setSeason] = useState<SeasonFilter>("all");
-  const [tab, setTab] = useState<"players" | "charts" | "chem" | "team">("players");
+  const [tab, setTab] = useState<"players" | "charts" | "honors" | "chem" | "team">("players");
 
   const sportMatches = useMemo(() => filterMatchesBySport(allMatches, sport), [allMatches, sport]);
   const years = useMemo(() => [...new Set(sportMatches.map(m => m.date.slice(0, 4)))].sort((a, b) => b.localeCompare(a)), [sportMatches]);
@@ -101,6 +102,7 @@ const StatisticsPage = () => {
   );
   const memberIds = useMemo(() => new Set(memberPlayers.map(p => p.id)), [memberPlayers]);
   const { rows } = useSquadTable(data, matches);
+  const today = localISODate();
   const nameOf = useCallback((id: number) => getPlayerName(players, id, lang), [players, lang]);
   const squad = useMemo(() => rows.filter(r => memberIds.has(r.player.id) && r.apps > 0), [rows, memberIds]);
 
@@ -179,7 +181,7 @@ const StatisticsPage = () => {
             sticky={false}
             value={tab}
             onChange={k => setTab(k as typeof tab)}
-            tabs={[["players", L("선수", "Players")], ["charts", L("차트", "Charts")], ["chem", L("케미", "Chemistry")], ["team", L("팀", "Team")]] as const}
+            tabs={[["players", L("선수", "Players")], ["charts", L("차트", "Charts")], ["honors", L("수상", "Honours")], ["chem", L("케미", "Chemistry")], ["team", L("팀", "Team")]] as const}
           />
         </div>
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
@@ -197,7 +199,9 @@ const StatisticsPage = () => {
       </div>
 
       <div className="space-y-3 px-4 pt-3">
-        {tab === "charts" ? (
+        {tab === "honors" ? (
+          <HonorsTab players={players} matches={sportMatches.filter(m => m.date <= today)} teams={teams} results={results} rosters={rosters} goalEvents={goalEvents} quarters={allQuarters} isEn={isEn} nameOf={nameOf} />
+        ) : tab === "charts" ? (
           <ChartsTab players={memberPlayers} matches={matches} teams={fTeams} results={fResults} rosters={fRosters} goalEvents={fGoals} quarters={fQuarters} isEn={isEn} nameOf={nameOf} />
         ) : tab === "chem" ? (
           <ChemistryTab players={memberPlayers} quarters={fQuarters} goalEvents={fGoals} rosters={fRosters} isEn={isEn} nameOf={nameOf} />

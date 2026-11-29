@@ -63,6 +63,23 @@ describe("rating v3", () => {
     expect(r.get(1)!.rating).toBeGreaterThan(7);
   });
 
+  it("weights a goal by detailed position, more sharply in football than futsal", () => {
+    // attack component of one goal scored from the given slot
+    const goalValue = (format: string, slot: string, role: "DF" | "FW") => {
+      const m = match(70 + gid, format);
+      const lineup = { GK: [1], DF: role === "DF" ? [2] : [3], MF: [], FW: role === "FW" ? [2] : [3], _slot: { "2": slot } } as unknown as Record<string, number[]>;
+      return computeMatchRatings({ match: m, quarters: [q(m.id, 1, 1, 0, lineup)], goalEvents: [goal(m.id, 1, 2)] }).get(2)!.attack;
+    };
+    const cb = goalValue("s11", "CB", "DF");
+    const st = goalValue("s11", "ST", "FW");
+    const fixo = goalValue("futsal5", "FIXO", "DF");
+    const pivo = goalValue("futsal5", "PIVO", "FW");
+    expect(cb).toBeGreaterThan(st);
+    expect(fixo).toBeGreaterThan(pivo);
+    expect(st).toBeGreaterThan(pivo); // a football goal is worth more than a futsal goal
+    expect(cb - st).toBeGreaterThan(fixo - pivo);
+  });
+
   it("produces a FotMob-like distribution on simulated futsal and football seasons", () => {
     let seed = 42;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);

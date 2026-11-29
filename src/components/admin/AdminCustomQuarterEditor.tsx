@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { carrySlots } from "@/lib/positions";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Player, Team } from "@/hooks/useFutsalData";
@@ -36,6 +37,8 @@ interface Props {
 export default function AdminCustomQuarterEditor({ matchId, matchTeams, rosterPlayerIds, players, rosters }: Props) {
   const queryClient = useQueryClient();
   const [quarters, setQuarters] = useState<CustomQuarterData[]>([]);
+  /** stored lineups by quarter id, so saving keeps the detailed positions (_slot) */
+  const [rawById, setRawById] = useState<Map<number, any>>(new Map());
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -75,6 +78,7 @@ export default function AdminCustomQuarterEditor({ matchId, matchTeams, rosterPl
     if (!matchId) return;
     (async () => {
       const { data } = await (supabase as any).from("match_quarters").select("*").eq("match_id", matchId).order("quarter");
+      setRawById(new Map((data ?? []).map((q: any) => [q.id, q.lineup])));
       if (data && data.length > 0) {
         setQuarters(data.map((q: any) => {
           const raw = q.lineup || {};
@@ -186,7 +190,13 @@ export default function AdminCustomQuarterEditor({ matchId, matchTeams, rosterPl
       await (supabase as any).from("match_quarters").delete().eq("match_id", matchId);
       if (quarters.length > 0) {
         const inserts = quarters.map(q => ({
-          match_id: matchId, quarter: q.quarter, score_for: q.score_for, score_against: q.score_against, lineup: sanitizeQuarterLineup(q.lineup),
+          match_id: matchId, quarter: q.quarter, score_for: q.score_for, score_against: q.score_against,
+          // keep detailed positions (_slot) for players still in a matching role
+          lineup: (() => {
+            const clean = sanitizeQuarterLineup(q.lineup);
+            const prev = rawById.get(q.id ?? -1);
+            return { teamA: carrySlots(prev?.teamA, clean.teamA as any), teamB: carrySlots(prev?.teamB, clean.teamB as any) };
+          })(),
         }));
         const { error } = await (supabase as any).from("match_quarters").insert(inserts);
         if (error) throw error;

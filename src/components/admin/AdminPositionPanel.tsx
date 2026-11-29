@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getPlayerName } from "@/hooks/useFutsalData";
 import type { MatchQuarter, Player } from "@/hooks/useFutsalData";
 import { getSlots, slotMapOf, formatLabel, autoSlots, presetsFor, shapeOf } from "@/lib/positions";
@@ -145,7 +144,7 @@ export default function AdminPositionPanel({
   };
 
   return (
-    <div className="mb-3 rounded-2xl border border-primary/30 bg-primary/5 p-3">
+    <div className="mb-3 rounded-2xl bg-black/15 p-3 ring-1 ring-primary/25">
       <div className="mb-2 flex items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold text-primary">{L("포지션 지정", "Position mapping")}</h3>
@@ -212,25 +211,38 @@ export default function AdminPositionPanel({
                   </div>
                 );
               })()}
-              <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                {ids.map(pid => (
-                  <div key={pid} className="flex items-center gap-2">
-                    <span className="w-20 shrink-0 truncate text-[11px] font-medium text-foreground">{pn(pid)}</span>
-                    <Select value={assign[String(pid)] ?? BENCH} onValueChange={v => setSlot(stateKey, pid, v)}>
-                      <SelectTrigger className="h-7 flex-1 text-[11px]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="z-50">
-                        {slots.map(s => (
-                          <SelectItem key={s.code} value={s.code} className="text-[11px]">
-                            {s.code} · {isEn ? s.en : s.ko}
-                          </SelectItem>
+              <div className="space-y-1.5">
+                {ids.map(pid => {
+                  const cur = assign[String(pid)] ?? BENCH;
+                  const role = slots.find(x => x.code === cur)?.role;
+                  // own line first so the usual choice is one tap away
+                  const ordered = [...slots].sort((a, b) => (a.role === role ? -1 : 0) - (b.role === role ? -1 : 0));
+                  return (
+                    <div key={pid} className="rounded-xl bg-background/40 px-2.5 py-2">
+                      <div className="mb-1.5 flex items-center justify-between">
+                        <span className="truncate text-[12px] font-bold text-foreground">{pn(pid)}</span>
+                        <span className="text-[10px] text-muted-foreground">{cur === BENCH ? L("벤치", "Bench") : `${cur} · ${isEn ? slots.find(x => x.code === cur)?.en : slots.find(x => x.code === cur)?.ko}`}</span>
+                      </div>
+                      <div className="no-scrollbar flex gap-1 overflow-x-auto">
+                        {ordered.map(sl => (
+                          <button
+                            key={sl.code}
+                            onClick={() => setSlot(stateKey, pid, sl.code)}
+                            className={`shrink-0 rounded-lg px-2 py-1 font-num text-[10px] font-black ${cur === sl.code ? "gradient-pink text-primary-foreground" : "bg-secondary/60 text-muted-foreground"}`}
+                          >
+                            {sl.code}
+                          </button>
                         ))}
-                        <SelectItem value={BENCH} className="text-[11px]">{L("벤치", "Bench")}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                ))}
+                        <button
+                          onClick={() => setSlot(stateKey, pid, BENCH)}
+                          className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-black ${cur === BENCH ? "bg-foreground text-background" : "bg-secondary/60 text-muted-foreground"}`}
+                        >
+                          {L("벤치", "Bench")}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
                 {ids.length === 0 && <p className="text-[11px] text-muted-foreground">{L("등록된 선수가 없습니다", "No players in this quarter")}</p>}
               </div>
             </div>

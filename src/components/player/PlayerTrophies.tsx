@@ -21,6 +21,7 @@ interface TrophyRow { emoji: string; title: string; meta: string }
 const KIND_META: Record<TitleKind, { emoji: string; ko: string; en: string; unit: [string, string] }> = {
   goals: { emoji: "💥", ko: "득점왕", en: "Golden Boot", unit: ["골", "G"] },
   assists: { emoji: "🅰️", ko: "도움왕", en: "Playmaker", unit: ["도움", "A"] },
+  ap: { emoji: "💥", ko: "공포왕", en: "Most G+A", unit: ["공포", "G+A"] },
   apps: { emoji: "🏟️", ko: "출석왕", en: "Most Appearances", unit: ["경기", "MP"] },
 };
 

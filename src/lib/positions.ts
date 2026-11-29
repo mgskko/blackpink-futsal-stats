@@ -395,3 +395,20 @@ export function shapeOf(slotMap: Record<string, string>, formatCode?: string | n
 }
 
 export const ROLE_ORDER_RANK = ROLE_RANK;
+
+/**
+ * Keep the detailed slots (`_slot`) of a lineup unit after its role arrays were edited:
+ * a player keeps their slot only if they are still on the pitch in a role that matches it.
+ * (Saving quarter scores/lineups used to rebuild the unit and silently drop every slot.)
+ */
+export function carrySlots(previousUnit: any, nextUnit: Record<string, number[]>, formatCode?: string | null): Record<string, any> {
+  const prev = slotMapOf(previousUnit);
+  const kept: Record<string, string> = {};
+  (["GK", "DF", "MF", "FW"] as const).forEach(role => {
+    (nextUnit[role] ?? []).forEach(id => {
+      const code = prev[String(id)];
+      if (code && (getSlot(code, formatCode)?.role ?? ALL_SLOTS[code]?.role) === role) kept[String(id)] = code;
+    });
+  });
+  return Object.keys(kept).length ? { ...nextUnit, _slot: kept } : { ...nextUnit };
+}

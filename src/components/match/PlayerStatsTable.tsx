@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { Player } from "@/hooks/useFutsalData";
-import type { MatchRatingDetail } from "@/lib/matchRating";
+import { groupLabel, type MatchRatingDetail } from "@/lib/matchRating";
 import PlayerAvatar from "@/components/player/PlayerAvatar";
 import RatingBadge from "@/components/player/RatingBadge";
 
@@ -12,8 +12,6 @@ interface Row {
   margin: number | null;
   team?: string;
 }
-
-const POS_KO: Record<string, string> = { GK: "GK", DF: "DF", MF: "MF", W: "W", FW: "FW" };
 
 /** FotMob player-stats table: sortable columns, tap a row for the profile; admins tap the rating to override. */
 export default function PlayerStatsTable({ rows, isEn, isAdmin, onOpen, onEditRating }: { rows: Row[]; isEn: boolean; isAdmin: boolean; onOpen: (id: number) => void; onEditRating: (id: number) => void }) {
@@ -53,7 +51,7 @@ export default function PlayerStatsTable({ rows, isEn, isAdmin, onOpen, onEditRa
                   {r.name}
                 </span>
                 <span className="block truncate text-[10px] text-muted-foreground">
-                  {POS_KO[r.detail.group]}{r.team ? ` · ${r.team}` : ""}{r.detail.cleanSheet ? " · 🧤" : ""}
+                  {r.detail.slot ?? groupLabel(r.detail.group, r.detail.sport, isEn)}{r.team ? ` · ${r.team}` : ""}{r.detail.cleanSheet ? " · 🧤" : ""}
                 </span>
               </span>
             </button>
