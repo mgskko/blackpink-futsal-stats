@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { autoSlots, presetsFor, shapeOf } from "./positions";
+import { autoSlots, carrySlots, presetsFor, shapeOf } from "./positions";
+
+describe("carrySlots", () => {
+  it("keeps slots for players still in a matching role and drops the rest", () => {
+    const prev = { GK: [1], DF: [2], MF: [3], FW: [4], _slot: { "1": "GK", "2": "FIXO", "3": "L-ALA", "4": "PIVO" } };
+    const next = { GK: [1], DF: [2], MF: [], FW: [3, 4], Bench: [] };
+    expect(carrySlots(prev, next, "futsal6")._slot).toEqual({ "1": "GK", "2": "FIXO", "4": "PIVO" });
+  });
+});
 
 describe("formation presets", () => {
   it("lists playable futsal 6v6 shapes for 5 outfield players", () => {

@@ -16,6 +16,7 @@ import AdminPlayerManage from "@/components/admin/AdminPlayerManage";
 import AdminTeamHistory from "@/components/admin/AdminTeamHistory";
 import { useAllFutsalData, getMatchResult, getMatchSides, type Match } from "@/hooks/useFutsalData";
 import { localISODate, parseLocalDate } from "@/lib/utils";
+import { useAllQuarters } from "@/hooks/useSquadTable";
 
 type ToolKey = "attendance" | "dues" | "fines" | "players" | "history" | "depth" | "roles";
 
@@ -29,7 +30,7 @@ const TOOLS: { key: ToolKey; label: string; desc: string; icon: typeof Wallet; r
   { key: "roles", label: "권한", desc: "관리자 지정", icon: KeyRound, render: () => <AdminManageRoles /> },
 ];
 
-function MatchRow({ match, title, sub, badge, tone, onClick }: { match: Match; title: string; sub: string; badge: string; tone: "warn" | "info" | "ok"; onClick: () => void }) {
+function MatchRow({ match, title, sub, badge, tone, onClick, chips }: { match: Match; title: string; sub: string; badge: string; tone: "warn" | "info" | "ok"; onClick: () => void; chips?: string[] }) {
   const d = parseLocalDate(match.date);
   const toneCls = tone === "warn" ? "bg-amber-400/15 text-amber-400 ring-amber-400/30" : tone === "info" ? "bg-sky-400/15 text-sky-400 ring-sky-400/30" : "bg-emerald-400/15 text-emerald-400 ring-emerald-400/30";
   return (
@@ -41,6 +42,11 @@ function MatchRow({ match, title, sub, badge, tone, onClick }: { match: Match; t
       <div className="min-w-0 flex-1">
         <div className="truncate text-[14px] font-bold">{title}</div>
         <div className="truncate text-[11px] text-muted-foreground">{sub}</div>
+        {chips && chips.length > 0 && (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {chips.map(c => <span key={c} className="rounded-md bg-amber-400/15 px-1.5 py-px text-[10px] font-bold text-amber-400">{c}</span>)}
+          </div>
+        )}
       </div>
       <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ring-1 ${toneCls}`}>{badge}</span>
       <ChevronRight size={16} className="shrink-0 text-muted-foreground/50" />
@@ -64,6 +70,7 @@ function Group({ icon, title, count, children }: { icon: ReactNode; title: strin
 const AdminHome = () => {
   const navigate = useNavigate();
   const { matches, teams, results, venues, rosters, goalEvents } = useAllFutsalData();
+  const { data: allQuarters = [] } = useAllQuarters();
   const [tool, setTool] = useState<ToolKey | null>(null);
   const [showAllDone, setShowAllDone] = useState(false);
 
@@ -72,6 +79,23 @@ const AdminHome = () => {
     const venueName = new Map(venues.map(v => [v.id, v.name]));
     const rosterCount = new Map<number, number>();
     rosters.forEach(r => rosterCount.set(r.match_id, (rosterCount.get(r.match_id) ?? 0) + 1));
+    // lineup coverage per match: has any lineup? every on-pitch player slotted?
+    const lineupInfo = new Map<number, { lineup: boolean; unslotted: number }>();
+    allQuarters.forEach(q => {
+      const l: any = q.lineup;
+      const units = l && (l.teamA || l.teamB) ? [l.teamA, l.teamB] : [l];
+      const info = lineupInfo.get(q.match_id) ?? { lineup: false, unslotted: 0 };
+      units.forEach(u => {
+        if (!u || typeof u !== "object") return;
+        const slots = u._slot && typeof u._slot === "object" ? u._slot : {};
+        (["GK", "DF", "MF", "FW"] as const).forEach(r => {
+          const ids = u[r] == null ? [] : (Array.isArray(u[r]) ? u[r] : [u[r]]);
+          if (ids.length) info.lineup = true;
+          ids.forEach((id: number) => { if (!slots[String(id)]) info.unslotted++; });
+        });
+      });
+      lineupInfo.set(q.match_id, info);
+    });
     const goalCount = new Map<number, number>();
     goalEvents.forEach(g => goalCount.set(g.match_id, (goalCount.get(g.match_id) ?? 0) + 1));
     const rows = [...matches]
@@ -88,6 +112,9 @@ const AdminHome = () => {
         if (!rosterCount.get(m.id)) missing.push("명단");
         if (sf + sa === 0 && mr?.ourResult.result === "무" && !goalCount.get(m.id)) missing.push("스코어");
         else if (sf > 0 && !m.has_detail_log && !goalCount.get(m.id)) missing.push("득점자");
+        const li = lineupInfo.get(m.id);
+        if (rosterCount.get(m.id) && !li?.lineup) missing.push("라인업");
+        else if (li?.lineup && li.unslotted > 0) missing.push("세부포지션");
         const sub = `${venueName.get(m.venue_id) ?? "구장 미정"} · ${m.match_type}${mr && missing.length === 0 ? ` · ${sf}:${sa}` : ""}`;
         return { m, title, sub, missing, future: m.date > today };
       });
@@ -96,7 +123,7 @@ const AdminHome = () => {
       todo: rows.filter(r => !r.future && r.missing.length > 0),
       done: rows.filter(r => !r.future && r.missing.length === 0),
     };
-  }, [matches, teams, results, venues, rosters, goalEvents]);
+  }, [matches, teams, results, venues, rosters, goalEvents, allQuarters]);
 
   const active = TOOLS.find(t => t.key === tool);
   const open = (id: number) => navigate(`/admin/match/${id}`);
@@ -121,7 +148,7 @@ const AdminHome = () => {
         {todo.length > 0 && (
           <Group icon={<AlertCircle size={14} className="text-amber-400" />} title="기록 정리가 필요한 경기" count={todo.length}>
             {todo.slice(0, 8).map(r => (
-              <MatchRow key={r.m.id} match={r.m} title={r.title} sub={r.sub} badge={`${r.missing.join("·")} 필요`} tone="warn" onClick={() => open(r.m.id)} />
+              <MatchRow key={r.m.id} match={r.m} title={r.title} sub={r.sub} badge={`${r.missing.length}개 필요`} chips={r.missing} tone="warn" onClick={() => open(r.m.id)} />
             ))}
           </Group>
         )}

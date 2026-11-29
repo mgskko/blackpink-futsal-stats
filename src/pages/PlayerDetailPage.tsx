@@ -7,7 +7,7 @@ import { Tooltip as UITooltip, TooltipContent, TooltipTrigger } from "@/componen
 import { Info } from "lucide-react";
 import { useAllFutsalData, getPlayerStats, getPlayerBestAPMatch, getPlayerAssistGiven, getPlayerAssistReceived, getPlayerName, getMatchResult, useMatchQuarters, computeMatchAP } from "@/hooks/useFutsalData";
 import type { Match, Roster, GoalEvent, MatchQuarter, Team, Result } from "@/hooks/useFutsalData";
-import { getPlayerBadges, getWinFairyData, getPlayerFormGuide, getDeepScoutingReport, getVarianceBadge, getOpponentRecords } from "@/hooks/useAdvancedStats";
+import { getPlayerFormGuide, getDeepScoutingReport, getOpponentRecords } from "@/hooks/useAdvancedStats";
 import { useOnFirePlayers, FIRE_TIER_CONFIG, type FireTier } from "@/hooks/useOnFirePlayers";
 import { computeAllCourtMargins, getPlayerPositionDistribution, getKillerQuarter, getDefenseContribution, getOwnGoalInducerCount, getSoloVsTeamGoals, computePlayerTraits, getPlayerPosition, getPlayerTeamInLineup } from "@/hooks/useCourtStats";
 import { useMarketValue, computeMarketValue } from "@/hooks/useMarketValue";
@@ -36,6 +36,9 @@ import SeasonStatsTable from "@/components/player/SeasonStatsTable";
 import PlayerPositionCard from "@/components/player/PlayerPositionCard";
 import PlayerTrophies from "@/components/player/PlayerTrophies";
 import PitchHeatmap from "@/components/player/PitchHeatmap";
+import PositionSplitTable from "@/components/player/PositionSplitTable";
+import TraitChips from "@/components/player/TraitChips";
+import { getPlayerTraits } from "@/lib/traits";
 import PlayerCareerTab from "@/components/player/PlayerCareerTab";
 import { computeSeasonRatings } from "@/hooks/useSeasonRating";
 import { useKeyedOverrideMap } from "@/hooks/useMatchRatings";
@@ -215,6 +218,10 @@ const PlayerDetailPage = () => {
   );
 
   const overrideKeyed = useKeyedOverrideMap();
+  const traits = useMemo(
+    () => (playerId ? getPlayerTraits(playerId, { players, matches, teams, results, rosters, goalEvents, quarters: allQuarters, overrideKeyed }) : []),
+    [playerId, players, matches, teams, results, rosters, goalEvents, allQuarters, overrideKeyed]
+  );
   const seasonRatingV2 = useMemo(() => {
     const rows = computeSeasonRatings(players, filtered.matches, filtered.rosters, goalEvents, filtered.quarters, fineCounts, overrideKeyed);
     return rows.find(r => r.playerId === playerId)?.rating ?? 0;
@@ -260,9 +267,6 @@ const PlayerDetailPage = () => {
   const bestAP = getPlayerBestAPMatch(filtered.matches, filtered.rosters, filtered.goalEvents, playerId);
   const assistGiven = getPlayerAssistGiven(filtered.goalEvents, playerId, 7);
   const assistReceived = getPlayerAssistReceived(filtered.goalEvents, playerId, 7);
-  const badges = getPlayerBadges(playerId, players, filtered.matches, filtered.teams, filtered.results, filtered.rosters, filtered.goalEvents, momVotes);
-  const varianceBadges = getVarianceBadge(playerId, filtered.matches, filtered.rosters, filtered.goalEvents, filtered.quarters);
-  const allBadges = [...badges, ...varianceBadges];
 
 
   const formGuide = getPlayerFormGuide(playerId, filtered.matches, filtered.rosters, filtered.goalEvents);
@@ -401,17 +405,7 @@ const PlayerDetailPage = () => {
             </div>
           </div>
         </div>
-        {allBadges.length > 0 && (
-          <div className="px-6 pb-4 pt-2 flex flex-wrap gap-1.5">
-            {allBadges.map((badge, i) => (
-              <span key={i} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold ${
-                badge.emoji === "🚨" ? "border-destructive/40 bg-destructive/10 text-destructive"
-                : badge.emoji === "🛡️" ? "border-green-500/40 bg-green-500/10 text-green-400"
-                : "border-primary/40 bg-primary/10 text-primary"
-              }`}><span>{badge.emoji}</span><span>{translateBadgeLabel(badge.label, isEn)}</span></span>
-            ))}
-          </div>
-        )}
+        <TraitChips traits={traits} isEn={isEn} className="px-6 pb-4 pt-2" />
       </motion.div>
       </Tilt3D>
 
@@ -522,6 +516,7 @@ const PlayerDetailPage = () => {
 
           {/* Pitch heatmap */}
           <PitchHeatmap dist={positionDist} isEn={isEn} />
+          <PositionSplitTable playerId={playerId} quarters={filtered.quarters} goalEvents={filtered.goalEvents} isEn={isEn} />
 
           {/* W/D/L */}
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface rounded-2xl p-4">

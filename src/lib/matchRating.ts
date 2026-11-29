@@ -10,7 +10,12 @@ import type { Match, MatchQuarter, GoalEvent, Roster } from "@/hooks/useFutsalDa
 import { sportOfMatch, type SportKey } from "@/lib/sport";
 import { slotMapOf } from "@/lib/positions";
 
-export type RatingGroup = "GK" | "DF" | "MF" | "W" | "FW";
+/**
+ * Detailed position group used for weighting.
+ * Football: GK · DF (centre-backs) · FB (full/wing-backs) · DM · MF (central) · AM · W (wingers) · FW (strikers)
+ * Futsal:   GK (goleiro) · DF (fixo) · MF (central ala) · W (left/right ala) · FW (pivo)
+ */
+export type RatingGroup = "GK" | "DF" | "FB" | "DM" | "MF" | "AM" | "W" | "FW";
 
 export interface MatchRatingDetail {
   playerId: number;
@@ -74,31 +79,32 @@ interface SportTuning {
 }
 
 const SOCCER: SportTuning = {
-  goal: { FW: 0.8, W: 0.9, MF: 1.0, DF: 1.25, GK: 1.7 },
-  assist: { FW: 0.55, W: 0.6, MF: 0.7, DF: 0.85, GK: 1.1 },
-  blank: { FW: -0.35, W: -0.2, MF: -0.05, DF: 0, GK: 0 },
+  goal: { FW: 0.8, W: 0.9, AM: 0.95, MF: 1.0, DM: 1.15, FB: 1.2, DF: 1.25, GK: 1.7 },
+  assist: { FW: 0.55, W: 0.6, AM: 0.6, MF: 0.7, DM: 0.75, FB: 0.7, DF: 0.85, GK: 1.1 },
+  blank: { FW: -0.35, W: -0.2, AM: -0.15, MF: -0.05, DM: 0, FB: 0, DF: 0, GK: 0 },
   impactPerGoal: 0.32,
   impactClamp: 0.85,
   concededBaseline: 0.6,
-  defense: { GK: 1.0, DF: 0.75, MF: 0.22, W: 0.08, FW: 0.04 },
+  defense: { GK: 1.0, DF: 0.75, FB: 0.55, DM: 0.4, MF: 0.22, AM: 0.1, W: 0.08, FW: 0.04 },
   defenseClamp: 0.85,
-  cleanQuarter: { GK: 0.22, DF: 0.16, MF: 0.05, W: 0.02, FW: 0 },
+  cleanQuarter: { GK: 0.22, DF: 0.16, FB: 0.12, DM: 0.08, MF: 0.05, AM: 0.02, W: 0.02, FW: 0 },
   cleanQuarterCap: 0.8,
-  cleanSheet: { GK: 0.7, DF: 0.5, MF: 0.1, W: 0, FW: 0 },
+  cleanSheet: { GK: 0.7, DF: 0.5, FB: 0.4, DM: 0.2, MF: 0.1, AM: 0, W: 0, FW: 0 },
 };
 
+// Futsal: goals are frequent and everyone attacks/defends, so the spread between lines is smaller.
 const FUTSAL: SportTuning = {
-  goal: { FW: 0.42, W: 0.46, MF: 0.5, DF: 0.65, GK: 0.85 },
-  assist: { FW: 0.28, W: 0.3, MF: 0.33, DF: 0.42, GK: 0.55 },
-  blank: { FW: -0.25, W: -0.15, MF: -0.05, DF: 0, GK: 0 },
+  goal: { FW: 0.42, W: 0.46, AM: 0.46, MF: 0.5, DM: 0.55, FB: 0.6, DF: 0.65, GK: 0.85 },
+  assist: { FW: 0.28, W: 0.3, AM: 0.3, MF: 0.33, DM: 0.36, FB: 0.4, DF: 0.42, GK: 0.55 },
+  blank: { FW: -0.25, W: -0.15, AM: -0.1, MF: -0.05, DM: 0, FB: 0, DF: 0, GK: 0 },
   impactPerGoal: 0.15,
   impactClamp: 0.8,
   concededBaseline: 1.1,
-  defense: { GK: 0.55, DF: 0.4, MF: 0.14, W: 0.06, FW: 0.03 },
+  defense: { GK: 0.55, DF: 0.4, FB: 0.3, DM: 0.25, MF: 0.14, AM: 0.08, W: 0.06, FW: 0.03 },
   defenseClamp: 0.75,
-  cleanQuarter: { GK: 0.12, DF: 0.08, MF: 0.03, W: 0.01, FW: 0 },
+  cleanQuarter: { GK: 0.12, DF: 0.08, FB: 0.06, DM: 0.05, MF: 0.03, AM: 0.01, W: 0.01, FW: 0 },
   cleanQuarterCap: 0.6,
-  cleanSheet: { GK: 0.4, DF: 0.3, MF: 0.08, W: 0, FW: 0 },
+  cleanSheet: { GK: 0.4, DF: 0.3, FB: 0.2, DM: 0.15, MF: 0.08, AM: 0, W: 0, FW: 0 },
 };
 
 export const OWN_GOAL_PENALTY = -0.8;
@@ -140,14 +146,44 @@ function teamOfPlayer(lineup: any, pid: number): "teamA" | "teamB" | null {
   return null;
 }
 
-const WINGER_SLOTS = new Set(["LW", "RW", "L-W", "R-W", "LM", "RM", "L-ALA", "R-ALA", "ALA"]);
+/** Detailed slot code → rating group (football and futsal codes share one table). */
+const SLOT_GROUP: Record<string, RatingGroup> = {
+  GK: "GK",
+  // football
+  CB: "DF", LCB: "DF", RCB: "DF", "CB-L": "DF", "CB-R": "DF",
+  LB: "FB", RB: "FB", LWB: "FB", RWB: "FB",
+  DM: "DM", CDM: "DM", "L-DM": "DM", "R-DM": "DM",
+  CM: "MF", LCM: "MF", RCM: "MF",
+  AM: "AM", CAM: "AM",
+  LW: "W", RW: "W", LM: "W", RM: "W",
+  ST: "FW", CF: "FW", LS: "FW", RS: "FW",
+  // futsal
+  FIXO: "DF", "L-FIXO": "DF", "R-FIXO": "DF",
+  ALA: "MF", "L-ALA": "W", "R-ALA": "W",
+  PIVO: "FW", "L-PIVO": "FW", "R-PIVO": "FW",
+};
 
 function groupOf(role: (typeof ROLES)[number], slot: string | null): RatingGroup {
-  if (role === "GK") return "GK";
-  if (role === "DF") return "DF";
-  if (role === "MF") return slot && WINGER_SLOTS.has(slot) ? "W" : "MF";
-  return slot && WINGER_SLOTS.has(slot) ? "W" : "FW";
+  if (slot && SLOT_GROUP[slot]) return SLOT_GROUP[slot];
+  // role only (no detailed position saved)
+  return role === "GK" ? "GK" : role === "DF" ? "DF" : role === "MF" ? "MF" : "FW";
 }
+
+/** Short Korean / English label for a rating group (sport aware). */
+export function groupLabel(g: RatingGroup, sport: SportKey, isEn: boolean): string {
+  if (sport === "futsal") {
+    const fut: Partial<Record<RatingGroup, [string, string]>> = { GK: ["골레이로", "Goleiro"], DF: ["픽소", "Fixo"], MF: ["중앙 아라", "Ala"], W: ["아라", "Ala"], FW: ["피보", "Pivo"] };
+    const v = fut[g];
+    if (v) return isEn ? v[1] : v[0];
+  }
+  const foot: Record<RatingGroup, [string, string]> = {
+    GK: ["골키퍼", "GK"], DF: ["센터백", "CB"], FB: ["풀백", "FB"], DM: ["수비형 MF", "DM"], MF: ["중앙 MF", "CM"], AM: ["공격형 MF", "AM"], W: ["윙어", "W"], FW: ["공격수", "FW"],
+  };
+  return isEn ? foot[g][1] : foot[g][0];
+}
+
+/** Defensive groups (for defensive stats / badges). */
+export const isDefensiveGroup = (g: RatingGroup) => g === "GK" || g === "DF" || g === "FB";
 
 export interface ComputeMatchRatingsInput {
   match: Match | null | undefined;
@@ -206,7 +242,7 @@ export function computeMatchRatings({
     if (!state.has(pid)) {
       state.set(pid, {
         quartersPlayed: 0,
-        roleCount: { GK: 0, DF: 0, MF: 0, W: 0, FW: 0 },
+        roleCount: { GK: 0, DF: 0, FB: 0, DM: 0, MF: 0, AM: 0, W: 0, FW: 0 },
         slot: null,
         goals: 0,
         assists: 0,

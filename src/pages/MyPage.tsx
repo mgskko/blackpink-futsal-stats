@@ -1,15 +1,21 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { LogOut, User, Link as LinkIcon, Trophy, Target, Zap } from "lucide-react";
+import { LogOut, Link as LinkIcon } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAllFutsalData, getPlayerStats, getPlayerBestAPMatch, getPlayerName } from "@/hooks/useFutsalData";
-import { getPlayerBadges, getVarianceBadge } from "@/hooks/useAdvancedStats";
+import { getPlayerTraits } from "@/lib/traits";
+import { useAllQuarters } from "@/hooks/useSquadTable";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import SignInHero from "@/components/SignInHero";
 import PageHeader from "@/components/PageHeader";
 import NicknameEditor from "@/components/my/NicknameEditor";
+import Tilt3D from "@/components/fx/Tilt3D";
+import PlayerAvatar from "@/components/player/PlayerAvatar";
+import PlayerHeroStats from "@/components/player/PlayerHeroStats";
+import TraitChips from "@/components/player/TraitChips";
+import { computeSeasonRatings } from "@/hooks/useSeasonRating";
 import burneesLogo from "@/assets/burnees-logo.png";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -18,6 +24,7 @@ import { useDisplayName } from "@/lib/displayName";
 const MyPage = () => {
   const { user, profile, loading, signOut, refreshProfile } = useAuth();
   const { players, matches, teams, results, rosters, goalEvents, isLoading } = useAllFutsalData();
+  const { data: allQuarters = [] } = useAllQuarters();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [linking, setLinking] = useState(false);
@@ -110,9 +117,10 @@ const MyPage = () => {
 
   // Dashboard
   const stats = getPlayerStats(players, matches, teams, results, rosters, goalEvents, linkedPlayer.id);
-  const badges = getPlayerBadges(linkedPlayer.id, players, matches, teams, results, rosters, goalEvents, momVotes);
-  const varianceBadges = getVarianceBadge(linkedPlayer.id, matches, rosters, goalEvents);
-  const allBadges = [...badges, ...varianceBadges];
+  // titles + traits (same rules as the player page) — also the list of equippable titles
+  const traits = getPlayerTraits(linkedPlayer.id, { players, matches, teams, results, rosters, goalEvents, quarters: allQuarters });
+  const allBadges = traits.map(t => ({ label: t.label, emoji: t.emoji }));
+  const seasonRating = computeSeasonRatings(players, matches, rosters, goalEvents, allQuarters).find(r => r.playerId === linkedPlayer.id)?.rating ?? 0;
   const bestMatch = getPlayerBestAPMatch(matches, rosters, goalEvents, linkedPlayer.id);
   const bestMatchResult = bestMatch ? (() => {
     const mt = teams.filter(t => t.match_id === bestMatch.matchId);
@@ -126,63 +134,52 @@ const MyPage = () => {
       <PageHeader title="MY PAGE" subtitle={isEn ? `Welcome, ${displayName(linkedPlayer)}` : `${linkedPlayer.name}님, 환영합니다`} />
 
       <div className="px-4 space-y-4">
-        {/* Profile Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="surface rounded-2xl p-5"
-        >
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full gradient-pink">
-              <User size={28} className="text-primary-foreground" />
+        {/* Profile card (3D tilt) */}
+        <Tilt3D max={8} className="rounded-3xl">
+          <div className="liquid-glass relative overflow-hidden rounded-3xl p-5">
+            <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/30 blur-3xl" />
+            <div className="flex items-center gap-4">
+              <PlayerAvatar player={linkedPlayer} size={68} ring />
+              <div className="min-w-0 flex-1">
+                <div className="eyebrow">{linkedPlayer.back_number != null ? `#${linkedPlayer.back_number} · ` : ""}{linkedPlayer.is_active ? "ACTIVE" : "INACTIVE"}</div>
+                <h2 className="truncate text-2xl font-extrabold" style={{ fontFamily: "inherit" }}>{displayName(linkedPlayer)}</h2>
+                <p className="text-[11px] text-muted-foreground">{L("가입일", "Joined")} {linkedPlayer.join_date}</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-xl font-bold text-foreground">{displayName(linkedPlayer)}</h2>
-              <p className="text-xs text-muted-foreground">{L("가입일", "Joined")}: {linkedPlayer.join_date}</p>
-              {linkedPlayer.is_active && (
-                <span className="text-xs text-primary font-medium">ACTIVE</span>
+            <TraitChips traits={traits} isEn={isEn} className="mt-4" />
+          </div>
+        </Tilt3D>
+
+        <div className="-mx-4">
+          <PlayerHeroStats
+            isEn={isEn}
+            rating={seasonRating}
+            appearances={stats.appearances}
+            goals={stats.goals}
+            assists={stats.assists}
+            winRate={stats.winRate}
+            margin={null}
+            ppq={null}
+            goalsPerGame={stats.appearances ? (stats.goals / stats.appearances).toFixed(2) : "0"}
+          />
+        </div>
+
+        {/* W/D/L bar */}
+        {stats.wins + stats.draws + stats.losses > 0 && (
+          <div className="surface rounded-2xl p-4">
+            <div className="mb-2 flex items-center justify-between text-[12px] font-bold">
+              <span>{L("내 출전 경기 전적", "Record when I play")}</span>
+              <span className="font-num">
+                <span className="text-win">{stats.wins}{L("승", "W")}</span> · <span className="text-draw">{stats.draws}{L("무", "D")}</span> · <span className="text-loss">{stats.losses}{L("패", "L")}</span>
+              </span>
+            </div>
+            <div className="flex h-2.5 gap-[2px] overflow-hidden rounded-full">
+              {[[stats.wins, "bg-win"], [stats.draws, "bg-draw"], [stats.losses, "bg-loss"]].map(([n, c]) =>
+                (n as number) > 0 ? <div key={c as string} className={c as string} style={{ flex: n as number }} /> : null
               )}
             </div>
           </div>
-        </motion.div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-3">
-          {[
-            { label: L("골", "Goals"), value: stats.goals, icon: Target, color: "text-primary" },
-            { label: L("어시스트", "Assists"), value: stats.assists, icon: Zap, color: "text-accent" },
-            { label: L("출전", "Appearances"), value: stats.appearances, icon: Trophy, color: "text-foreground" },
-            { label: L("승률", "Win Rate"), value: `${stats.winRate}%`, icon: Trophy, color: "text-primary" },
-          ].map((s, i) => (
-            <motion.div
-              key={s.label}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05 }}
-              className="surface rounded-2xl p-4 text-center"
-            >
-              <s.icon size={18} className={`mx-auto mb-1 ${s.color}`} />
-              <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
-              <div className="text-xs text-muted-foreground">{s.label}</div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* W/D/L */}
-        <div className="flex gap-3 text-center">
-          <div className="flex-1 rounded-lg bg-card border border-border p-3">
-            <div className="text-lg font-bold text-primary">{stats.wins}</div>
-            <div className="text-xs text-muted-foreground">{L("승", "W")}</div>
-          </div>
-          <div className="flex-1 rounded-lg bg-card border border-border p-3">
-            <div className="text-lg font-bold text-muted-foreground">{stats.draws}</div>
-            <div className="text-xs text-muted-foreground">{L("무", "D")}</div>
-          </div>
-          <div className="flex-1 rounded-lg bg-card border border-border p-3">
-            <div className="text-lg font-bold text-destructive">{stats.losses}</div>
-            <div className="text-xs text-muted-foreground">{L("패", "L")}</div>
-          </div>
-        </div>
+        )}
 
         {/* Best Match */}
         {bestMatch && bestMatch.ap > 0 && (
@@ -190,7 +187,7 @@ const MyPage = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             onClick={() => navigate(`/match/${bestMatch.matchId}`)}
-            className="rounded-xl border border-primary/30 bg-card p-4 cursor-pointer hover:border-primary transition-colors"
+            className="surface cursor-pointer rounded-2xl p-4 transition-transform active:scale-[0.98]"
           >
             <p className="text-xs text-primary font-bold mb-2">🏆 BEST MATCH</p>
             <p className="text-sm text-foreground">{bestMatch.date} {bestMatchResult ? `(${isEn ? (bestMatchResult.result === "승" ? "W" : bestMatchResult.result === "패" ? "L" : bestMatchResult.result === "무" ? "D" : bestMatchResult.result) : bestMatchResult.result})` : ""}</p>
