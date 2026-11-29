@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { motion } from "framer-motion";
 import { ratingTone } from "@/lib/matchRating";
 
 export interface PitchPlayer {
@@ -96,15 +97,19 @@ function Markings({ sport }: { sport: "futsal" | "soccer" }) {
   );
 }
 
-function Token({ p, size, kit, onPlayer }: { p: PitchPlayer; size: number; kit: string; onPlayer?: (id: number) => void }) {
+function Token({ p, size, kit, onPlayer, index = 0 }: { p: PitchPlayer; size: number; kit: string; onPlayer?: (id: number) => void; index?: number }) {
   return (
-    <button
+    <motion.button
+      initial={{ opacity: 0, rotateX: 75, y: -18, scale: 0.6 }}
+      animate={{ opacity: 1, rotateX: 0, y: 0, scale: 1 }}
+      transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.04 + index * 0.045 }}
+      whileTap={{ scale: 0.92 }}
       onClick={e => {
         e.stopPropagation();
         onPlayer?.(p.playerId);
       }}
-      className="group absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
-      style={{ left: `${p.x}%`, top: `${p.y}%`, width: size * 1.9 }}
+      className="group absolute flex flex-col items-center"
+      style={{ left: `${p.x}%`, top: `${p.y}%`, width: size * 1.9, marginLeft: -size * 0.95, marginTop: -size * 0.75, transformPerspective: 600 }}
     >
       <span className="relative block" style={{ width: size, height: size }}>
         <span
@@ -151,7 +156,7 @@ function Token({ p, size, kit, onPlayer }: { p: PitchPlayer; size: number; kit: 
         {p.kit != null && p.photo && <span className="mr-0.5 font-num opacity-70">{p.kit}</span>}
         {p.name}
       </span>
-    </button>
+    </motion.button>
   );
 }
 
@@ -191,11 +196,11 @@ function FotmobPitch({ sport, home, away, token = 46, onPlayer, className }: Pro
       <span className="absolute bottom-2 left-2 rounded-md bg-black/40 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
         {home.label ? `${home.label}${home.formation ? " · " : ""}` : ""}{home.formation}
       </span>
-      {home.players.map(p => (
-        <Token key={`h${p.playerId}`} p={place(p, away ? "home" : "full")} size={token} kit={KIT[home.kitColor]} onPlayer={onPlayer} />
+      {home.players.map((p, i) => (
+        <Token key={`h${p.playerId}`} index={i} p={place(p, away ? "home" : "full")} size={token} kit={KIT[home.kitColor]} onPlayer={onPlayer} />
       ))}
-      {away?.players.map(p => (
-        <Token key={`a${p.playerId}`} p={place(p, "away")} size={token} kit={KIT[away.kitColor]} onPlayer={onPlayer} />
+      {away?.players.map((p, i) => (
+        <Token key={`a${p.playerId}`} index={i + home.players.length} p={place(p, "away")} size={token} kit={KIT[away.kitColor]} onPlayer={onPlayer} />
       ))}
     </div>
   );

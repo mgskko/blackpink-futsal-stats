@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { Swords } from "lucide-react";
@@ -14,6 +14,8 @@ import POTMCard from "@/components/stats/POTMCard";
 import RecentFormBoard from "@/components/stats/RecentFormBoard";
 import Leaderboard, { type LeaderRow } from "@/components/stats/Leaderboard";
 import ChemistryTab from "@/components/stats/ChemistryTab";
+import ChartsTab from "@/components/stats/ChartsTab";
+import UnderlineTabs from "@/components/UnderlineTabs";
 import { useAllQuarters } from "@/hooks/useSquadTable";
 import { localISODate } from "@/lib/utils";
 import { filterMatchesBySport, type SportFilter } from "@/lib/sport";
@@ -71,7 +73,7 @@ const StatisticsPage = () => {
   const { data: allQuarters = [] } = useAllQuarters();
   const [sport, setSport] = useState<SportFilter>("all");
   const [season, setSeason] = useState<SeasonFilter>("all");
-  const [tab, setTab] = useState<"players" | "chem" | "team">("players");
+  const [tab, setTab] = useState<"players" | "charts" | "chem" | "team">("players");
 
   const sportMatches = useMemo(() => filterMatchesBySport(allMatches, sport), [allMatches, sport]);
   const years = useMemo(() => [...new Set(sportMatches.map(m => m.date.slice(0, 4)))].sort((a, b) => b.localeCompare(a)), [sportMatches]);
@@ -99,6 +101,7 @@ const StatisticsPage = () => {
   );
   const memberIds = useMemo(() => new Set(memberPlayers.map(p => p.id)), [memberPlayers]);
   const { rows } = useSquadTable(data, matches);
+  const nameOf = useCallback((id: number) => getPlayerName(players, id, lang), [players, lang]);
   const squad = useMemo(() => rows.filter(r => memberIds.has(r.player.id) && r.apps > 0), [rows, memberIds]);
 
   const boards = useMemo(() => {
@@ -170,13 +173,14 @@ const StatisticsPage = () => {
       />
 
       <div className="sticky z-30 space-y-2 border-b border-white/[0.04] bg-background/85 px-4 pb-3 pt-2 backdrop-blur-xl" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
-        <div className="segmented flex w-full">
-          {([["players", L("선수", "Players")], ["chem", L("케미", "Chemistry")], ["team", L("팀", "Team")]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className={`relative flex-1 rounded-full py-2 text-[13px] font-bold ${tab === k ? "text-primary-foreground" : "text-muted-foreground"}`}>
-              {tab === k && <motion.span layoutId="stats-tab-pill" className="absolute inset-0 rounded-full gradient-pink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-              <span className="relative">{l}</span>
-            </button>
-          ))}
+        <div className="-mx-4 -mt-2">
+          <UnderlineTabs
+            id="stats"
+            sticky={false}
+            value={tab}
+            onChange={k => setTab(k as typeof tab)}
+            tabs={[["players", L("선수", "Players")], ["charts", L("차트", "Charts")], ["chem", L("케미", "Chemistry")], ["team", L("팀", "Team")]] as const}
+          />
         </div>
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
           {[["all", L("전체 기간", "All-time")], ...years.map(y => [y, isEn ? `${y}` : `${y}시즌`]), ["custom", L("자체전", "Intrasquad")]].map(([k, l]) => (
@@ -193,8 +197,10 @@ const StatisticsPage = () => {
       </div>
 
       <div className="space-y-3 px-4 pt-3">
-        {tab === "chem" ? (
-          <ChemistryTab players={memberPlayers} quarters={fQuarters} goalEvents={fGoals} rosters={fRosters} isEn={isEn} nameOf={id => getPlayerName(players, id, lang)} />
+        {tab === "charts" ? (
+          <ChartsTab players={memberPlayers} matches={matches} teams={fTeams} results={fResults} rosters={fRosters} goalEvents={fGoals} quarters={fQuarters} isEn={isEn} nameOf={nameOf} />
+        ) : tab === "chem" ? (
+          <ChemistryTab players={memberPlayers} quarters={fQuarters} goalEvents={fGoals} rosters={fRosters} isEn={isEn} nameOf={nameOf} />
         ) : tab === "players" ? (
           <>
             <POTMCard players={memberPlayers} matches={matches} teams={fTeams} results={fResults} rosters={fRosters} goalEvents={fGoals} allQuarters={fQuarters} />

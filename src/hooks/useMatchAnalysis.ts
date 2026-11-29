@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { Player, Match, Team, Result, GoalEvent, MatchQuarter } from "./useFutsalData";
-import { getPlayerName } from "./useFutsalData";
+import { getPlayerName, isOurOwnGoal } from "./useFutsalData";
 import { computeMatchRatings } from "@/lib/matchRating";
 
 // ─── Data MOM Scoring System ───
@@ -253,7 +253,7 @@ export function generateMatchComment(
   const ourName = teamName(ourTeam?.name, "버니즈");
 
   // Own goal check
-  const ownGoals = matchGoals.filter(g => g.is_own_goal && ourTeamIds.has(g.team_id));
+  const ownGoals = matchGoals.filter(g => isOurOwnGoal(g) && ourTeamIds.has(g.team_id));
 
   // Top scorer
   const playerGoals = new Map<number, number>();

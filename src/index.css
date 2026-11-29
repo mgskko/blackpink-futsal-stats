@@ -62,6 +62,22 @@
     --sidebar-border: 228 18% 86%;
     --sidebar-ring: 330 95% 58%;
 
+    /* Data-viz tokens — validated (dataviz validate_palette.js, light surface #fff) */
+    --viz-1: #257de0;
+    --viz-2: #f47230;
+    --viz-3: #00b894;
+    --viz-win: #2474f5;
+    --viz-draw: #f2a600;
+    --viz-loss: #f33554;
+    --viz-grid: #e8e8ec;
+    --viz-axis: #6b6b76;
+    --viz-surface: #ffffff;
+    --viz-seq-0: #eef5fe;
+    --viz-seq-1: #b6d5f8;
+    --viz-seq-2: #6aabf1;
+    --viz-seq-3: #257de0;
+    --viz-seq-4: #0f4a96;
+
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -93,6 +109,22 @@
     --win: 213 94% 64%;
     --draw: 42 96% 58%;
     --loss: 350 95% 66%;
+
+    /* Data-viz tokens — validated against the dark surface #121217 */
+    --viz-1: #338ced;
+    --viz-2: #e76624;
+    --viz-3: #00a888;
+    --viz-win: #4d9bf9;
+    --viz-draw: #d28e05;
+    --viz-loss: #fb5671;
+    --viz-grid: #26262e;
+    --viz-axis: #9c9ca6;
+    --viz-surface: #121217;
+    --viz-seq-0: #1a1f2b;
+    --viz-seq-1: #0f4a96;
+    --viz-seq-2: #1b64be;
+    --viz-seq-3: #338ced;
+    --viz-seq-4: #9dc8f7;
 
     --glass-bg: 240 20% 98%;
     --glass-bg-opacity: 0.055;

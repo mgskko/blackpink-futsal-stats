@@ -1,3 +1,4 @@
+import { countsForUs, isOpponentOwnGoal } from "@/hooks/useFutsalData";
 import type { Player, Match, Team, Result, Roster, GoalEvent, MatchQuarter } from "./useFutsalData";
 import { slotOfPlayer, isSlotForSport, slotMapOf } from "@/lib/positions";
 
@@ -232,7 +233,7 @@ export function getDefenseContribution(
 
 export function getOwnGoalInducerCount(playerId: number, goalEvents: GoalEvent[], allQuarters: MatchQuarter[]): number {
   let count = 0;
-  goalEvents.filter(g => g.is_own_goal).forEach(g => {
+  goalEvents.filter(g => isOpponentOwnGoal(g)).forEach(g => {
     const q = allQuarters.find(q => q.match_id === g.match_id && q.quarter === g.quarter);
     if (q?.lineup && getFieldPlayers(q.lineup).includes(playerId)) count++;
   });
@@ -446,8 +447,7 @@ export function computePlayerTraits(
     const prior = goalEvents.filter(e => e.match_id === g.match_id && (e.quarter < g.quarter || (e.quarter === g.quarter && e.id < g.id)));
     let ourScore = 0, oppScore = 0;
     prior.forEach(e => {
-      if (e.is_own_goal) oppScore++;
-      else if (ourTeamIds.has(e.team_id)) ourScore++;
+      if (countsForUs(e, ourTeamIds)) ourScore++;
       else oppScore++;
     });
     if (ourScore <= oppScore) {
@@ -498,8 +498,7 @@ export function computePlayerTraits(
     const prior = goalEvents.filter(e => e.match_id === g.match_id && (e.quarter < g.quarter || (e.quarter === g.quarter && e.id < g.id)));
     let ourScore = 0, oppScore = 0;
     prior.forEach(e => {
-      if (e.is_own_goal) oppScore++;
-      else if (ourTeamIds.has(e.team_id)) ourScore++;
+      if (countsForUs(e, ourTeamIds)) ourScore++;
       else oppScore++;
     });
     const leadBy3 = ourScore - oppScore >= 3;

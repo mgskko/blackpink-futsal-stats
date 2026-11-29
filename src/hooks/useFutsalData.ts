@@ -166,6 +166,17 @@ export function getMatchResult(teams: Team[], results: Result[], matchId: number
 }
 
 /** Our side and the opponent for a match, whether or not a result was recorded yet. */
+/**
+ * Own goals come in two kinds:
+ *  - our own goal:      is_own_goal + goal_player_id = our player (a goal conceded)
+ *  - opponent own goal: is_own_goal + goal_player_id = null      (a goal FOR the team in team_id)
+ */
+export const isOpponentOwnGoal = (g: Pick<GoalEvent, "is_own_goal" | "goal_player_id">) => g.is_own_goal && !g.goal_player_id;
+export const isOurOwnGoal = (g: Pick<GoalEvent, "is_own_goal" | "goal_player_id">) => g.is_own_goal && !!g.goal_player_id;
+/** True when this event put a goal on the board for team `teamIds` (in non-intrasquad logs). */
+export const countsForUs = (g: Pick<GoalEvent, "is_own_goal" | "goal_player_id" | "team_id">, ourTeamIds: Set<number>) =>
+  isOpponentOwnGoal(g) ? ourTeamIds.has(g.team_id) : !g.is_own_goal && ourTeamIds.has(g.team_id);
+
 export function getMatchSides(teams: Team[], matchId: number) {
   const matchTeams = teams.filter(t => t.match_id === matchId);
   const ourTeam = matchTeams.find(t => t.is_ours && t.name === "버니즈") || matchTeams.find(t => t.is_ours);

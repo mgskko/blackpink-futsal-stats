@@ -36,12 +36,14 @@ export default function MatchTimeline({ quarters, goals, leftTeamId, isCustom, l
         {onSeek ? "▶ " : ""}{formatSeconds(sec)}
       </button>
     ) : null;
-    const tags = [g.goal_type, g.assist_type].filter(Boolean).join(" · ");
+    const tags = (g.is_own_goal ? [] : [g.goal_type, g.assist_type]).filter(Boolean).join(" · ");
     return (
       <div className={`flex items-start gap-2 ${side === "R" ? "flex-row-reverse text-right" : ""}`}>
         <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[13px] shadow">⚽</span>
         <div className="min-w-0">
-          {g.is_own_goal ? (
+          {g.is_own_goal && !g.goal_player_id ? (
+            <div className="text-[13px] font-bold">{L("상대 자책골", "Opponent own goal")}</div>
+          ) : g.is_own_goal ? (
             <div className="text-[13px] font-bold text-loss">{L("자책골", "Own goal")} · {pn(g.goal_player_id)}</div>
           ) : (
             <button onClick={() => g.goal_player_id && onPlayer(g.goal_player_id)} className="text-[13px] font-bold hover:text-primary">
@@ -73,13 +75,19 @@ export default function MatchTimeline({ quarters, goals, leftTeamId, isCustom, l
         {qNums.map(qn => {
           const q = quarters.find(x => x.quarter === qn);
           const qGoals = goals.filter(g => g.quarter === qn);
-          const left = qGoals.filter(g => (isCustom ? g.team_id === leftTeamId : true));
-          const right = isCustom ? qGoals.filter(g => g.team_id !== leftTeamId) : [];
+          // which side benefits: an own goal with a scorer helps the *other* team
+          const benefitsLeft = (g: GoalEvent) => {
+            const ourOg = g.is_own_goal && !!g.goal_player_id;
+            if (!isCustom) return !ourOg;
+            return ourOg ? g.team_id !== leftTeamId : g.team_id === leftTeamId;
+          };
+          const left = qGoals.filter(benefitsLeft);
+          const right = qGoals.filter(g => !benefitsLeft(g));
           const sf = q?.score_for ?? left.length;
           const sa = q?.score_against ?? right.length;
           runF += sf;
           runA += sa;
-          const unknownAgainst = !isCustom ? sa : Math.max(0, sa - right.length);
+          const unknownAgainst = Math.max(0, sa - right.length);
           return (
             <div key={qn} className="relative pt-3">
               <div className="relative z-10 mx-auto flex w-fit items-center gap-2 rounded-full bg-secondary px-3 py-1 text-[11px] font-bold ring-1 ring-border">
