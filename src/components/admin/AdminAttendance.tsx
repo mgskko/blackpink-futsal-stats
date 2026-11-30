@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAllFutsalData } from "@/hooks/useFutsalData";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
+import { localISODate } from "@/lib/utils";
 import { Check, X, HelpCircle } from "lucide-react";
 
 type AttendanceStatus = "attending" | "absent" | "undecided";
@@ -16,6 +16,14 @@ const AdminAttendance = () => {
 
   const sortedMatches = [...matches].sort((a, b) => b.date.localeCompare(a.date));
   const activePlayers = players.filter(p => p.is_active);
+
+  // open on the next fixture (or the latest one) instead of an empty screen
+  useEffect(() => {
+    if (selectedMatchId || !matches.length) return;
+    const today = localISODate();
+    const next = [...matches].filter(m => m.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
+    setSelectedMatchId(String((next ?? sortedMatches[0]).id));
+  }, [matches.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!selectedMatchId) return;
@@ -80,21 +88,29 @@ const AdminAttendance = () => {
 
   return (
     <div className="space-y-4 mt-4">
-      <Select value={selectedMatchId} onValueChange={setSelectedMatchId}>
-        <SelectTrigger className="border-border bg-card">
-          <SelectValue placeholder="경기를 선택하세요" />
-        </SelectTrigger>
-        <SelectContent>
-          {sortedMatches.map(m => {
+      <div>
+        <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">경기 선택</p>
+        <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {sortedMatches.slice(0, 30).map(m => {
             const venue = venues.find(v => v.id === m.venue_id);
+            const on = selectedMatchId === String(m.id);
+            const d = new Date(`${m.date}T00:00:00`);
             return (
-              <SelectItem key={m.id} value={String(m.id)}>
-                {m.date} - {venue?.name ?? "미정"} ({m.match_type})
-              </SelectItem>
+              <button
+                key={m.id}
+                onClick={() => setSelectedMatchId(String(m.id))}
+                className={`w-[7.5rem] shrink-0 rounded-2xl p-2.5 text-left transition-all active:scale-95 ${on ? "gradient-pink text-primary-foreground shadow-lg shadow-primary/25" : "surface"}`}
+              >
+                <div className="font-num text-[11px] font-bold opacity-80">{m.date.slice(0, 4)}</div>
+                <div className="font-num text-[17px] font-black leading-tight">
+                  {d.getMonth() + 1}.{d.getDate()} <span className="text-[11px] font-bold opacity-80">{"일월화수목금토"[d.getDay()]}</span>
+                </div>
+                <div className="mt-0.5 truncate text-[11px] font-semibold opacity-85">{venue?.name ?? "구장 미정"}</div>
+              </button>
             );
           })}
-        </SelectContent>
-      </Select>
+        </div>
+      </div>
 
       {selectedMatchId && (
         <>

@@ -46,7 +46,7 @@ const KIT: Record<PitchTeam["kitColor"], string> = {
 };
 
 /** Real pitch geometry: football 68×105, futsal court 25×42 (6 m penalty arcs). */
-function Markings({ sport }: { sport: "futsal" | "soccer" }) {
+export function Markings({ sport }: { sport: "futsal" | "soccer" }) {
   const line = { stroke: "rgba(255,255,255,0.38)", strokeWidth: sport === "soccer" ? 0.35 : 0.16, fill: "none" } as const;
   if (sport === "soccer") {
     const W = 68, H = 105;

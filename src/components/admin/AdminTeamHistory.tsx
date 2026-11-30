@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Chip } from "@/components/admin/AdminStep";
 import { toast } from "sonner";
 import { Trash2, Plus, Upload, Pencil, X } from "lucide-react";
 
@@ -138,12 +138,11 @@ const AdminTeamHistory = () => {
             <Button variant="ghost" size="sm" onClick={resetForm}><X size={14} className="mr-1" /> 취소</Button>
           )}
         </div>
-        <Select value={form.category} onValueChange={v => setForm(f => ({ ...f, category: v }))}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {categories.map(c => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <div className="flex flex-wrap gap-1.5">
+          {categories.map(c => (
+            <Chip key={c.value} active={form.category === c.value} onClick={() => setForm(f => ({ ...f, category: c.value }))}>{c.label}</Chip>
+          ))}
+        </div>
         <Input placeholder="제목" value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
         <Textarea placeholder="설명" value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} />
         <div className="flex gap-2">
