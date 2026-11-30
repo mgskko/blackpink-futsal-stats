@@ -13,7 +13,6 @@ import {
 } from "@/hooks/useTreasury";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { Trash2, Plus, ArrowDownLeft, ArrowUpRight, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -182,7 +181,7 @@ const AdminTreasury = () => {
       </div>
 
       {/* Manual balance override */}
-      <div className="space-y-2 rounded-xl border border-primary/30 bg-card p-3">
+      <div className="surface space-y-2 rounded-2xl p-4 ring-1 ring-primary/25">
         <p className="flex items-center gap-1.5 text-xs font-bold text-foreground">
           <Wallet size={13} /> {isEnglish ? "Current bank balance" : "현재 통장 잔고"}
         </p>
@@ -216,41 +215,52 @@ const AdminTreasury = () => {
 
 
       {/* Entry form */}
-      <div className="space-y-2 surface rounded-2xl p-3">
-        <p className="text-xs font-bold text-foreground">{isEnglish ? "Add ledger entry" : "입출금 내역 추가"}</p>
-        <div className="grid grid-cols-2 gap-2">
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="bg-background" />
-          <Select value={direction} onValueChange={(v) => setDirection(v as "in" | "out")}>
-            <SelectTrigger className="bg-background"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="in">{isEnglish ? "Income" : "입금"}</SelectItem>
-              <SelectItem value="out">{isEnglish ? "Expense" : "출금"}</SelectItem>
-            </SelectContent>
-          </Select>
+      <section className="surface space-y-3 rounded-2xl p-4">
+        <p className="text-[15px] font-bold">{isEnglish ? "Add ledger entry" : "입출금 내역 추가"}</p>
+        <div className="grid grid-cols-2 gap-1.5">
+          {([["in", isEnglish ? "Income" : "입금", ArrowDownLeft, "bg-emerald-500 text-white"], ["out", isEnglish ? "Expense" : "출금", ArrowUpRight, "bg-rose-500 text-white"]] as const).map(([k, l, Icon, on]) => (
+            <button key={k} onClick={() => setDirection(k)} className={`flex h-11 items-center justify-center gap-1.5 rounded-xl text-[14px] font-black transition-all active:scale-95 ${direction === k ? on : "bg-secondary/50 text-muted-foreground ring-1 ring-border"}`}>
+              <Icon size={15} /> {l}
+            </button>
+          ))}
+        </div>
+        <div className="relative">
           <Input
             inputMode="numeric"
             placeholder={isEnglish ? "Amount" : "금액"}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="bg-background"
+            className="h-12 bg-background/60 pr-10 text-right font-num text-xl font-black"
           />
-          <Input
-            placeholder={isEnglish ? "Name / payer" : "대상자"}
-            value={counterparty}
-            onChange={(e) => setCounterparty(e.target.value)}
-            className="bg-background"
-          />
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[13px] font-bold text-muted-foreground">{isEnglish ? "KRW" : "원"}</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {[10000, 20000, 30000, 50000, 100000].map(v => (
+            <button key={v} onClick={() => setAmount(String((Number(amount.replace(/[^0-9]/g, "")) || 0) + v))} className="rounded-full bg-secondary/70 px-2.5 py-1 font-num text-[11px] font-bold active:scale-95">
+              +{v / 10000}{isEnglish ? "0k" : "만"}
+            </button>
+          ))}
+          {amount && <button onClick={() => setAmount("")} className="rounded-full px-2.5 py-1 text-[11px] font-bold text-muted-foreground">{isEnglish ? "Clear" : "지우기"}</button>}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-10 bg-background/60" />
+          <Input placeholder={isEnglish ? "Name / payer" : "대상자"} value={counterparty} onChange={(e) => setCounterparty(e.target.value)} className="h-10 bg-background/60" />
         </div>
         <Input
           placeholder={isEnglish ? "Description (e.g. pitch fee)" : "적요 (예: 인덕대 구장비, 월 회비)"}
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
-          className="bg-background"
+          className="h-10 bg-background/60"
         />
-        <Button onClick={addEntry} disabled={saving} className="w-full gap-1">
-          <Plus size={14} /> {isEnglish ? "Add" : "등록"}
-        </Button>
-      </div>
+        <div className="flex flex-wrap gap-1.5">
+          {(isEnglish ? ["Pitch fee", "Monthly dues", "Balls / gear", "Drinks"] : ["구장비", "월 회비", "공·장비", "음료"]).map(m => (
+            <button key={m} onClick={() => setMemo(m)} className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${memo === m ? "gradient-pink text-primary-foreground" : "bg-secondary/70"}`}>{m}</button>
+          ))}
+        </div>
+        <button onClick={addEntry} disabled={saving} className="flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl gradient-pink text-[14px] font-black text-primary-foreground shadow-lg shadow-primary/20 disabled:opacity-40">
+          <Plus size={15} /> {isEnglish ? "Add" : "등록"}
+        </button>
+      </section>
 
       {/* Entries list */}
       <div className="space-y-2">
@@ -288,33 +298,19 @@ const AdminTreasury = () => {
         <p className="text-xs font-bold text-foreground">
           {isEnglish ? "Monthly dues (tap to change)" : "멤버별 월 회비 (탭하여 변경)"}
         </p>
-        <div className="grid grid-cols-2 gap-2">
-          <Select value={year} onValueChange={setYear}>
-            <SelectTrigger className="bg-background text-xs">
-              <SelectValue placeholder={isEnglish ? "Year" : "연도"} />
-            </SelectTrigger>
-            <SelectContent>
-              {years.map((y) => (
-                <SelectItem key={y} value={y}>
-                  {isEnglish ? y : `${y}년`}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={month} onValueChange={setMonth}>
-            <SelectTrigger className="bg-background text-xs">
-              <SelectValue placeholder={isEnglish ? "Month" : "월"} />
-            </SelectTrigger>
-            <SelectContent>
-              {monthOptions.map((m) => (
-                <SelectItem key={m} value={m}>
-                  {isEnglish
-                    ? new Date(2000, Number(m) - 1, 1).toLocaleDateString("en-US", { month: "long" })
-                    : `${Number(m)}월`}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
+          {years.map((y) => (
+            <button key={y} onClick={() => setYear(y)} className={`shrink-0 rounded-full px-3 py-1.5 font-num text-[12px] font-black ${year === y ? "bg-foreground text-background" : "bg-secondary/60 text-muted-foreground"}`}>
+              {isEnglish ? y : `${y}년`}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-6 gap-1">
+          {monthOptions.map((m) => (
+            <button key={m} onClick={() => setMonth(m)} className={`h-9 rounded-xl font-num text-[12px] font-black transition-colors ${month === m ? "gradient-pink text-primary-foreground" : "bg-secondary/50 text-foreground/80"}`}>
+              {isEnglish ? new Date(2000, Number(m) - 1, 1).toLocaleDateString("en-US", { month: "short" }) : `${Number(m)}월`}
+            </button>
+          ))}
         </div>
         <p className="text-[10px] text-muted-foreground">
           {isEnglish ? "Unpaid → 30,000 → 20,000 → Exempt" : "미납 → 3만원 → 2만원 → 예외(개인사정)"}

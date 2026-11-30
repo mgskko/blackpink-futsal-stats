@@ -1,8 +1,8 @@
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAllFutsalData } from "@/hooks/useFutsalData";
 import { DEPTH_POSITIONS, useSquadDepth } from "@/components/tactics/SquadDepthBoard";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { Trash2, ArrowUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,7 @@ const AdminSquadDepth = () => {
   const { players } = useAllFutsalData();
   const activePlayers = players.filter((p) => p.is_active);
   const { data: rows = [] } = useSquadDepth();
+  const [adding, setAdding] = useState<string | null>(null);
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["squad_depth"] });
 
@@ -85,18 +86,22 @@ const AdminSquadDepth = () => {
               ))}
             </div>
 
-            <Select value="" onValueChange={(v) => add(pos.code, Number(v))}>
-              <SelectTrigger className="mt-2 h-8 bg-background text-xs">
-                <SelectValue placeholder={isEnglish ? "+ Add player" : "+ 선수 추가"} />
-              </SelectTrigger>
-              <SelectContent>
+            {adding === pos.code ? (
+              <div className="mt-2 flex flex-wrap gap-1">
                 {activePlayers
                   .filter((p) => !list.some((r) => r.player_id === p.id))
                   .map((p) => (
-                    <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>
+                    <button key={p.id} onClick={() => { add(pos.code, p.id); setAdding(null); }} className="rounded-lg bg-secondary/70 px-2 py-1 text-[11px] font-semibold active:scale-95">
+                      + {p.name}
+                    </button>
                   ))}
-              </SelectContent>
-            </Select>
+                <button onClick={() => setAdding(null)} className="rounded-lg px-2 py-1 text-[11px] font-bold text-muted-foreground">{isEnglish ? "Close" : "닫기"}</button>
+              </div>
+            ) : (
+              <button onClick={() => setAdding(pos.code)} className="mt-2 flex h-8 w-full items-center justify-center rounded-lg border border-dashed border-primary/40 text-[11px] font-bold text-primary">
+                {isEnglish ? "+ Add player" : "+ 선수 추가"}
+              </button>
+            )}
           </div>
         );
       })}

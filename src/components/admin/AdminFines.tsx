@@ -7,10 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAllFutsalData } from "@/hooks/useFutsalData";
 import { useDisplayName } from "@/lib/displayName";
 import { useFines, summarizeFines, FINE_AMOUNTS, FineType, fineLabel, formatKRW } from "@/hooks/useFines";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Chip } from "@/components/admin/AdminStep";
 import { toast } from "@/hooks/use-toast";
 
 const TYPES: FineType[] = ["late", "no_show", "late_cancel"];
@@ -32,6 +30,7 @@ const AdminFines = () => {
   const [isWaived, setIsWaived] = useState(false);
   const [note, setNote] = useState("");
   const [saving, setSaving] = useState(false);
+  const [filter, setFilter] = useState<"unpaid" | "all" | "paid">("unpaid");
 
   const playerName = (id: number) => {
     const p = players.find(x => x.id === id);
@@ -39,6 +38,7 @@ const AdminFines = () => {
   };
 
   const totals = useMemo(() => summarizeFines(fines), [fines]);
+  const shown = fines.filter(f => (filter === "all" ? true : filter === "paid" ? f.is_paid : !f.is_paid && !f.is_waived));
 
   // 연간 1회 면제: 해당 선수의 올해 late_cancel 면제 사용 여부
   const waiverUsed = useMemo(() => {
@@ -116,85 +116,105 @@ const AdminFines = () => {
       </div>
 
       {/* Create */}
-      <div className="space-y-2 surface rounded-2xl p-3">
-        <div className="flex items-center gap-2 text-sm font-bold text-primary">
-          <Coins size={16} /> {L("벌금 부과", "Issue a Fine")}
+      <section className="surface space-y-3.5 rounded-2xl p-4">
+        <div className="flex items-center gap-2 text-[15px] font-bold">
+          <Coins size={16} className="text-primary" /> {L("벌금 부과", "Issue a Fine")}
         </div>
 
-        <Select value={playerId} onValueChange={setPlayerId}>
-          <SelectTrigger className="bg-background border-border">
-            <SelectValue placeholder={L("선수 선택", "Select player")} />
-          </SelectTrigger>
-          <SelectContent>
+        <div>
+          <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">{L("선수", "Player")}</p>
+          <div className="flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">
             {activePlayers.map(p => (
-              <SelectItem key={p.id} value={String(p.id)}>{displayName(p)}</SelectItem>
+              <Chip key={p.id} active={playerId === String(p.id)} onClick={() => setPlayerId(playerId === String(p.id) ? "" : String(p.id))}>{displayName(p)}</Chip>
             ))}
-          </SelectContent>
-        </Select>
+          </div>
+        </div>
 
-        <Select value={fineType} onValueChange={(v) => handleTypeChange(v as FineType)}>
-          <SelectTrigger className="bg-background border-border">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
+        <div>
+          <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">{L("사유", "Reason")}</p>
+          <div className="grid grid-cols-3 gap-1.5">
             {TYPES.map(t => (
-              <SelectItem key={t} value={t}>
-                {fineLabel(t, isEn)} · {formatKRW(FINE_AMOUNTS[t], isEn)}
-              </SelectItem>
+              <button
+                key={t}
+                onClick={() => handleTypeChange(t)}
+                className={`rounded-xl px-2 py-2.5 text-center transition-all active:scale-95 ${fineType === t ? "gradient-pink text-primary-foreground shadow-lg shadow-primary/20" : "bg-secondary/50 ring-1 ring-border"}`}
+              >
+                <div className="text-[13px] font-bold">{fineLabel(t, isEn)}</div>
+                <div className="font-num text-[11px] opacity-80">{formatKRW(FINE_AMOUNTS[t], isEn)}</div>
+              </button>
             ))}
-          </SelectContent>
-        </Select>
+          </div>
+        </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <Input type="date" value={matchDate} onChange={e => setMatchDate(e.target.value)} className="bg-background border-border" />
-          <Input type="number" value={amount} onChange={e => setAmount(e.target.value)} className="bg-background border-border" />
+          <label className="block">
+            <span className="mb-1 block text-[11px] font-bold text-muted-foreground">{L("경기일", "Match date")}</span>
+            <Input type="date" value={matchDate} onChange={e => setMatchDate(e.target.value)} className="h-11 bg-background/60" />
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[11px] font-bold text-muted-foreground">{L("금액 (원)", "Amount")}</span>
+            <Input type="number" inputMode="numeric" value={amount} onChange={e => setAmount(e.target.value)} className="h-11 bg-background/60 font-num" />
+          </label>
         </div>
 
         {fineType === "late_cancel" && (
-          <label className="flex items-center gap-2 rounded-md border border-border bg-background p-2 text-xs text-muted-foreground">
-            <Checkbox checked={isWaived} onCheckedChange={(c) => setIsWaived(c === true)} className="border-primary data-[state=checked]:bg-primary" />
+          <button
+            onClick={() => setIsWaived(w => !w)}
+            className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold ring-1 transition-colors ${isWaived ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/40" : "bg-secondary/40 ring-border"}`}
+          >
             <span>
               {L("연간 1회 면제 적용", "Apply annual one-time waiver")}
-              {waiverUsed && <span className="ml-1 text-destructive">{L("(올해 이미 사용)", "(already used this year)")}</span>}
+              {waiverUsed && <span className="ml-1 text-[11px] text-destructive">{L("(올해 이미 사용)", "(already used this year)")}</span>}
             </span>
-          </label>
+            <span className={`h-5 w-9 rounded-full p-0.5 transition-colors ${isWaived ? "bg-emerald-500" : "bg-muted"}`}>
+              <span className={`block h-4 w-4 rounded-full bg-white transition-transform ${isWaived ? "translate-x-4" : ""}`} />
+            </span>
+          </button>
         )}
 
-        <Input value={note} onChange={e => setNote(e.target.value)} placeholder={L("메모 (선택)", "Note (optional)")} className="bg-background border-border" />
+        <Input value={note} onChange={e => setNote(e.target.value)} placeholder={L("메모 (선택)", "Note (optional)")} className="h-10 bg-background/60" />
 
-        <Button onClick={handleAdd} disabled={saving} className="w-full gradient-pink text-primary-foreground font-bold">
-          <Plus size={16} /> {L("벌금 부과", "Add Fine")}
-        </Button>
-      </div>
+        <button onClick={handleAdd} disabled={saving || !playerId} className="flex h-12 w-full items-center justify-center gap-1.5 rounded-2xl gradient-pink text-[14px] font-black text-primary-foreground shadow-lg shadow-primary/20 disabled:opacity-40">
+          <Plus size={16} />
+          {playerId ? `${playerName(Number(playerId))} · ${fineLabel(fineType, isEn)} ${formatKRW(isWaived ? 0 : Number(amount) || 0, isEn)}` : L("선수를 고르세요", "Pick a player")}
+        </button>
+      </section>
 
       {/* List */}
+      <div className="segmented flex w-full">
+        {([["unpaid", L("미납", "Unpaid")], ["all", L("전체", "All")], ["paid", L("납부", "Paid")]] as const).map(([k, l]) => (
+          <button key={k} onClick={() => setFilter(k)} className={`flex-1 rounded-full py-2 text-[13px] font-bold transition-colors ${filter === k ? "gradient-pink text-primary-foreground" : "text-muted-foreground"}`}>
+            {l} {k === "unpaid" ? fines.filter(f => !f.is_paid && !f.is_waived).length : k === "paid" ? fines.filter(f => f.is_paid).length : fines.length}
+          </button>
+        ))}
+      </div>
       <div className="space-y-2">
-        {fines.length === 0 && (
-          <p className="py-6 text-center text-xs text-muted-foreground">{L("등록된 벌금 내역이 없습니다", "No fines recorded yet")}</p>
+        {shown.length === 0 && (
+          <p className="rounded-2xl bg-black/10 py-8 text-center text-xs text-muted-foreground">{L("해당 내역이 없습니다", "Nothing here")}</p>
         )}
-        {fines.map(f => (
-          <div key={f.id} className="flex items-center justify-between surface rounded-2xl p-3">
+        {shown.map(f => (
+          <div key={f.id} className="surface flex items-center justify-between gap-2 rounded-2xl py-2.5 pl-3.5 pr-1.5">
             <div className="min-w-0">
-              <div className="text-sm font-medium text-foreground">
+              <div className="flex items-center gap-1.5 text-[14px] font-bold">
                 {playerName(f.player_id)}
-                <span className="ml-2 text-xs text-muted-foreground">{fineLabel(f.fine_type, isEn)}</span>
-                {f.is_waived && <span className="ml-2 text-[10px] text-emerald-400">{L("면제", "Waived")}</span>}
+                <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">{fineLabel(f.fine_type, isEn)}</span>
+                {f.is_waived && <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">{L("면제", "Waived")}</span>}
               </div>
-              <div className="text-[10px] text-muted-foreground">
+              <div className="mt-0.5 truncate font-num text-[11px] text-muted-foreground">
                 {f.match_date ?? f.created_at.slice(0, 10)} · {formatKRW(f.is_waived ? 0 : f.amount, isEn)}
                 {f.note ? ` · ${f.note}` : ""}
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className={`text-[10px] ${f.is_paid ? "text-primary" : "text-muted-foreground"}`}>
-                {f.is_paid ? L("납부", "Paid") : L("미납", "Unpaid")}
-              </span>
-              <Checkbox
-                checked={f.is_paid}
-                onCheckedChange={(c) => togglePaid(f.id, c === true)}
-                className="border-primary data-[state=checked]:bg-primary"
-              />
-              <button onClick={() => remove(f.id)} className="text-destructive/70 hover:text-destructive">
+            <div className="flex shrink-0 items-center gap-0.5">
+              {!f.is_waived && (
+                <button
+                  onClick={() => togglePaid(f.id, !f.is_paid)}
+                  className={`h-8 rounded-full px-3 text-[11px] font-black transition-colors active:scale-95 ${f.is_paid ? "bg-emerald-500/15 text-emerald-400" : "bg-destructive/15 text-destructive"}`}
+                >
+                  {f.is_paid ? L("✓ 납부", "✓ Paid") : L("미납", "Unpaid")}
+                </button>
+              )}
+              <button onClick={() => remove(f.id)} className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive" aria-label={L("삭제", "Delete")}>
                 <Trash2 size={14} />
               </button>
             </div>

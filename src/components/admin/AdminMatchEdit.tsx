@@ -5,15 +5,12 @@ import { useAllFutsalData, getPlayerName, useMatchQuarters } from "@/hooks/useFu
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/hooks/use-toast";
-import { Trash2, Edit, Plus, Save, AlertTriangle, UserPlus, Star, X } from "lucide-react";
+import { Trash2, Edit, Plus, Save, AlertTriangle, UserPlus, Star, X, Search, Link2, Sigma } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import CreatableSelect from "@/components/ui/creatable-select";
 import { MATCH_FORMATS, DEFAULT_FORMAT } from "@/lib/positions";
-import AdminQuarterEditor from "@/components/admin/AdminQuarterEditor";
-import AdminCustomQuarterEditor from "@/components/admin/AdminCustomQuarterEditor";
-import AdminPositionPanel from "@/components/admin/AdminPositionPanel";
+import AdminLineupEditor from "@/components/admin/AdminLineupEditor";
+import GoalForm, { emptyDraft, type GoalDraft } from "@/components/admin/GoalForm";
 import AdminStep, { Chip } from "@/components/admin/AdminStep";
 import YouTubePlayer, { type YouTubeHandle } from "@/components/media/YouTubePlayer";
 import { extractYoutubeId, formatSeconds, parseTimestamp } from "@/lib/youtube";
@@ -25,9 +22,29 @@ const AGE_CATEGORIES = [
   "정보없음",
 ];
 
-const GOAL_TYPE_OPTIONS = ["주워먹기", "중거리골", "발리골", "헤딩골", "칩슛", "드리블골", "터닝골", "아크로바틱", "파포스트골", "엉덩이골", "가슴골", "프리킥골", "페널티킥", "코너킥직접골"];
-const ASSIST_TYPE_OPTIONS = ["킬패스", "컷백패스", "크로스", "스루패스", "숏패스", "롱패스", "코너킥", "프리킥", "헤더패스", "드리블돌파", "GK어시"];
-const BUILD_UP_OPTIONS = ["압박 탈취", "역습", "빌드업", "세트피스", "개인기", "키퍼 실수", "혼전", "세컨볼", "패스연계", "롱볼"];
+
+/** Card inside a step: small muted heading, soft inset surface. */
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-2xl bg-black/15 p-3.5 ring-1 ring-white/[0.05]">
+      <h3 className="mb-2.5 text-[12px] font-bold text-muted-foreground">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function ScoreStepper({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+      <span className="max-w-full truncate text-[12px] font-bold text-muted-foreground">{label}</span>
+      <div className="flex items-center gap-2">
+        <button onClick={() => onChange(Math.max(0, value - 1))} className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-lg font-black active:scale-90" aria-label={`${label} -1`}>−</button>
+        <span className="w-10 text-center font-num text-4xl font-black tabular-nums">{value}</span>
+        <button onClick={() => onChange(value + 1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-lg font-black active:scale-90" aria-label={`${label} +1`}>+</button>
+      </div>
+    </div>
+  );
+}
 
 interface AdminMatchEditProps {
   /** Open one match directly (per-match admin screen) instead of showing the picker. */
@@ -39,45 +56,27 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
   const { matches, venues, teams, results, players, rosters, goalEvents } = useAllFutsalData();
   const queryClient = useQueryClient();
   const [selectedMatchId, setSelectedMatchId] = useState("");
-  const [editingScore, setEditingScore] = useState(false);
   const [scoreFor, setScoreFor] = useState(0);
   const [scoreAgainst, setScoreAgainst] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState<{ type: "match" | "goal" | "roster"; id: number } | null>(null);
   const [saving, setSaving] = useState(false);
   const [editFormat, setEditFormat] = useState<string>(DEFAULT_FORMAT);
 
-  // Goal editing states
+  // Goal editing (one chip form for add + edit)
   const [editingGoalId, setEditingGoalId] = useState<number | null>(null);
-  const [editGoalQuarter, setEditGoalQuarter] = useState(1);
-  const [editGoalIsOwnGoal, setEditGoalIsOwnGoal] = useState(false);
-  const [editGoalPlayerId, setEditGoalPlayerId] = useState("");
-  const [editGoalAssistId, setEditGoalAssistId] = useState("");
-  const [editGoalTimestamp, setEditGoalTimestamp] = useState("");
-  const [editGoalType, setEditGoalType] = useState("");
-  const [editAssistType, setEditAssistType] = useState("");
-  const [editBuildUp, setEditBuildUp] = useState("");
+  const [editDraft, setEditDraft] = useState<GoalDraft>(emptyDraft());
 
   // YouTube link editing
   const [editYoutubeLink, setEditYoutubeLink] = useState("");
-  const [editingYoutube, setEditingYoutube] = useState(false);
 
   // Venue editing
   const [editVenueId, setEditVenueId] = useState("");
   const [editSubVenue, setEditSubVenue] = useState("");
-  const [editingVenue, setEditingVenue] = useState(false);
+  const [venueQuery, setVenueQuery] = useState("");
 
-  // Add goal record (replaces guest-only)
+  // Add goal record
   const [showAddGoal, setShowAddGoal] = useState(false);
-  const [addQuarter, setAddQuarter] = useState(1);
-  const [addIsOwnGoal, setAddIsOwnGoal] = useState(false);
-  /** opponent's own goal: a goal for us with no scorer of ours */
-  const [addOppOwnGoal, setAddOppOwnGoal] = useState(false);
-  const [addGoalPlayerId, setAddGoalPlayerId] = useState("");
-  const [addAssistPlayerId, setAddAssistPlayerId] = useState("");
-  const [addTimestamp, setAddTimestamp] = useState("");
-  const [addGoalType, setAddGoalType] = useState("");
-  const [addAssistType, setAddAssistType] = useState("");
-  const [addBuildUp, setAddBuildUp] = useState("");
+  const [draft, setDraft] = useState<GoalDraft>(emptyDraft());
 
   // Roster add
   const [showAddRoster, setShowAddRoster] = useState(false);
@@ -89,7 +88,6 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
   const [addTeamId, setAddTeamId] = useState<number | null>(null);
 
   // Manual MOM
-  const [showMOM, setShowMOM] = useState(false);
   const [manualMOM, setManualMOM] = useState("");
   // Locally removed roster rows: hides chips instantly, independent of cache/refetch timing.
   const [removedRosterIds, setRemovedRosterIds] = useState<Set<number>>(new Set());
@@ -139,12 +137,9 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
   const handleSelectMatch = (v: string) => {
     setSelectedMatchId(v);
     setRemovedRosterIds(new Set());
-    setEditingScore(false);
     setEditingGoalId(null);
     setShowAddGoal(false);
     setShowAddRoster(false);
-    setShowMOM(false);
-    setEditingYoutube(false);
     const mid = Number(v);
     const mTeams = teams.filter(t => t.match_id === mid);
     const m = matches.find(m => m.id === mid);
@@ -166,15 +161,18 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
     setEditDate(m?.date || "");
     setEditOpponent(mTeams.find(t => !t.is_ours)?.name || "");
     setAddTeamId(mTeams.find(t => t.is_ours)?.id ?? null);
+    setDraft(emptyDraft(1, m?.is_custom ? null : mTeams.find(t => t.is_ours)?.id ?? null));
+    setManualMOM("");
+    setVenueQuery("");
     setEditVenueId(m?.venue_id ? String(m.venue_id) : "");
     setEditSubVenue((m as any)?.sub_venue || "");
     setEditFormat((m as any)?.match_format || DEFAULT_FORMAT);
-    setEditingVenue(false);
   };
 
   // Per-match screen: select the given match once data has loaded.
   useEffect(() => {
-    if (fixedMatchId && matches.length && selectedMatchId !== String(fixedMatchId)) handleSelectMatch(String(fixedMatchId));
+    // re-run when teams/results arrive after matches, otherwise the opponent and score start empty
+    if (fixedMatchId && matches.length) handleSelectMatch(String(fixedMatchId));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fixedMatchId, matches.length, teams.length, results.length]);
 
@@ -192,17 +190,34 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
   const captureMoment = () => {
     const t = ytRef.current?.time() ?? 0;
     ytRef.current?.pause();
-    setAddTimestamp(formatSeconds(t));
     const before = matchGoals
       .map(g => ({ q: g.quarter, s: parseTimestamp(g.video_timestamp) }))
       .filter((x): x is { q: number; s: number } => x.s != null && x.s <= t)
       .sort((a, b) => b.s - a.s)[0];
-    if (before) setAddQuarter(before.q);
-    setAddIsOwnGoal(false);
-    setAddOppOwnGoal(false);
-    setAddGoalPlayerId("");
-    setAddAssistPlayerId("");
+    setDraft(d => ({ ...emptyDraft(before?.q ?? d.quarter, d.teamId), ts: formatSeconds(t) }));
     setShowAddGoal(true);
+  };
+
+  const saveVenue = async (venueId: number | null, sub: string | null) => {
+    if (!matchId) return;
+    try {
+      const { error } = await supabase.from("matches").update({ venue_id: venueId, sub_venue: sub } as any).eq("id", matchId);
+      if (error) throw error;
+      invalidateAll();
+      toast({ title: "구장 저장 ✅" });
+    } catch (err: any) { toast({ title: "오류", description: err.message, variant: "destructive" }); }
+  };
+
+  const saveYoutube = async () => {
+    if (!matchId) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("matches").update({ youtube_link: editYoutubeLink.trim() || null }).eq("id", matchId);
+      if (error) throw error;
+      invalidateAll();
+      toast({ title: "영상 링크 저장 ✅" });
+    } catch (err: any) { toast({ title: "오류", description: err.message, variant: "destructive" }); }
+    finally { setSaving(false); }
   };
 
   const handleSaveBasic = async () => {
@@ -254,7 +269,6 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
     }
     setScoreFor(data.reduce((s: number, q: any) => s + (q.score_for || 0), 0));
     setScoreAgainst(data.reduce((s: number, q: any) => s + (q.score_against || 0), 0));
-    setEditingScore(true);
   };
 
   const handleSaveScore = async () => {
@@ -278,8 +292,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
       }
       invalidateAll();
       toast({ title: "스코어가 수정되었습니다! ✅" });
-      setEditingScore(false);
-    } catch (err: any) {
+      } catch (err: any) {
       toast({ title: "오류", description: err.message, variant: "destructive" });
     } finally { setSaving(false); }
   };
@@ -298,30 +311,37 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
 
   const handleEditGoal = (g: typeof matchGoals[0]) => {
     setEditingGoalId(g.id);
-    setEditGoalQuarter(g.quarter);
-    setEditGoalIsOwnGoal(g.is_own_goal);
-    setEditGoalPlayerId(g.goal_player_id ? String(g.goal_player_id) : "");
-    setEditGoalAssistId(g.assist_player_id ? String(g.assist_player_id) : "");
-    setEditGoalTimestamp(g.video_timestamp || "");
-    setEditGoalType(g.goal_type || "");
-    setEditAssistType(g.assist_type || "");
-    setEditBuildUp(g.build_up_process || "");
+    setEditDraft({
+      quarter: g.quarter,
+      kind: g.is_own_goal && !g.goal_player_id ? "oppOg" : g.is_own_goal ? "ourOg" : "goal",
+      scorer: g.goal_player_id ? String(g.goal_player_id) : "",
+      assist: g.assist_player_id ? String(g.assist_player_id) : "",
+      ts: g.video_timestamp || "",
+      goalType: g.goal_type || "",
+      assistType: g.assist_type || "",
+      buildUp: g.build_up_process || "",
+      teamId: g.team_id ?? null,
+    });
   };
+
+  /** goal_events row from the chip form */
+  const goalRow = (d: GoalDraft) => ({
+    team_id: (isCustomMatch && d.teamId) || ourTeam?.id || matchTeams[0]?.id,
+    quarter: d.quarter,
+    goal_player_id: d.kind === "oppOg" ? null : d.scorer ? Number(d.scorer) : null,
+    assist_player_id: d.kind === "goal" && d.assist ? Number(d.assist) : null,
+    is_own_goal: d.kind !== "goal",
+    video_timestamp: d.ts || null,
+    goal_type: d.kind === "oppOg" ? d.goalType || "상대 자책골" : d.kind === "goal" ? d.goalType || null : null,
+    assist_type: d.kind === "goal" && d.assist ? d.assistType || null : null,
+    build_up_process: d.buildUp || null,
+  });
 
   const handleSaveGoalEdit = async () => {
     if (!editingGoalId) return;
     setSaving(true);
     try {
-      const { error } = await supabase.from("goal_events").update({
-        quarter: editGoalQuarter,
-        is_own_goal: editGoalIsOwnGoal,
-        goal_player_id: editGoalPlayerId ? Number(editGoalPlayerId) : null,
-        assist_player_id: editGoalIsOwnGoal ? null : (editGoalAssistId && editGoalAssistId !== "none" ? Number(editGoalAssistId) : null),
-        video_timestamp: editGoalTimestamp || null,
-        goal_type: editGoalType || null,
-        assist_type: editAssistType || null,
-        build_up_process: editBuildUp || null,
-      }).eq("id", editingGoalId);
+      const { error } = await supabase.from("goal_events").update(goalRow(editDraft)).eq("id", editingGoalId);
       if (error) throw error;
       invalidateAll();
       toast({ title: "골 이벤트가 수정되었습니다 ✅" });
@@ -335,30 +355,17 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
     if (!matchId) return;
     setSaving(true);
     try {
-      const { error } = await supabase.from("goal_events").insert({
-        match_id: matchId,
-        // intrasquad: the selected scoring team; otherwise our team
-        team_id: (isCustomMatch && addTeamId) || ourTeam?.id || matchTeams[0]?.id,
-        quarter: addQuarter,
-        goal_player_id: addOppOwnGoal ? null : addGoalPlayerId ? Number(addGoalPlayerId) : null,
-        assist_player_id: addIsOwnGoal || addOppOwnGoal ? null : (addAssistPlayerId && addAssistPlayerId !== "none" ? Number(addAssistPlayerId) : null),
-        is_own_goal: addIsOwnGoal || addOppOwnGoal,
-        video_timestamp: addTimestamp || null,
-        goal_type: addOppOwnGoal ? (addGoalType || "상대 자책골") : addGoalType || null,
-        assist_type: addAssistType || null,
-        build_up_process: addBuildUp || null,
-      });
+      const { error } = await supabase.from("goal_events").insert({ match_id: matchId, ...goalRow(draft) });
       if (error) throw error;
       // Stats read goal_events only for matches flagged as detail-logged.
       if (!selectedMatch?.has_detail_log) {
         await supabase.from("matches").update({ has_detail_log: true }).eq("id", matchId);
       }
       invalidateAll();
-      toast({ title: `${addQuarter}Q 골 기록 추가 ✅` });
-      // keep the quarter selected for fast consecutive entry
-      setAddIsOwnGoal(false); setAddOppOwnGoal(false); setAddGoalPlayerId(""); setAddAssistPlayerId(""); setAddTimestamp("");
+      toast({ title: `${draft.quarter}Q 골 기록 추가 ✅` });
+      // keep quarter + team for fast consecutive entry
+      setDraft(d => emptyDraft(d.quarter, d.teamId));
       if (ytId) { setShowAddGoal(false); ytRef.current?.play(); }
-      setAddTimestamp(""); setAddGoalType(""); setAddAssistType(""); setAddBuildUp("");
     } catch (err: any) {
       toast({ title: "오류", description: err.message, variant: "destructive" });
     } finally { setSaving(false); }
@@ -448,8 +455,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
       if (error) throw error;
       invalidateAll();
       toast({ title: `MOM이 ${getPlayerName(players, Number(manualMOM))}(으)로 지정되었습니다 ⭐` });
-      setShowMOM(false);
-    } catch (err: any) {
+      } catch (err: any) {
       toast({ title: "오류", description: err.message, variant: "destructive" });
     } finally { setSaving(false); }
   };
@@ -476,29 +482,6 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
     } finally { setSaving(false); setDeleteTarget(null); }
   };
 
-  const GoalEditFields = ({ isOwnGoal, goalType, setGoalType, assistType, setAssistType, buildUp, setBuildUp }: {
-    isOwnGoal: boolean; goalType: string; setGoalType: (v: string) => void;
-    assistType: string; setAssistType: (v: string) => void; buildUp: string; setBuildUp: (v: string) => void;
-  }) => (
-    <>
-      {!isOwnGoal && (
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label className="text-[10px] text-muted-foreground">골 유형</label>
-            <CreatableSelect value={goalType} onChange={setGoalType} options={GOAL_TYPE_OPTIONS} placeholder="골 유형" />
-          </div>
-          <div>
-            <label className="text-[10px] text-muted-foreground">어시스트 유형</label>
-            <CreatableSelect value={assistType} onChange={setAssistType} options={ASSIST_TYPE_OPTIONS} placeholder="어시 유형" />
-          </div>
-        </div>
-      )}
-      <div>
-        <label className="text-[10px] text-muted-foreground">득점 과정</label>
-        <CreatableSelect value={buildUp} onChange={setBuildUp} options={BUILD_UP_OPTIONS} placeholder="득점 과정" />
-      </div>
-    </>
-  );
 
   return (
     <div className="space-y-4 mt-4">
@@ -526,76 +509,62 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
         <>
           <AdminStep step={1} title="경기 정보" done={!!selectedMatch?.venue_id && (isCustomMatch || !!matchTeams.find(t => !t.is_ours))}
             summary={`${selectedMatch?.date ?? ""} · ${isCustomMatch ? "자체전" : (matchTeams.find(t => !t.is_ours)?.name ?? "상대 미정")} · ${venues.find(v => v.id === selectedMatch?.venue_id)?.name ?? "구장 미정"}`}>
-          {/* Basic info: date + opponent */}
-          <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
+          {/* date + opponent */}
+          <Panel title="날짜 · 상대팀">
             <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="text-[10px] text-muted-foreground">날짜</label>
-                <Input type="date" value={editDate} onChange={e => setEditDate(e.target.value)} className="h-9 text-xs bg-background border-border" />
-              </div>
+              <Input type="date" value={editDate} onChange={e => setEditDate(e.target.value)} className="h-11 bg-background/60 text-[14px]" aria-label="날짜" />
               {!isCustomMatch && (
-                <div>
-                  <label className="text-[10px] text-muted-foreground">상대팀</label>
-                  <Input value={editOpponent} onChange={e => setEditOpponent(e.target.value)} placeholder="상대팀 이름" className="h-9 text-xs bg-background border-border" />
-                </div>
+                <Input value={editOpponent} onChange={e => setEditOpponent(e.target.value)} placeholder="상대팀 이름" className="h-11 bg-background/60 text-[14px]" aria-label="상대팀" />
               )}
             </div>
-            <Button size="sm" onClick={handleSaveBasic} disabled={saving} className="mt-2 h-8 w-full text-xs gradient-pink text-primary-foreground"><Save size={12} /> 날짜·상대팀 저장</Button>
-          </div>
-
-          {/* Venue Edit */}
-          <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-primary">구장</h3>
-              {!editingVenue ? (
-                <Button size="sm" variant="outline" onClick={() => setEditingVenue(true)} className="h-7 text-xs border-primary/30 text-primary"><Edit size={12} /> 수정</Button>
-              ) : (
-                <Button size="sm" onClick={async () => {
-                  setSaving(true);
-                  try {
-                    await supabase.from("matches").update({
-                      venue_id: editVenueId ? Number(editVenueId) : null,
-                      sub_venue: editSubVenue || null,
-                    } as any).eq("id", matchId!);
-                    invalidateAll();
-                    toast({ title: "구장이 수정되었습니다 ✅" });
-                    setEditingVenue(false);
-                  } catch (err: any) { toast({ title: "오류", description: err.message, variant: "destructive" }); }
-                  finally { setSaving(false); }
-                }} disabled={saving} className="h-7 text-xs gradient-pink text-primary-foreground"><Save size={12} /> 저장</Button>
-              )}
-            </div>
-            {editingVenue ? (
-              <div className="space-y-2">
-                <Select value={editVenueId} onValueChange={(v) => { setEditVenueId(v); setEditSubVenue(""); }}>
-                  <SelectTrigger className="h-8 text-xs bg-background border-border"><SelectValue placeholder="구장 선택" /></SelectTrigger>
-                  <SelectContent>
-                    {venues.map(v => <SelectItem key={v.id} value={String(v.id)}>{v.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-                {venues.find(v => String(v.id) === editVenueId)?.name?.includes("용산 더베이스") && (
-                  <Select value={editSubVenue} onValueChange={setEditSubVenue}>
-                    <SelectTrigger className="h-8 text-xs bg-background border-border"><SelectValue placeholder="1~7구장 선택" /></SelectTrigger>
-                    <SelectContent>
-                      {["1구장","2구장","3구장","4구장","5구장","6구장","7구장"].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                )}
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                {venues.find(v => String(v.id) === editVenueId)?.name ?? "미정"}{editSubVenue ? ` ${editSubVenue}` : ""}
-              </p>
+            {(editDate !== (selectedMatch?.date ?? "") || (!isCustomMatch && editOpponent.trim() !== (matchTeams.find(t => !t.is_ours)?.name ?? ""))) && (
+              <button onClick={handleSaveBasic} disabled={saving} className="mt-2 flex h-10 w-full items-center justify-center gap-1 rounded-xl gradient-pink text-[13px] font-black text-primary-foreground disabled:opacity-50">
+                <Save size={13} /> 변경사항 저장
+              </button>
             )}
-          </div>
+          </Panel>
 
+          {/* venue: tap to save */}
+          <Panel title="구장">
+            {(() => {
+              const cur = venues.find(v => String(v.id) === editVenueId);
+              const q = venueQuery.trim();
+              const list = (q ? venues.filter(v => v.name.includes(q)) : venues).filter(v => String(v.id) !== editVenueId).sort((a, b) => b.id - a.id).slice(0, q ? 12 : 6);
+              return (
+                <>
+                  {cur && (
+                    <div className="mb-2 flex items-center justify-between rounded-xl bg-primary/10 px-3 py-2.5">
+                      <span className="text-[14px] font-bold text-primary">{cur.name}{editSubVenue ? ` · ${editSubVenue}` : ""}</span>
+                      <span className="text-[11px] text-muted-foreground">아래에서 바꾸기</span>
+                    </div>
+                  )}
+                  <div className="relative">
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input value={venueQuery} onChange={e => setVenueQuery(e.target.value)} placeholder="구장 검색" className="h-10 bg-background/60 pl-9" />
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {list.map(v => (
+                      <Chip key={v.id} onClick={() => { setEditVenueId(String(v.id)); setEditSubVenue(""); setVenueQuery(""); saveVenue(v.id, null); }}>{v.name}</Chip>
+                    ))}
+                    {list.length === 0 && <span className="text-[11px] text-muted-foreground">검색 결과가 없어요 (새 구장은 경기 등록 화면에서 추가)</span>}
+                  </div>
+                  {cur?.name.includes("용산 더베이스") && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {["1구장", "2구장", "3구장", "4구장", "5구장", "6구장", "7구장"].map(sv => (
+                        <Chip key={sv} active={editSubVenue === sv} onClick={() => { const v = editSubVenue === sv ? "" : sv; setEditSubVenue(v); saveVenue(cur.id, v || null); }}>{sv}</Chip>
+                      ))}
+                    </div>
+                  )}
+                </>
+              );
+            })()}
+          </Panel>
           {/* Opponent Age Category */}
           {(() => {
             const oppTeam = matchTeams.find(t => !t.is_ours);
             if (!oppTeam) return null;
             return (
-              <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
-                <h3 className="text-sm font-bold text-primary mb-2">상대팀 연령대</h3>
+              <Panel title="상대팀 연령대">
                 <div className="flex flex-wrap gap-1.5">
                   {AGE_CATEGORIES.map(a => (
                     <Chip key={a} active={oppTeam.age_category === a} onClick={async () => {
@@ -606,13 +575,12 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                     }}>{a}</Chip>
                   ))}
                 </div>
-              </div>
+              </Panel>
             );
           })()}
 
           {/* Match Format */}
-          <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
-            <h3 className="mb-2 text-sm font-bold text-primary">경기 포맷</h3>
+          <Panel title="경기 포맷">
             <div className="space-y-1.5">
               {(["futsal", "soccer"] as const).map(sp => (
                 <div key={sp} className="flex flex-wrap items-center gap-1.5">
@@ -631,43 +599,37 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">포맷에 따라 포지션 슬롯(피치 배치)이 달라집니다.</p>
-          </div>
+            <p className="mt-2 text-[11px] text-muted-foreground">포맷에 따라 3단계 피치의 자리(세부 포지션)가 달라집니다.</p>
+          </Panel>
 
-          {/* YouTube Link Edit */}
-          <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-primary">유튜브 링크</h3>
-              {!editingYoutube ? (
-                <Button size="sm" variant="outline" onClick={() => setEditingYoutube(true)} className="h-7 text-xs border-primary/30 text-primary"><Edit size={12} /> 수정</Button>
-              ) : (
-                <Button size="sm" onClick={async () => {
-                  setSaving(true);
-                  try {
-                    await supabase.from("matches").update({ youtube_link: editYoutubeLink || null }).eq("id", matchId!);
-                    invalidateAll();
-                    toast({ title: "유튜브 링크가 수정되었습니다 ✅" });
-                    setEditingYoutube(false);
-                  } catch (err: any) { toast({ title: "오류", description: err.message, variant: "destructive" }); }
-                  finally { setSaving(false); }
-                }} disabled={saving} className="h-7 text-xs gradient-pink text-primary-foreground"><Save size={12} /> 저장</Button>
+          {/* YouTube link */}
+          <Panel title="경기 영상">
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Link2 size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <Input value={editYoutubeLink} onChange={e => setEditYoutubeLink(e.target.value)} placeholder="유튜브 링크 붙여넣기" className="h-10 bg-background/60 pl-9 text-[13px]" />
+              </div>
+              {editYoutubeLink !== (selectedMatch?.youtube_link ?? "") && (
+                <button onClick={saveYoutube} disabled={saving || (!!editYoutubeLink && !extractYoutubeId(editYoutubeLink))} className="h-10 shrink-0 rounded-xl gradient-pink px-4 text-[13px] font-black text-primary-foreground disabled:opacity-40">저장</button>
               )}
             </div>
-            {editingYoutube ? (
-              <Input value={editYoutubeLink} onChange={e => setEditYoutubeLink(e.target.value)} placeholder="https://youtube.com/watch?v=..." className="h-8 text-xs bg-background border-border" />
-            ) : (
-              <p className="text-xs text-muted-foreground truncate">{editYoutubeLink || "없음"}</p>
+            {editYoutubeLink && !extractYoutubeId(editYoutubeLink) && <p className="mt-1.5 text-[11px] text-destructive">유튜브 링크 형식이 아니에요</p>}
+            {extractYoutubeId(editYoutubeLink) && (
+              <div className="mt-2 flex items-center gap-2.5 rounded-xl bg-background/40 p-2">
+                <img src={`https://i.ytimg.com/vi/${extractYoutubeId(editYoutubeLink)}/mqdefault.jpg`} alt="" className="h-12 w-20 rounded-lg bg-black/40 object-cover" loading="lazy" onError={e => { e.currentTarget.style.visibility = "hidden"; }} />
+                <span className="text-[11px] text-muted-foreground">4단계에서 영상을 보면서 골 장면을 바로 기록할 수 있어요</span>
+              </div>
             )}
-          </div>
+          </Panel>
 
           </AdminStep>
 
           <AdminStep step={2} title="출전 명단" done={matchRoster.length > 0} defaultOpen={matchRoster.length === 0}
             summary={matchRoster.length ? `${matchRoster.length}명 · ${rosterPlayers.slice(0, 4).map(p => p.name).join(", ")}${rosterPlayers.length > 4 ? " 외" : ""}` : "출전 선수를 등록하세요"}>
           {/* Roster with add/remove */}
-          <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
+          <div className="rounded-2xl bg-black/15 p-3.5 ring-1 ring-white/[0.05]">
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-bold text-primary">출전 선수 ({matchRoster.length}명)</h3>
+              <h3 className="text-[12px] font-bold text-muted-foreground">출전 선수 {matchRoster.length}명</h3>
               <Button size="sm" variant="outline" onClick={() => setShowAddRoster(!showAddRoster)} className="h-7 text-xs border-primary/30 text-primary">
                 <UserPlus size={12} /> {showAddRoster ? "닫기" : "추가/제거"}
               </Button>
@@ -753,34 +715,26 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
 
           </AdminStep>
 
-          <AdminStep step={3} title="쿼터 스코어 · 라인업" summary="쿼터별 득실과 포지션 배치 (라인업 화면에 표시)">
-          
-          {(() => {
-            const currentMatch = matches.find(m => m.id === matchId);
-            if (currentMatch?.is_custom) {
-              return (
-                <AdminCustomQuarterEditor
-                  matchId={matchId}
-                  matchTeams={matchTeams}
-                  rosterPlayerIds={[...rosterPlayerIds]}
-                  players={players}
-                  rosters={matchRoster.map(r => ({ player_id: r.player_id, team_id: r.team_id }))}
-                />
-              );
-            }
-            return (
-              <div className="space-y-4">
-                <AdminQuarterEditor matchId={matchId} rosterPlayerIds={[...rosterPlayerIds]} players={players} formatCode={editFormat} />
-                {(matchQuartersQ.data?.length ?? 0) > 0 && (
-                  <div>
-                    <p className="mb-1.5 text-[12px] font-bold">세부 포지션 (프리셋으로 한 번에)</p>
-                    <AdminPositionPanel matchId={matchId} quarters={matchQuartersQ.data ?? []} players={players} formatCode={editFormat} />
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-
+          <AdminStep step={3} title="쿼터 · 라인업 · 세부 포지션" done={(matchQuartersQ.data?.length ?? 0) > 0}
+            summary={(matchQuartersQ.data?.length ?? 0) > 0 ? `${matchQuartersQ.data!.length}쿼터 기록됨 · 피치에서 자리 지정` : "쿼터별 득실과 자리(세부 포지션)를 한 번에"}>
+            {isCustomMatch && teamA && teamB ? (
+              <AdminLineupEditor
+                matchId={matchId}
+                formatCode={editFormat}
+                players={players}
+                teams={[
+                  { key: "teamA", name: teamA.name || "A팀", kit: "sky", playerIds: matchRoster.filter(r => r.team_id === teamA.id).map(r => r.player_id) },
+                  { key: "teamB", name: teamB.name || "B팀", kit: "orange", playerIds: matchRoster.filter(r => r.team_id === teamB.id).map(r => r.player_id) },
+                ]}
+              />
+            ) : (
+              <AdminLineupEditor
+                matchId={matchId}
+                formatCode={editFormat}
+                players={players}
+                teams={[{ key: "main", name: ourTeam?.name || "버니즈", kit: "pink", playerIds: [...rosterPlayerIds] }]}
+              />
+            )}
           </AdminStep>
 
           <AdminStep step={4} title="골 기록" done={matchGoals.length > 0} defaultOpen={matchRoster.length > 0}
@@ -790,113 +744,33 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
             {ytId && (
               <div className="mb-3 space-y-2">
                 <YouTubePlayer ref={ytRef} videoId={ytId} />
-                <Button onClick={captureMoment} className="h-11 w-full gradient-pink text-sm font-black text-primary-foreground">
-                  ⏱ 지금 장면 골 기록 (영상 일시정지 + 시간 자동 입력)
-                </Button>
-                {addTimestamp && showAddGoal && <p className="text-center text-[11px] text-muted-foreground">영상 {addTimestamp} 시점 · 쿼터는 직전 기록 기준으로 추정했어요</p>}
+                <button onClick={captureMoment} className="flex h-12 w-full flex-col items-center justify-center rounded-2xl gradient-pink text-primary-foreground shadow-lg shadow-primary/25 active:scale-[0.98]">
+                  <span className="text-[14px] font-black">⏱ 지금 장면 골 기록</span>
+                  <span className="text-[10px] font-semibold opacity-85">영상 일시정지 + 시간 자동 입력</span>
+                </button>
+                {draft.ts && showAddGoal && <p className="text-center text-[11px] text-muted-foreground">영상 {draft.ts} 시점 · 쿼터는 직전 기록 기준으로 추정했어요</p>}
               </div>
             )}
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">우리 팀 득점만 기록합니다. 실점은 쿼터 스코어에 반영하세요.</span>
-              <Button size="sm" variant={showAddGoal ? "outline" : "default"} onClick={() => setShowAddGoal(!showAddGoal)} className={`h-8 shrink-0 text-xs ${showAddGoal ? "border-border" : "gradient-pink text-primary-foreground"}`}>
-                {showAddGoal ? <><X size={12} /> 닫기</> : <><Plus size={12} /> 골 추가</>}
-              </Button>
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="text-[11px] leading-snug text-muted-foreground">{isCustomMatch ? "양 팀 득점을 기록합니다." : "우리 팀 득점만 기록해요. 실점은 3단계 쿼터 스코어로."}</span>
+              <button onClick={() => setShowAddGoal(!showAddGoal)} className={`flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-[12px] font-black active:scale-95 ${showAddGoal ? "bg-secondary text-foreground" : "gradient-pink text-primary-foreground shadow-lg shadow-primary/20"}`}>
+                {showAddGoal ? <><X size={13} /> 닫기</> : <><Plus size={13} /> 골 추가</>}
+              </button>
             </div>
 
-            {/* Add goal form — quick entry: tap quarter → scorer → assist */}
             {showAddGoal && (
-              <div className="mb-3 space-y-3 rounded-xl border border-dashed border-primary/40 bg-primary/[0.04] p-3">
-                <div>
-                  <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">쿼터</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {quarterOptions.map(q => (
-                      <Chip key={q} active={addQuarter === q} onClick={() => setAddQuarter(q)}>{q}Q</Chip>
-                    ))}
-                  </div>
-                </div>
-                {isCustomMatch && teamA && teamB && (
-                  <div>
-                    <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">득점 팀</p>
-                    <div className="flex gap-1.5">
-                      {[teamA, teamB].map(t => (
-                        <Chip key={t.id} active={addTeamId === t.id} onClick={() => setAddTeamId(t.id)}>{t.name}</Chip>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <div>
-                  <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">골 종류</p>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {([
-                      ["goal", "⚽ 우리 골", "primary"],
-                      ["oppOg", "🎁 상대 자책골", "neutral"],
-                      ["ourOg", "😵 우리 자책골", "danger"],
-                    ] as const).map(([k, label, tone]) => {
-                      const on = k === "goal" ? !addIsOwnGoal && !addOppOwnGoal : k === "oppOg" ? addOppOwnGoal : addIsOwnGoal;
-                      return (
-                        <Chip key={k} tone={tone} active={on} onClick={() => {
-                          setAddIsOwnGoal(k === "ourOg");
-                          setAddOppOwnGoal(k === "oppOg");
-                          setAddAssistPlayerId("");
-                          if (k === "oppOg") setAddGoalPlayerId("");
-                        }}>{label}</Chip>
-                      );
-                    })}
-                  </div>
-                  {addOppOwnGoal && (
-                    <p className="mt-1.5 text-[11px] text-muted-foreground">
-                      상대 선수가 넣은 자책골로 {isCustomMatch ? "선택한 팀" : "우리 팀"} 득점에 들어갑니다. 개인 득점·도움에는 집계되지 않아요.
-                    </p>
-                  )}
-                </div>
-                {!addOppOwnGoal && (
-                <div>
-                  <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">{addIsOwnGoal ? "자책골 선수 (우리 팀)" : "득점자"}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {rosterPlayers.map(p => (
-                      <Chip
-                        key={p.id}
-                        active={addGoalPlayerId === String(p.id)}
-                        onClick={() => {
-                          setAddGoalPlayerId(String(p.id));
-                          if (addAssistPlayerId === String(p.id)) setAddAssistPlayerId("");
-                          // intrasquad: the scorer's roster team is the scoring team
-                          const rt = matchRoster.find(r => r.player_id === p.id)?.team_id;
-                          if (isCustomMatch && rt) setAddTeamId(rt);
-                        }}
-                      >
-                        {p.name}
-                      </Chip>
-                    ))}
-                  </div>
-                  {rosterPlayers.length === 0 && <p className="text-xs text-muted-foreground">먼저 2단계에서 명단을 등록하세요.</p>}
-                </div>
-                )}
-                {!addIsOwnGoal && !addOppOwnGoal && (
-                  <div>
-                    <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">도움</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      <Chip tone="neutral" active={!addAssistPlayerId || addAssistPlayerId === "none"} onClick={() => setAddAssistPlayerId("")}>없음</Chip>
-                      {rosterPlayers.filter(p => String(p.id) !== addGoalPlayerId).map(p => (
-                        <Chip key={p.id} active={addAssistPlayerId === String(p.id)} onClick={() => setAddAssistPlayerId(String(p.id))}>{p.name}</Chip>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                <details className="group rounded-lg bg-black/10 px-3 py-2">
-                  <summary className="cursor-pointer text-[11px] font-bold text-muted-foreground">상세 정보 (선택) · 영상 시간, 골 유형</summary>
-                  <div className="mt-2 space-y-2">
-                    <div>
-                      <label className="text-[10px] text-muted-foreground">영상 타임스탬프 (예: 1:12:08)</label>
-                      <Input value={addTimestamp} onChange={e => setAddTimestamp(e.target.value)} placeholder="0:00" className="h-8 text-xs bg-background border-border" />
-                    </div>
-                    <GoalEditFields isOwnGoal={addIsOwnGoal} goalType={addGoalType} setGoalType={setAddGoalType}
-                      assistType={addAssistType} setAssistType={setAddAssistType} buildUp={addBuildUp} setBuildUp={setAddBuildUp} />
-                  </div>
-                </details>
-                <Button onClick={handleAddGoalRecord} disabled={saving || (!addGoalPlayerId && !addOppOwnGoal)} className="h-10 w-full gradient-pink font-bold text-primary-foreground">
-                  {saving ? "저장 중..." : `${addQuarter}Q 골 기록 추가`}
-                </Button>
+              <div className="mb-3">
+                <GoalForm
+                  draft={draft}
+                  onChange={setDraft}
+                  quarters={quarterOptions}
+                  players={rosterPlayers.map(p => ({ id: p.id, name: p.name }))}
+                  teams={isCustomMatch && teamA && teamB ? [teamA, teamB].map(t => ({ id: t.id, name: t.name })) : undefined}
+                  teamOfPlayer={pid => matchRoster.find(r => r.player_id === pid)?.team_id}
+                  submitLabel={`${draft.quarter}Q 골 기록 추가`}
+                  onSubmit={handleAddGoalRecord}
+                  saving={saving}
+                />
               </div>
             )}
 
@@ -904,65 +778,22 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
               {matchGoals.map(g => (
                 <div key={g.id}>
                   {editingGoalId === g.id ? (
-                    <div className="rounded-md border border-primary/30 bg-secondary/30 p-3 space-y-2">
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="text-[10px] text-muted-foreground">쿼터</label>
-                          <Select value={String(editGoalQuarter)} onValueChange={v => setEditGoalQuarter(Number(v))}>
-                            <SelectTrigger className="h-8 text-xs bg-background border-border"><SelectValue /></SelectTrigger>
-                            <SelectContent>{[1,2,3,4,5,6,7,8,9,10].map(q => <SelectItem key={q} value={String(q)}>{q}Q</SelectItem>)}</SelectContent>
-                          </Select>
-                        </div>
-                        <div className="flex items-end gap-2 pb-1">
-                          <Checkbox checked={editGoalIsOwnGoal} onCheckedChange={c => setEditGoalIsOwnGoal(c === true)} className="border-primary" />
-                          <label className="text-xs text-muted-foreground">자책골</label>
-                        </div>
-                      </div>
-                      {editGoalIsOwnGoal && (
-                        <div>
-                          <label className="text-[10px] text-muted-foreground">자책골 선수 (우리 팀)</label>
-                          <Select value={editGoalPlayerId} onValueChange={setEditGoalPlayerId}>
-                            <SelectTrigger className="h-8 text-xs bg-background border-border"><SelectValue placeholder="자책골 선수" /></SelectTrigger>
-                            <SelectContent>{rosterPlayers.map(p => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}</SelectContent>
-                          </Select>
-                        </div>
-                      )}
-                      {!editGoalIsOwnGoal && (
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <label className="text-[10px] text-muted-foreground">득점자</label>
-                            <Select value={editGoalPlayerId} onValueChange={setEditGoalPlayerId}>
-                              <SelectTrigger className="h-8 text-xs bg-background border-border"><SelectValue placeholder="선택" /></SelectTrigger>
-                              <SelectContent>{allSelectablePlayers.map(p => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}</SelectContent>
-                            </Select>
-                          </div>
-                          <div>
-                            <label className="text-[10px] text-muted-foreground">도움</label>
-                            <Select value={editGoalAssistId} onValueChange={setEditGoalAssistId}>
-                              <SelectTrigger className="h-8 text-xs bg-background border-border"><SelectValue placeholder="없음" /></SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="none">없음</SelectItem>
-                                {allSelectablePlayers.map(p => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </div>
-                      )}
-                      <div>
-                        <label className="text-[10px] text-muted-foreground">타임스탬프 (예: 1:12:08)</label>
-                        <Input value={editGoalTimestamp} onChange={e => setEditGoalTimestamp(e.target.value)} placeholder="0:00" className="h-8 text-xs bg-background border-border" />
-                      </div>
-                      <GoalEditFields isOwnGoal={editGoalIsOwnGoal} goalType={editGoalType} setGoalType={setEditGoalType}
-                        assistType={editAssistType} setAssistType={setEditAssistType} buildUp={editBuildUp} setBuildUp={setEditBuildUp} />
-                      <div className="flex gap-2">
-                        <Button size="sm" onClick={handleSaveGoalEdit} disabled={saving} className="h-7 text-xs gradient-pink text-primary-foreground flex-1"><Save size={12} /> 저장</Button>
-                        <Button size="sm" variant="outline" onClick={() => setEditingGoalId(null)} className="h-7 text-xs border-border">취소</Button>
-                      </div>
-                    </div>
+                    <GoalForm
+                      draft={editDraft}
+                      onChange={setEditDraft}
+                      quarters={Array.from({ length: Math.max(quarterOptions.length, g.quarter) }, (_, i) => i + 1)}
+                      players={allSelectablePlayers.map(p => ({ id: p.id, name: p.name }))}
+                      teams={isCustomMatch && teamA && teamB ? [teamA, teamB].map(t => ({ id: t.id, name: t.name })) : undefined}
+                      teamOfPlayer={pid => matchRoster.find(r => r.player_id === pid)?.team_id}
+                      submitLabel="수정 저장"
+                      onSubmit={handleSaveGoalEdit}
+                      onCancel={() => setEditingGoalId(null)}
+                      saving={saving}
+                    />
                   ) : (
-                    <div className="flex items-center justify-between rounded-md bg-secondary/50 px-3 py-2">
-                      <div className="flex items-center gap-2 text-xs flex-wrap">
-                        <span className="font-bold text-primary">{g.quarter}Q</span>
+                    <div className="flex items-center justify-between gap-2 rounded-2xl bg-secondary/40 py-1.5 pl-3 pr-1 ring-1 ring-white/[0.04]">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13px]">
+                        <span className="rounded-md bg-primary/15 px-1.5 py-0.5 font-num text-[11px] font-black text-primary">{g.quarter}Q</span>
                         {g.video_timestamp && parseTimestamp(g.video_timestamp) != null && (
                           <button
                             onClick={() => ytRef.current?.seek(parseTimestamp(g.video_timestamp)!)}
@@ -984,15 +815,15 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                           </>
                         )}
                       </div>
-                      <div className="flex items-center gap-1">
-                        <button onClick={() => handleEditGoal(g)} className="text-primary hover:text-primary/80"><Edit size={14} /></button>
-                        <button onClick={() => setDeleteTarget({ type: "goal", id: g.id })} className="text-destructive hover:text-destructive/80"><Trash2 size={14} /></button>
+                      <div className="flex shrink-0 items-center gap-0.5">
+                        <button onClick={() => handleEditGoal(g)} className="flex h-9 w-9 items-center justify-center rounded-full text-primary hover:bg-primary/10" aria-label="수정"><Edit size={15} /></button>
+                        <button onClick={() => setDeleteTarget({ type: "goal", id: g.id })} className="flex h-9 w-9 items-center justify-center rounded-full text-destructive hover:bg-destructive/10" aria-label="삭제"><Trash2 size={15} /></button>
                       </div>
                     </div>
                   )}
                 </div>
               ))}
-              {matchGoals.length === 0 && <p className="text-xs text-muted-foreground">골 이벤트가 없습니다</p>}
+              {matchGoals.length === 0 && <p className="rounded-2xl bg-black/10 py-6 text-center text-xs text-muted-foreground">아직 기록된 골이 없어요</p>}
             </div>
           </div>
 
@@ -1000,78 +831,47 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
 
           <AdminStep step={5} title="최종 스코어" done={!!ourResult && ((ourResult.score_for ?? 0) + (ourResult.score_against ?? 0) > 0 || ourResult.result !== "무")}
             summary={ourResult ? `${ourResult.score_for ?? "-"} : ${ourResult.score_against ?? "-"} (${ourResult.result})` : "결과 미입력"}>
-          {/* Score Edit */}
-          <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-bold text-primary">스코어</h3>
-              {!editingScore ? (
-                <div className="flex gap-1.5">
-                  {!isCustomMatch && (
-                    <Button size="sm" variant="outline" onClick={fillScoreFromQuarters} className="h-7 text-xs border-border">쿼터 합계 적용</Button>
-                  )}
-                  <Button size="sm" variant="outline" onClick={() => setEditingScore(true)} className="h-7 text-xs border-primary/30 text-primary"><Edit size={12} /> 수정</Button>
+          {(() => {
+            const rA = teamA ? matchResults.find(r => r.team_id === teamA.id) : null;
+            const rB = teamB ? matchResults.find(r => r.team_id === teamB.id) : null;
+            const stored = isCustomMatch ? [rA?.score_for ?? 0, rB?.score_for ?? 0] : [ourResult?.score_for ?? 0, ourResult?.score_against ?? 0];
+            const changed = stored[0] !== scoreFor || stored[1] !== scoreAgainst;
+            const res = scoreFor > scoreAgainst ? "승" : scoreFor < scoreAgainst ? "패" : "무";
+            const tone = res === "승" ? "bg-[hsl(var(--win))]" : res === "패" ? "bg-[hsl(var(--loss))]" : "bg-[hsl(var(--draw))]";
+            return (
+              <Panel title={isCustomMatch ? "자체전 스코어" : "경기 결과"}>
+                <div className="flex items-start gap-1">
+                  <ScoreStepper label={isCustomMatch ? teamA?.name || "팀 A" : ourTeam?.name || "우리팀"} value={scoreFor} onChange={setScoreFor} />
+                  <div className="flex flex-col items-center pt-6">
+                    <span className={`rounded-md px-2 py-0.5 text-[11px] font-black text-white ${tone}`}>{isCustomMatch ? (res === "무" ? "무" : res === "승" ? "A승" : "B승") : res}</span>
+                  </div>
+                  <ScoreStepper label={isCustomMatch ? teamB?.name || "팀 B" : matchTeams.find(t => !t.is_ours)?.name || "상대팀"} value={scoreAgainst} onChange={setScoreAgainst} />
                 </div>
-              ) : (
-                <Button size="sm" onClick={handleSaveScore} disabled={saving} className="h-7 text-xs gradient-pink text-primary-foreground"><Save size={12} /> 저장</Button>
-              )}
-            </div>
-            {editingScore ? (
-              <div className="flex items-center gap-3">
-                <div className="flex-1">
-                  <label className="text-[10px] text-muted-foreground">{isCustomMatch ? (teamA?.name || "팀 A") : (ourTeam?.name || "우리팀")}</label>
-                  <Input type="number" value={scoreFor} onChange={e => setScoreFor(Number(e.target.value))} className="h-8 text-center bg-background border-border" />
+                <div className="mt-3 flex gap-2">
+                  <button onClick={fillScoreFromQuarters} className="flex h-10 items-center gap-1 rounded-xl bg-secondary px-3 text-[12px] font-bold active:scale-95">
+                    <Sigma size={13} /> 쿼터 합계로
+                  </button>
+                  <button onClick={handleSaveScore} disabled={saving || !changed} className={`h-10 flex-1 rounded-xl text-[13px] font-black transition-all ${changed ? "gradient-pink text-primary-foreground shadow-lg shadow-primary/20" : "bg-secondary/50 text-muted-foreground"}`}>
+                    {saving ? "저장 중..." : changed ? `${scoreFor} : ${scoreAgainst} 저장` : "저장됨"}
+                  </button>
                 </div>
-                <span className="text-muted-foreground font-bold">:</span>
-                <div className="flex-1">
-                  <label className="text-[10px] text-muted-foreground">{isCustomMatch ? (teamB?.name || "팀 B") : "상대팀"}</label>
-                  <Input type="number" value={scoreAgainst} onChange={e => setScoreAgainst(Number(e.target.value))} className="h-8 text-center bg-background border-border" />
-                </div>
-              </div>
-            ) : (
-              isCustomMatch && teamA && teamB ? (
-                (() => {
-                  const rA = matchResults.find(r => r.team_id === teamA.id);
-                  const rB = matchResults.find(r => r.team_id === teamB.id);
-                  return (
-                    <div className="text-center font-display text-xl text-foreground">
-                      <span className="text-xs text-muted-foreground mr-1">{teamA.name}</span>
-                      {rA?.score_for ?? "-"} : {rB?.score_for ?? "-"}
-                      <span className="text-xs text-muted-foreground ml-1">{teamB.name}</span>
-                      <div className="mt-1 text-[10px] text-muted-foreground">{teamA.name}: {rA?.result} · {teamB.name}: {rB?.result}</div>
-                    </div>
-                  );
-                })()
-              ) : (
-                <div className="text-center font-display text-2xl text-foreground">
-                  {ourResult?.score_for ?? "-"} : {ourResult?.score_against ?? "-"}
-                  <span className="ml-2 text-sm text-muted-foreground">({ourResult?.result})</span>
-                </div>
-              )
-            )}
-          </div>
-
+              </Panel>
+            );
+          })()}
           </AdminStep>
 
           <AdminStep step={6} title="MOM 지정" optional summary="투표 대신 MOM을 직접 지정">
-          {/* Manual MOM */}
-          <div className="rounded-xl border border-white/[0.06] bg-black/10 p-3">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="text-sm font-bold text-primary flex items-center gap-1"><Star size={14} /> MOM 수동 지정</h3>
-              <Button size="sm" variant="outline" onClick={() => setShowMOM(!showMOM)} className="h-7 text-xs border-primary/30 text-primary">
-                {showMOM ? "닫기" : "지정"}
-              </Button>
-            </div>
-            {showMOM && (
-              <div className="flex gap-2">
-                <Select value={manualMOM} onValueChange={setManualMOM}>
-                  <SelectTrigger className="h-8 text-xs bg-background border-border flex-1"><SelectValue placeholder="MOM 선택" /></SelectTrigger>
-                  <SelectContent>{rosterPlayers.map(p => <SelectItem key={p.id} value={String(p.id)}>{p.name}</SelectItem>)}</SelectContent>
-                </Select>
-                <Button size="sm" onClick={handleSetManualMOM} disabled={saving || !manualMOM} className="h-8 text-xs gradient-pink text-primary-foreground">확정</Button>
+            <Panel title="MOM으로 지정할 선수">
+              <div className="flex flex-wrap gap-1.5">
+                {rosterPlayers.map(p => (
+                  <Chip key={p.id} active={manualMOM === String(p.id)} onClick={() => setManualMOM(manualMOM === String(p.id) ? "" : String(p.id))}>{p.name}</Chip>
+                ))}
               </div>
-            )}
-          </div>
-
+              <button onClick={handleSetManualMOM} disabled={saving || !manualMOM} className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl gradient-pink text-[14px] font-black text-primary-foreground disabled:opacity-40">
+                <Star size={14} /> {manualMOM ? `${getPlayerName(players, Number(manualMOM))} MOM 확정` : "선수를 고르세요"}
+              </button>
+              <p className="mt-1.5 text-[11px] text-muted-foreground">기존 MOM 투표는 지워지고 이 선수로 바뀝니다.</p>
+            </Panel>
           </AdminStep>
 
           {/* Delete Match */}

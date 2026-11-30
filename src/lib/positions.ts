@@ -412,3 +412,104 @@ export function carrySlots(previousUnit: any, nextUnit: Record<string, number[]>
   });
   return Object.keys(kept).length ? { ...nextUnit, _slot: kept } : { ...nextUnit };
 }
+
+// ─────────────────────────────────────────────────────────────
+// One-step lineup editing: the detailed slot decides the role
+// ─────────────────────────────────────────────────────────────
+
+/** Editable view of a lineup unit: who stands on which slot, who sits on the bench. */
+export interface SlotLineup {
+  slots: Record<string, string>; // playerId → slot code
+  bench: number[];
+}
+
+/**
+ * Read a stored unit as slot assignments. Players in a role without a stored slot get the
+ * slot the formation layout would give them, so old lineups open already placed.
+ * Only ids in `pool` are kept (removed roster players drop out).
+ */
+export function readSlotLineup(unit: any, formatCode: string | null | undefined, pool?: Set<number>): SlotLineup {
+  const keep = (id: number) => !pool || pool.has(id);
+  const stored = slotMapOf(unit);
+  const auto = autoSlots(unit, formatCode);
+  const fmtSlots = getSlots(formatCode);
+  const slots: Record<string, string> = {};
+  (["GK", "DF", "MF", "FW"] as const).forEach(role => {
+    idsIn(unit?.[role] ?? unit?.[role.toLowerCase()]).filter(keep).forEach(id => {
+      const k = String(id);
+      const own = stored[k];
+      const ownRole = own ? getSlot(own, formatCode)?.role : null;
+      let code = own && ownRole === role ? own : auto[k] ?? fmtSlots.find(s => s.role === role)?.code ?? role;
+      // two players on one spot (half-stored data) → next free spot of the same line
+      if (Object.values(slots).includes(code)) code = fmtSlots.find(s => s.role === role && !Object.values(slots).includes(s.code))?.code ?? code;
+      slots[k] = code;
+    });
+  });
+  const bench = idsIn(unit?.Bench ?? unit?.bench).filter(id => keep(id) && !slots[String(id)]);
+  return { slots, bench };
+}
+
+/** Write slot assignments back as a stored unit (role arrays + `_slot`), keeping other keys (e.g. `formation`). */
+export function writeSlotLineup(base: any, lineup: SlotLineup, formatCode: string | null | undefined): Record<string, any> {
+  const next: any = { ...(base && typeof base === "object" ? base : {}), GK: [], DF: [], MF: [], FW: [], Bench: [] as number[], _slot: {} as Record<string, string> };
+  ["gk", "df", "mf", "fw", "bench"].forEach(k => delete next[k]);
+  // stable order: back to front, then left to right
+  const entries = Object.entries(lineup.slots)
+    .map(([pid, code]) => ({ id: Number(pid), code, sl: getSlot(code, formatCode) }))
+    .sort((a, b) => (ROLE_RANK[a.sl?.role ?? "MF"] - ROLE_RANK[b.sl?.role ?? "MF"]) || ((a.sl?.x ?? 50) - (b.sl?.x ?? 50)));
+  entries.forEach(({ id, code, sl }) => {
+    next[sl?.role ?? "MF"].push(id);
+    next._slot[String(id)] = code;
+  });
+  next.Bench = lineup.bench.filter(id => !lineup.slots[String(id)]);
+  if (!Object.keys(next._slot).length) delete next._slot;
+  return next;
+}
+
+/**
+ * Put a player on a slot (or the bench with `code = null`).
+ * Whoever stood on that slot swaps into the moved player's old place (slot or bench).
+ */
+export function placePlayer(lineup: SlotLineup, playerId: number, code: string | null): SlotLineup {
+  const k = String(playerId);
+  const slots = { ...lineup.slots };
+  let bench = lineup.bench.filter(id => id !== playerId);
+  const prevCode = slots[k] ?? null;
+  delete slots[k];
+  if (code) {
+    const occupant = Object.keys(slots).find(pid => slots[pid] === code);
+    if (occupant) {
+      delete slots[occupant];
+      if (prevCode) slots[occupant] = prevCode;
+      else bench = [...bench, Number(occupant)];
+    }
+    slots[k] = code;
+  } else {
+    bench = [...bench, playerId];
+  }
+  return { slots, bench };
+}
+
+/** Re-lay the on-pitch players into a formation preset (GK stays in goal). */
+export function applyShape(lineup: SlotLineup, formatCode: string | null | undefined, preset: string): SlotLineup {
+  const unit: any = { GK: [], DF: [], MF: [], FW: [] };
+  Object.entries(lineup.slots)
+    .map(([pid, code]) => ({ id: Number(pid), sl: getSlot(code, formatCode) }))
+    .sort((a, b) => (ROLE_RANK[a.sl?.role ?? "MF"] - ROLE_RANK[b.sl?.role ?? "MF"]) || ((a.sl?.x ?? 50) - (b.sl?.x ?? 50)))
+    .forEach(({ id, sl }) => unit[sl?.role ?? "MF"].push(id));
+  return { slots: autoSlots(unit, formatCode, preset), bench: lineup.bench };
+}
+
+/** Slot codes a formation preset uses in this format (for highlighting the target spots). */
+export function shapeSlotCodes(formatCode: string | null | undefined, preset: string): string[] {
+  const c = shapeCounts(preset);
+  return [
+    roleSlots(formatCode, "GK")[0]?.code ?? "GK",
+    ...spread(roleSlots(formatCode, "DF"), c.DF).map(s => s.code),
+    ...spread(roleSlots(formatCode, "MF"), c.MF).map(s => s.code),
+    ...spread(roleSlots(formatCode, "FW"), c.FW).map(s => s.code),
+  ];
+}
+
+/** Players on the pitch for a format ("futsal5" → 5, "s11" → 11). */
+export const playersOnPitch = (formatCode?: string | null) => Number(getFormat(formatCode).code.replace(/\D/g, "")) || 5;

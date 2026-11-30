@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoSlots, carrySlots, presetsFor, shapeOf } from "./positions";
+import { applyShape, autoSlots, carrySlots, placePlayer, presetsFor, readSlotLineup, shapeOf, writeSlotLineup } from "./positions";
 
 describe("carrySlots", () => {
   it("keeps slots for players still in a matching role and drops the rest", () => {
@@ -31,5 +31,45 @@ describe("formation presets", () => {
     const unit = { GK: [1], DF: [2, 3, 4], MF: [5, 6, 7, 8], FW: [9, 10, 11] };
     const slots = autoSlots(unit, "s11", "4-3-3");
     expect(shapeOf(slots, "s11")).toBe("4-3-3");
+  });
+});
+
+describe("one-step slot lineup", () => {
+  it("reads legacy role-only lineups as placed slots and round-trips", () => {
+    const unit = { GK: [1], DF: [2, 3], MF: [4], FW: [5], Bench: [6] };
+    const l = readSlotLineup(unit, "futsal6");
+    expect(Object.keys(l.slots).length).toBe(5);
+    expect(l.slots["1"]).toBe("GK");
+    expect(new Set(Object.values(l.slots)).size).toBe(5);
+    expect(l.bench).toEqual([6]);
+    const out = writeSlotLineup(unit, l, "futsal6");
+    expect(out.GK).toEqual([1]);
+    expect(out.DF.sort()).toEqual([2, 3]);
+    expect(out.Bench).toEqual([6]);
+    expect(Object.keys(out._slot).length).toBe(5);
+  });
+
+  it("the slot decides the role and occupied slots swap", () => {
+    let l = readSlotLineup({ GK: [1], DF: [2], FW: [3], Bench: [4], _slot: { 1: "GK", 2: "FIXO", 3: "PIVO" } }, "futsal5");
+    l = placePlayer(l, 4, "PIVO"); // bench player takes PIVO → 3 goes to bench
+    expect(l.slots["4"]).toBe("PIVO");
+    expect(l.bench).toEqual([3]);
+    l = placePlayer(l, 2, "PIVO"); // swap 2 (FIXO) with 4 (PIVO)
+    expect(l.slots["2"]).toBe("PIVO");
+    expect(l.slots["4"]).toBe("FIXO");
+    const out = writeSlotLineup({ formation: "x" }, l, "futsal5");
+    expect(out.FW).toEqual([2]);
+    expect(out.DF).toEqual([4]);
+    expect(out.formation).toBe("x");
+    l = placePlayer(l, 2, null);
+    expect(l.bench).toContain(2);
+  });
+
+  it("drops players outside the pool and applies a shape", () => {
+    const l = readSlotLineup({ GK: [1], DF: [2, 3], MF: [4], FW: [5, 9] }, "futsal6", new Set([1, 2, 3, 4, 5]));
+    expect(l.slots["9"]).toBeUndefined();
+    const s = applyShape(l, "futsal6", "1-2-1");
+    expect(shapeOf(s.slots, "futsal6")).toBe("1-2-1");
+    expect(s.slots["1"]).toBe("GK");
   });
 });

@@ -8,7 +8,6 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { getPlayerName } from "@/hooks/useFutsalData";
 import { ratingTone } from "@/lib/matchRating";
 import FotmobPitch, { type PitchTeam } from "@/components/match/FotmobPitch";
-import AdminPositionPanel from "@/components/admin/AdminPositionPanel";
 import { DEFAULT_FORMAT, formatLabel, getFormat, getSlot, slotMapOf, slotLabel, autoSlots, shapeOf } from "@/lib/positions";
 import type { Player, MatchQuarter, GoalEvent, Team } from "@/hooks/useFutsalData";
 
@@ -137,7 +136,6 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
 
   const [idx, setIdx] = useState(0);
   const [sel, setSel] = useState<number | null>(null);
-  const [editing, setEditing] = useState(false);
   const [full, setFull] = useState(false);
   useEffect(() => {
     if (!full) return;
@@ -242,7 +240,7 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
   );
 
   const swipe = {
-    drag: editing ? false : ("x" as const),
+    drag: "x" as const,
     dragConstraints: { left: 0, right: 0 },
     dragElastic: 0.18,
     onDragEnd: (_: unknown, info: { offset: { x: number } }) => {
@@ -259,13 +257,12 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
           <p className="text-[11px] text-muted-foreground">{formatLabel(formatCode ?? DEFAULT_FORMAT, isEn)} · {L("좌우로 넘겨 쿼터 이동", "swipe to change quarter")}</p>
         </div>
         <div className="flex items-center gap-1.5">
-          {isAdmin && (
+          {isAdmin && matchId != null && (
             <button
-              onClick={() => setEditing(e => !e)}
-              className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold ${editing ? "border border-border text-muted-foreground" : "border border-primary/50 text-primary"}`}
+              onClick={() => navigate(`/admin/match/${matchId}`)}
+              className="flex items-center gap-1 rounded-full border border-primary/50 px-3 py-1.5 text-[11px] font-bold text-primary"
             >
-              {editing ? <X size={12} /> : <SlidersHorizontal size={12} />}
-              {editing ? L("닫기", "Close") : L("포지션", "Positions")}
+              <SlidersHorizontal size={12} /> {L("라인업 편집", "Edit lineup")}
             </button>
           )}
           <button onClick={() => setFull(true)} className="flex items-center gap-1 rounded-full bg-foreground px-3 py-1.5 text-[11px] font-bold text-background">
@@ -273,10 +270,6 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
           </button>
         </div>
       </div>
-
-      {isAdmin && editing && matchId != null && (
-        <AdminPositionPanel matchId={matchId} quarters={list} players={players} formatCode={formatCode ?? DEFAULT_FORMAT} />
-      )}
 
       <QuarterChips />
 
