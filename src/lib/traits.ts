@@ -33,8 +33,10 @@ export interface TraitCtx {
   goalEvents: GoalEvent[];
   quarters: MatchQuarter[];
   overrideKeyed?: Map<string, number>;
-  /** precomputed Data MOM counts across `matches` (expensive — pass when rendering many players) */
+  /** precomputed official MOM counts across `matches` (expensive — pass when rendering many players) */
   momCounts?: Map<number, number>;
+  /** MOM votes / admin picks (override Data MOM for that match) */
+  momVotes?: { match_id: number; voted_player_id: number }[];
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -75,7 +77,7 @@ export function getPlayerTraits(pid: number, ctx: TraitCtx): Trait[] {
         tone: "honor",
       });
     });
-  const moms = ctx.momCounts ?? dataMomCounts(ctx.players, played, ctx.teams, ctx.results, ctx.goalEvents, ctx.quarters);
+  const moms = ctx.momCounts ?? dataMomCounts(ctx.players, played, ctx.teams, ctx.results, ctx.goalEvents, ctx.quarters, ctx.momVotes);
   const memberIds = new Set(ctx.players.filter(p => (p as any).is_member !== false && !isGuestPlayer(p)).map(p => p.id));
   const momTop = [...moms.entries()].filter(([id]) => memberIds.has(id)).sort((a, b) => b[1] - a[1])[0];
   if (momTop && momTop[0] === pid && momTop[1] >= 3)

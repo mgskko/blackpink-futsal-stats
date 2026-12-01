@@ -4,7 +4,7 @@ import { isGuestPlayer } from "@/lib/guests";
 import { localISODate } from "@/lib/utils";
 import type { Player, Match, Roster, GoalEvent, MatchQuarter, Team, Result } from "@/hooks/useFutsalData";
 import { computeMatchAP } from "@/hooks/useFutsalData";
-import { computeDataMOM, computeDualDataMOM } from "@/hooks/useMatchAnalysis";
+import { computeDataMOM, computeDualDataMOM, scorePlayersForMatch } from "@/hooks/useMatchAnalysis";
 import { computeSeasonRatings } from "@/hooks/useSeasonRating";
 import { sportOfMatch } from "@/lib/sport";
 
@@ -34,17 +34,45 @@ export function attackEquivalent(playerId: number, matches: Match[], rosters: Ro
   return { goals, assists, eq };
 }
 
-/** Data MOM winners per match (one per team in intrasquad games). */
-export function dataMomCounts(players: Player[], matches: Match[], teams: Team[], results: Result[], events: GoalEvent[], quarters: MatchQuarter[]) {
+export interface MomVote { match_id: number; voted_player_id: number }
+
+/**
+ * Official MOM of one match:
+ * - MOM votes exist (members' votes, or the admin's manual pick which replaces them) → most votes;
+ *   a tie goes to whoever ranks higher in the Data MOM order, then the lower id
+ * - otherwise → Data MOM (top match rating; one per team in intrasquad games)
+ */
+export function officialMom(
+  m: Match, players: Player[], teams: Team[], results: Result[], events: GoalEvent[], quarters: MatchQuarter[], votes: MomVote[] = [],
+): { playerIds: number[]; source: "vote" | "data" } {
+  const guests = new Set(players.filter(isGuestPlayer).map(p => p.id));
+  const mine = votes.filter(v => v.match_id === m.id && !guests.has(v.voted_player_id));
+  if (mine.length) {
+    const tally = new Map<number, number>();
+    mine.forEach(v => tally.set(v.voted_player_id, (tally.get(v.voted_player_id) ?? 0) + 1));
+    const top = Math.max(...tally.values());
+    const tied = [...tally.entries()].filter(([, n]) => n === top).map(([id]) => id);
+    if (tied.length > 1) {
+      const order = scorePlayersForMatch(m.id, players, teams, events, quarters, results, undefined, m).map(r => r.playerId);
+      const rank = (id: number) => { const i = order.indexOf(id); return i < 0 ? 1e6 + id : i; };
+      tied.sort((a, b) => rank(a) - rank(b));
+    }
+    return { playerIds: [tied[0]], source: "vote" };
+  }
+  const dataIds = m.is_custom
+    ? (() => { const d = computeDualDataMOM(m.id, players, teams, events, quarters, results, m); return [d.teamA?.playerId, d.teamB?.playerId].filter((x): x is number => x != null); })()
+    : [computeDataMOM(m.id, players, teams, events, quarters, results, m)?.playerId].filter((x): x is number => x != null);
+  return { playerIds: dataIds, source: "data" };
+}
+
+/** Official MOM count per player (votes/admin pick first, Data MOM otherwise). */
+export function dataMomCounts(players: Player[], matches: Match[], teams: Team[], results: Result[], events: GoalEvent[], quarters: MatchQuarter[], votes: MomVote[] = []) {
   const counts = new Map<number, number>();
-  // matches with a lineup log or at least goal events (MOM then follows goals/assists)
-  const withQ = new Set([...quarters.map(q => q.match_id), ...events.map(e => e.match_id)]);
+  // matches with a lineup log, goal events or MOM votes
+  const withData = new Set([...quarters.map(q => q.match_id), ...events.map(e => e.match_id), ...votes.map(v => v.match_id)]);
   matches.forEach(m => {
-    if (!withQ.has(m.id)) return;
-    const ids = m.is_custom
-      ? (() => { const d = computeDualDataMOM(m.id, players, teams, events, quarters, results, m); return [d.teamA?.playerId, d.teamB?.playerId]; })()
-      : [computeDataMOM(m.id, players, teams, events, quarters, results, m)?.playerId];
-    ids.forEach(id => id != null && counts.set(id, (counts.get(id) ?? 0) + 1));
+    if (!withData.has(m.id)) return;
+    officialMom(m, players, teams, results, events, quarters, votes).playerIds.forEach(id => counts.set(id, (counts.get(id) ?? 0) + 1));
   });
   return counts;
 }
@@ -124,6 +152,7 @@ export function computePOTMMonths(
   rosters: Roster[] = [],
   goalEvents: GoalEvent[] = [],
   allQuarters: MatchQuarter[] = [],
+  momVotes: MomVote[] = [],
 ): POTMMonth[] {
   const today = localISODate();
   const elig = awardEligible(players);
@@ -139,7 +168,7 @@ export function computePOTMMonths(
       const mEvents = goalEvents.filter(g => ids.has(g.match_id));
       const mQuarters = allQuarters.filter(q => ids.has(q.match_id));
       const ratings = new Map(computeSeasonRatings(players, monthMatches, mRosters, mEvents, mQuarters).map(r => [r.playerId, r.rating]));
-      const moms = dataMomCounts(players, monthMatches, teams, results, mEvents, mQuarters);
+      const moms = dataMomCounts(players, monthMatches, teams, results, mEvents, mQuarters, momVotes.filter(v => ids.has(v.match_id)));
       const minApps = Math.max(1, Math.ceil(monthMatches.length / 2));
       const profiles = awardProfiles(monthMatches, mQuarters);
 
@@ -189,8 +218,9 @@ export function computePOTMWinners(
   rosters: Roster[] = [],
   goalEvents: GoalEvent[] = [],
   allQuarters: MatchQuarter[] = [],
+  momVotes: MomVote[] = [],
 ): POTMWinner[] {
-  return winnersOf(computePOTMMonths(players, matches, teams, results, rosters, goalEvents, allQuarters));
+  return winnersOf(computePOTMMonths(players, matches, teams, results, rosters, goalEvents, allQuarters, momVotes));
 }
 
 /** Winners from already-computed monthly tables (avoid recomputing). */

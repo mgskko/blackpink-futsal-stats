@@ -1,3 +1,4 @@
+import { useMomVotes } from "@/hooks/useSquadTable";
 import type { RatingGroup } from "@/lib/matchRating";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -54,16 +55,17 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
   const L = (ko: string, en: string) => (isEn ? en : ko);
   const byId = useMemo(() => new Map(players.map(p => [p.id, p])), [players]);
   const [allPotm, setAllPotm] = useState(false);
+  const { data: momVotes = [] } = useMomVotes();
   const [sheet, setSheet] = useState<{ kind: "ballon"; year: number } | { kind: "potm"; prefix: string } | null>(null);
 
   const data = useMemo(() => {
-    const months = computePOTMMonths(players, matches, teams, results, rosters, goalEvents, quarters);
+    const months = computePOTMMonths(players, matches, teams, results, rosters, goalEvents, quarters, momVotes);
     const potm = winnersOf(months);
-    const ballon = computeBallonDor(players, matches, teams, results, rosters, goalEvents, quarters, potm);
+    const ballon = computeBallonDor(players, matches, teams, results, rosters, goalEvents, quarters, potm, momVotes);
     const titles = computeSeasonTitles(players, matches, rosters, goalEvents).filter(t => t.scope !== "custom");
     const years = [...new Set(titles.filter(t => t.year).map(t => t.year!))].sort((a, b) => b - a);
     return { ballon, potm, months, titles, years };
-  }, [players, matches, teams, results, rosters, goalEvents, quarters]);
+  }, [players, matches, teams, results, rosters, goalEvents, quarters, momVotes]);
 
   const cur = data.ballon[0];
   const past = data.ballon.slice(1);

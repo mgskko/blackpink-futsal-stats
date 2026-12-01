@@ -118,7 +118,7 @@ const MyPage = () => {
   // Dashboard
   const stats = getPlayerStats(players, matches, teams, results, rosters, goalEvents, linkedPlayer.id);
   // titles + traits (same rules as the player page) — also the list of equippable titles
-  const traits = getPlayerTraits(linkedPlayer.id, { players, matches, teams, results, rosters, goalEvents, quarters: allQuarters });
+  const traits = getPlayerTraits(linkedPlayer.id, { players, matches, teams, results, rosters, goalEvents, quarters: allQuarters, momVotes: momVotes ?? [] });
   const allBadges = traits.map(t => ({ label: t.label, emoji: t.emoji }));
   const seasonRating = computeSeasonRatings(players, matches, rosters, goalEvents, allQuarters).find(r => r.playerId === linkedPlayer.id)?.rating ?? 0;
   const bestMatch = getPlayerBestAPMatch(matches, rosters, goalEvents, linkedPlayer.id);
