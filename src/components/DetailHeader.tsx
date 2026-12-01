@@ -37,7 +37,7 @@ export default function DetailHeader({ title, subtitle, right }: Props) {
           <ChevronLeft size={20} />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className={`truncate leading-none text-foreground ${latin ? "font-display text-xl tracking-wider" : "text-[17px] font-black tracking-tight"}`}>{title}</h1>
+          <h1 className={`truncate leading-none text-foreground ${latin ? "font-display text-xl tracking-wider" : "text-[16px] font-extrabold"}`}>{title}</h1>
           {subtitle && <div className="mt-0.5 truncate text-[11px] font-medium text-muted-foreground">{subtitle}</div>}
         </div>
         {right}
