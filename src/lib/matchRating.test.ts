@@ -151,3 +151,23 @@ describe("rating v4 — margin", () => {
     expect(r.has(1)).toBe(true);
   });
 });
+
+describe("rating v4.1 — reported match", () => {
+  // 11:11, team +4 over 5 quarters. DM: 4Q, +4, 2 assists. ST: 3Q, +2, 3 goals (2 from the DM).
+  const m = match(50, "s11");
+  const L = (ids: { st?: number; dm?: number }) => ({ GK: [9], DF: [10, 11, 12, 13], MF: [ids.dm ?? 14, 15, 16], FW: [ids.st ?? 17, 18, 19], _slot: { [ids.dm ?? 14]: "L-DM", [ids.st ?? 17]: "ST" } }) as unknown as Record<string, number[]>;
+  const quarters = [
+    q(50, 1, 1, 0, L({ dm: 2 })),
+    q(50, 2, 1, 0, L({ dm: 2 })),
+    q(50, 3, 2, 1, L({ dm: 2, st: 1 })),
+    q(50, 4, 2, 1, L({ dm: 2, st: 1 })),
+    q(50, 5, 0, 0, L({ st: 1 })),
+  ];
+  const r = computeMatchRatings({ match: m, quarters, goalEvents: [goal(50, 3, 1, 2), goal(50, 3, 1, 2), goal(50, 4, 1)] });
+  it("rates the DM with 2 assists, 4 quarters and +4 above the striker with a hat-trick, 3 quarters and +2", () => {
+    expect(r.get(2)!.rating).toBeGreaterThan(r.get(1)!.rating);
+  });
+  it("still gives the hat-trick striker a strong rating", () => {
+    expect(r.get(1)!.rating).toBeGreaterThan(8.2);
+  });
+});

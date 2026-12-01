@@ -82,11 +82,11 @@ interface SportTuning {
 
 const SOCCER: SportTuning = {
   goal: { FW: 0.8, W: 0.9, AM: 0.95, MF: 1.0, DM: 1.15, FB: 1.2, DF: 1.25, GK: 1.7 },
-  assist: { FW: 0.55, W: 0.6, AM: 0.6, MF: 0.7, DM: 0.75, FB: 0.7, DF: 0.85, GK: 1.1 },
+  assist: { FW: 0.6, W: 0.65, AM: 0.7, MF: 0.8, DM: 0.85, FB: 0.8, DF: 0.9, GK: 1.1 },
   blank: { FW: -0.35, W: -0.2, AM: -0.15, MF: -0.05, DM: 0, FB: 0, DF: 0, GK: 0 },
-  impactPerGoal: 0.38,
+  impactPerGoal: 0.6,
   impactWeight: { GK: 1.5, DF: 1.35, FB: 1.2, DM: 1.15, MF: 1.0, AM: 0.85, W: 0.8, FW: 0.75 },
-  impactClamp: 1.1,
+  impactClamp: 1.3,
   concededBaseline: 0.6,
   defense: { GK: 1.0, DF: 0.75, FB: 0.55, DM: 0.4, MF: 0.22, AM: 0.1, W: 0.08, FW: 0.04 },
   defenseClamp: 0.85,
@@ -98,11 +98,11 @@ const SOCCER: SportTuning = {
 // Futsal: goals are frequent and everyone attacks/defends, so the spread between lines is smaller.
 const FUTSAL: SportTuning = {
   goal: { FW: 0.42, W: 0.46, AM: 0.46, MF: 0.5, DM: 0.55, FB: 0.6, DF: 0.65, GK: 0.85 },
-  assist: { FW: 0.28, W: 0.3, AM: 0.3, MF: 0.33, DM: 0.36, FB: 0.4, DF: 0.42, GK: 0.55 },
+  assist: { FW: 0.3, W: 0.33, AM: 0.35, MF: 0.4, DM: 0.42, FB: 0.44, DF: 0.46, GK: 0.58 },
   blank: { FW: -0.25, W: -0.15, AM: -0.1, MF: -0.05, DM: 0, FB: 0, DF: 0, GK: 0 },
-  impactPerGoal: 0.2,
+  impactPerGoal: 0.3,
   impactWeight: { GK: 1.4, DF: 1.3, FB: 1.2, DM: 1.1, MF: 1.0, AM: 0.9, W: 0.9, FW: 0.8 },
-  impactClamp: 1.0,
+  impactClamp: 1.2,
   concededBaseline: 1.1,
   defense: { GK: 0.55, DF: 0.4, FB: 0.3, DM: 0.25, MF: 0.14, AM: 0.08, W: 0.06, FW: 0.03 },
   defenseClamp: 0.75,
@@ -118,12 +118,14 @@ export const YELLOW_PENALTY = -0.3;
 export const RED_PENALTY = -1.0;
 export const RESULT_MOD = { win: 0.25, draw: 0, loss: -0.25 };
 /**
- * Margin blend: the raw on-pitch margin per quarter, and the margin *relative to the team's*
- * margin in that match (did the team do better with this player on the pitch?).
+ * Margin blend:
+ * - absolute: on-pitch margin per quarter played
+ * - relative: that rate minus the team's rate in the match (did we do better with this player on?)
+ * - volume: on-pitch margin spread over the whole match, so +4 over 4 quarters beats +2 over 3
  */
-export const MARGIN_BLEND = { absolute: 0.55, relative: 0.45 };
+export const MARGIN_BLEND = { absolute: 0.4, relative: 0.3, volume: 0.3 };
 /** later goals in the same match are worth a bit less (hat-trick ≠ +3 flat) */
-const GOAL_DECAY = 0.88;
+const GOAL_DECAY = 0.8;
 const ATTACK_CAP = 3.2;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -360,7 +362,8 @@ export function computeMatchRatings({
     // on-pitch impact: margin per quarter (absolute + relative to the team), weighted by position
     const pmPerQ = played > 0 ? s.margin / played : hasLineup ? 0 : (totalFor - totalAgainst) / Math.max(1, qs.length || 4);
     const relPerQ = played > 0 ? pmPerQ - teamPerQ(s.team) : 0;
-    const marginTerm = MARGIN_BLEND.absolute * pmPerQ + MARGIN_BLEND.relative * relPerQ;
+    const volume = hasLineup && T > 0 ? s.margin / T : pmPerQ;
+    const marginTerm = MARGIN_BLEND.absolute * pmPerQ + MARGIN_BLEND.relative * relPerQ + MARGIN_BLEND.volume * volume;
     const impact = clamp(marginTerm * W.impactPerGoal * W.impactWeight[g], -W.impactClamp, W.impactClamp) * weight;
 
     // defense: conceded rate vs expectation, clean quarters, clean sheet
