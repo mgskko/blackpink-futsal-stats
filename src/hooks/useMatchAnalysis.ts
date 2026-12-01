@@ -136,7 +136,9 @@ export function scorePlayersForMatch(
   overrides?: Map<number, number>
 ): DataMOMResult[] {
   const matchQuarters = quarters.filter(q => q.match_id === matchId).sort((a, b) => a.quarter - b.quarter);
-  if (!hasLineupData(matchQuarters)) return [];
+  const hasLineup = hasLineupData(matchQuarters);
+  // no quarter lineup logged: MOM still comes from the rating, which is then goals/assists only
+  if (!hasLineup && !goalEvents.some(g => g.match_id === matchId)) return [];
 
   const m: Match = match ?? ({ id: matchId, date: "", venue_id: 0, match_type: "", is_custom: false, has_detail_log: true, youtube_link: null } as Match);
   const ratings = computeMatchRatings({
@@ -158,7 +160,7 @@ export function scorePlayersForMatch(
   }
 
   return [...ratings.values()]
-    .filter(r => r.quartersPlayed > 0 && (!teamIds || teamIds.has(r.playerId)))
+    .filter(r => (hasLineup ? r.quartersPlayed > 0 : r.goals + r.assists > 0) && (!teamIds || teamIds.has(r.playerId)))
     .sort(
       (a, b) =>
         b.rating - a.rating ||
@@ -166,7 +168,8 @@ export function scorePlayersForMatch(
         b.impact - a.impact ||
         b.quartersPlayed - a.quartersPlayed ||
         b.defense - a.defense ||
-        b.goals + b.assists - (a.goals + a.assists)
+        b.goals + b.assists - (a.goals + a.assists) ||
+        b.goals - a.goals
     )
     .map(r => ({
       playerId: r.playerId,

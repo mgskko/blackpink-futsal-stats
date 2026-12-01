@@ -19,7 +19,8 @@ export default function PlayerStatsTable({ rows, isEn, isAdmin, onOpen, onEditRa
   const [sort, setSort] = useState<Key>("rating");
   const sorted = useMemo(() => {
     const v = (r: Row) => (sort === "rating" ? r.detail.rating : sort === "goals" ? r.detail.goals : sort === "assists" ? r.detail.assists : sort === "q" ? r.detail.quartersPlayed : r.margin ?? -99);
-    return [...rows].sort((a, b) => v(b) - v(a) || b.detail.rating - a.detail.rating);
+    // ties: rating, then G+A, then goals (matches the Data MOM order when there's no lineup log)
+    return [...rows].sort((a, b) => v(b) - v(a) || b.detail.rating - a.detail.rating || b.detail.impact - a.detail.impact || b.detail.goals + b.detail.assists - (a.detail.goals + a.detail.assists) || b.detail.goals - a.detail.goals);
   }, [rows, sort]);
 
   const H = ({ k, children }: { k: Key; children: string }) => (
