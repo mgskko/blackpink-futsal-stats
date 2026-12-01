@@ -79,6 +79,8 @@ export function useMatchRatings(
   goalEvents: GoalEvent[] | undefined,
   rosters?: Roster[],
   momPlayerIds?: number[],
+  /** guests (용병) — never rated */
+  guestIds?: Set<number>,
 ): Map<number, MatchRatingDetail> {
   const overrides = useMatchOverrideMap(match?.id ?? -1);
   const momKey = (momPlayerIds ?? []).join(",");
@@ -91,8 +93,9 @@ export function useMatchRatings(
         rosters: rosters ?? [],
         momPlayerIds: momPlayerIds ?? [],
         overrides,
+        guestIds,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [match, quarters, goalEvents, rosters, momKey, overrides],
+    [match, quarters, goalEvents, rosters, momKey, overrides, guestIds],
   );
 }

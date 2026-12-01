@@ -1,3 +1,4 @@
+import { isGuestPlayer } from "@/lib/guests";
 import { ratingTextTone } from "@/lib/matchRating";
 import { localISODate } from "@/lib/utils";
 import { useMemo } from "react";
@@ -45,7 +46,7 @@ export function buildSeasonRows(
 ): SeasonRow[] {
   const today = localISODate();
   const played = (matches ?? []).filter(m => m?.date && m.date <= today);
-  const eligible = (players ?? []).filter(p => p?.name && !/^용병\d*$/.test(p.name));
+  const eligible = (players ?? []).filter(p => p?.name && !isGuestPlayer(p));
   const safeRosters = rosters ?? [];
   const safeResults = results ?? [];
   const safeQuarters = quarters ?? [];

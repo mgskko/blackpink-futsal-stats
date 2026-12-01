@@ -1,3 +1,5 @@
+import type { RatingGroup } from "@/lib/matchRating";
+import { awardProfiles, positionTerms } from "@/lib/awardScore";
 import { localISODate } from "@/lib/utils";
 import type { Player, Match, Roster, GoalEvent, Team, Result, MatchQuarter } from "@/hooks/useFutsalData";
 import { computeNonDuplicatedAP } from "@/hooks/useFutsalData";
@@ -79,6 +81,9 @@ export interface BallonDorEntry {
   mom: number;
   rating: number;
   cleanSheets: number;
+  /** on-pitch +/- over the season */
+  margin: number;
+  group: RatingGroup;
   score: number;
   rank: number;
 }
@@ -90,11 +95,15 @@ export interface BallonDorSeason {
 
 /**
  * Ballon d'Or (season MVP) per year, members only.
- * score = (season rating − 6) × 20 × reliability + attack equivalent × 1.2
+ * score = (season rating − 6) × 20 × reliability + attack equivalent × 1.2 × position
+ *       + (margin above the team × 1.5 + clean quarters × 2) × position
  *       + Data MOM × 3 + Player of the Month × 5 + appearances × 0.5
  * reliability = min(1, apps / (40% of the season's matches)) — a 3-match cameo can't win on rating.
  * attack equivalent = goals + 0.7 × assists, football ×2 (see potm.ts).
  */
+/** Ballon d'Or weights: attack × 1.2, margin above team × 1.5, clean quarters × 2 (all position-adjusted). */
+export const BALLON_K = { attack: 1.2, margin: 1.5, clean: 2 };
+
 export function computeBallonDor(
   players: Player[] = [],
   matches: Match[] = [],
@@ -118,6 +127,7 @@ export function computeBallonDor(
     const yQuarters = quarters.filter(q => ids.has(q.match_id));
     const ratingRows = new Map(computeSeasonRatings(players, ym, yRosters, yEvents, yQuarters).map(r => [r.playerId, r]));
     const moms = dataMomCounts(players, ym, teams, results, yEvents, yQuarters);
+    const profiles = awardProfiles(ym, yQuarters);
     const potmBy = new Map<number, number>();
     potmAll.forEach(w => { if (w.year === year) potmBy.set(w.player.id, (potmBy.get(w.player.id) ?? 0) + 1); });
 
@@ -129,8 +139,10 @@ export function computeBallonDor(
       const reliability = Math.min(1, apps / Math.max(1, ym.length * 0.4));
       const mom = moms.get(p.id) ?? 0;
       const potm = potmBy.get(p.id) ?? 0;
-      const score = (rating ? (rating - 6) * 20 * reliability : 0) + eq * 1.2 + mom * 3 + potm * 5 + apps * 0.5;
-      return { playerId: p.id, goals, assists, apps, potm, mom, rating, cleanSheets: rr?.cleanSheets ?? 0, score: Math.round(score * 10) / 10, rank: 0 };
+      const prof = profiles.get(p.id);
+      const pos = positionTerms(prof, eq, BALLON_K);
+      const score = (rating ? (rating - 6) * 20 * reliability : 0) + pos.attack + pos.margin + pos.clean + mom * 3 + potm * 5 + apps * 0.5;
+      return { playerId: p.id, goals, assists, apps, potm, mom, rating, cleanSheets: rr?.cleanSheets ?? 0, margin: prof?.margin ?? 0, group: pos.group, score: Math.round(score * 10) / 10, rank: 0 };
     }).filter(e => e.apps >= 1 && e.score > 0)
       .sort((x, y) => y.score - x.score || y.rating - x.rating || y.goals - x.goals);
 

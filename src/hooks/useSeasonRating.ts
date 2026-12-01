@@ -3,6 +3,7 @@ import { computeMatchAP } from "./useFutsalData";
 import type { Player, Match, Roster, GoalEvent, MatchQuarter } from "./useFutsalData";
 import { getPlayerPosition, getPlayerTeamInLineup } from "./useCourtStats";
 import { computeMatchRatings, RATING_BOUNDS } from "@/lib/matchRating";
+import { guestIdSet, withoutGuests } from "@/lib/guests";
 
 
 // ─── Season Rating v2.1 (per-match normalized, lineup-optional) ───
@@ -45,8 +46,14 @@ export interface RatingBreakdown {
   defenseScore: number;
   marginScore: number;
   penalty: number;
+  /** season rating, shrunk toward the club average for small samples */
   rating: number;
+  /** plain participation-weighted mean of the match ratings */
+  rawRating: number;
 }
+
+/** Prior for the season rating: worth 1.5 full matches at 6.4. */
+export const SEASON_PRIOR = { rating: 6.4, weight: 1.5 };
 
 export function computeSeasonRatings(
   playersInput: Player[] = [],
@@ -58,7 +65,8 @@ export function computeSeasonRatings(
   /** admin overrides keyed `${matchId}:${playerId}` */
   overrideKeyed: Map<string, number> = new Map(),
 ): RatingBreakdown[] {
-  const players = Array.isArray(playersInput) ? playersInput.filter(Boolean) : [];
+  const players = withoutGuests(Array.isArray(playersInput) ? playersInput.filter(Boolean) : []);
+  const guestIds = guestIdSet(Array.isArray(playersInput) ? playersInput.filter(Boolean) : []);
   const matches = Array.isArray(matchesInput) ? matchesInput.filter(m => m?.date) : [];
   const rosters = Array.isArray(rostersInput) ? rostersInput.filter(Boolean) : [];
   const goalEvents = Array.isArray(goalEventsInput) ? goalEventsInput.filter(Boolean) : [];
@@ -81,6 +89,7 @@ export function computeSeasonRatings(
       goalEvents: goalEvents.filter(g => g.match_id === m.id),
       rosters: rosters.filter(r => r.match_id === m.id),
       overrides,
+      guestIds,
     });
     ratings.forEach((d, pid) => {
       matchRatingByPlayer.set(pid, [...(matchRatingByPlayer.get(pid) ?? []), { r: d.rating, w: Math.max(0.25, d.share) }]);
@@ -144,9 +153,12 @@ export function computeSeasonRatings(
     const meanMatch = wSum > 0 ? myMatchRatings.reduce((a, b) => a + b.r * b.w, 0) / wSum : RATING_BOUNDS.base;
     const rawUnsafe = meanMatch - fines * 0.1;
     const raw = Number.isFinite(rawUnsafe) ? rawUnsafe : RATING_BOUNDS.base;
+    // small samples are pulled toward the club average (2 great games ≠ best player of the season)
+    const shrunk = (raw * wSum + SEASON_PRIOR.rating * SEASON_PRIOR.weight) / (wSum + SEASON_PRIOR.weight);
     const rating = hasData && wSum > 0
-      ? Math.max(RATING_BOUNDS.min, Math.min(RATING_BOUNDS.max, Math.round(raw * 100) / 100))
+      ? Math.max(RATING_BOUNDS.min, Math.min(RATING_BOUNDS.max, Math.round(shrunk * 100) / 100))
       : 0;
+    const rawRating = hasData && wSum > 0 ? Math.round(raw * 100) / 100 : 0;
 
 
 
@@ -166,6 +178,7 @@ export function computeSeasonRatings(
       marginScore: Math.round(marginScore * 100) / 100,
       penalty: Math.round(penalty * 100) / 100,
       rating,
+      rawRating,
     };
   }).filter(r => r.appearances > 0).sort((a, b) => b.rating - a.rating);
 }

@@ -1,3 +1,4 @@
+import { isGuestPlayer } from "@/lib/guests";
 import { localISODate } from "@/lib/utils";
 import { useMemo, useRef } from "react";
 import { motion } from "framer-motion";
@@ -44,7 +45,7 @@ export default function POTMCard({ players, matches, teams, results, rosters, go
     const monthQuarters = allQuarters.filter(q => monthMatchIds.has(q.match_id));
 
     // Compute AP + Data MOM counts per player
-    const memberPlayers = players.filter(p => !(p as any).is_guest);
+    const memberPlayers = players.filter(p => !isGuestPlayer(p));
     const playerScores = memberPlayers.map(p => {
       const { goals, assists } = computeNonDuplicatedAP(p.id, monthMatches, monthRosters, monthGoalEvents);
       const appearances = [...new Set(monthRosters.filter(r => r.player_id === p.id).map(r => r.match_id))].length;

@@ -63,8 +63,10 @@ interface SportTuning {
   assist: Record<RatingGroup, number>;
   /** no goal & no assist after playing ≥ half the match */
   blank: Record<RatingGroup, number>;
-  /** on-pitch goal difference per quarter → rating */
+  /** on-pitch goal difference (margin) per quarter → rating */
   impactPerGoal: number;
+  /** how much the margin counts per position: keepers and defenders live off it, strikers off goals */
+  impactWeight: Record<RatingGroup, number>;
   impactClamp: number;
   /** baseline goals conceded per quarter for this sport */
   concededBaseline: number;
@@ -82,8 +84,9 @@ const SOCCER: SportTuning = {
   goal: { FW: 0.8, W: 0.9, AM: 0.95, MF: 1.0, DM: 1.15, FB: 1.2, DF: 1.25, GK: 1.7 },
   assist: { FW: 0.55, W: 0.6, AM: 0.6, MF: 0.7, DM: 0.75, FB: 0.7, DF: 0.85, GK: 1.1 },
   blank: { FW: -0.35, W: -0.2, AM: -0.15, MF: -0.05, DM: 0, FB: 0, DF: 0, GK: 0 },
-  impactPerGoal: 0.32,
-  impactClamp: 0.85,
+  impactPerGoal: 0.38,
+  impactWeight: { GK: 1.5, DF: 1.35, FB: 1.2, DM: 1.15, MF: 1.0, AM: 0.85, W: 0.8, FW: 0.75 },
+  impactClamp: 1.1,
   concededBaseline: 0.6,
   defense: { GK: 1.0, DF: 0.75, FB: 0.55, DM: 0.4, MF: 0.22, AM: 0.1, W: 0.08, FW: 0.04 },
   defenseClamp: 0.85,
@@ -97,8 +100,9 @@ const FUTSAL: SportTuning = {
   goal: { FW: 0.42, W: 0.46, AM: 0.46, MF: 0.5, DM: 0.55, FB: 0.6, DF: 0.65, GK: 0.85 },
   assist: { FW: 0.28, W: 0.3, AM: 0.3, MF: 0.33, DM: 0.36, FB: 0.4, DF: 0.42, GK: 0.55 },
   blank: { FW: -0.25, W: -0.15, AM: -0.1, MF: -0.05, DM: 0, FB: 0, DF: 0, GK: 0 },
-  impactPerGoal: 0.15,
-  impactClamp: 0.8,
+  impactPerGoal: 0.2,
+  impactWeight: { GK: 1.4, DF: 1.3, FB: 1.2, DM: 1.1, MF: 1.0, AM: 0.9, W: 0.9, FW: 0.8 },
+  impactClamp: 1.0,
   concededBaseline: 1.1,
   defense: { GK: 0.55, DF: 0.4, FB: 0.3, DM: 0.25, MF: 0.14, AM: 0.08, W: 0.06, FW: 0.03 },
   defenseClamp: 0.75,
@@ -113,6 +117,11 @@ export const MOM_BONUS = 0;
 export const YELLOW_PENALTY = -0.3;
 export const RED_PENALTY = -1.0;
 export const RESULT_MOD = { win: 0.25, draw: 0, loss: -0.25 };
+/**
+ * Margin blend: the raw on-pitch margin per quarter, and the margin *relative to the team's*
+ * margin in that match (did the team do better with this player on the pitch?).
+ */
+export const MARGIN_BLEND = { absolute: 0.55, relative: 0.45 };
 /** later goals in the same match are worth a bit less (hat-trick ≠ +3 flat) */
 const GOAL_DECAY = 0.88;
 const ATTACK_CAP = 3.2;
@@ -163,7 +172,7 @@ const SLOT_GROUP: Record<string, RatingGroup> = {
   PIVO: "FW", "L-PIVO": "FW", "R-PIVO": "FW",
 };
 
-function groupOf(role: (typeof ROLES)[number], slot: string | null): RatingGroup {
+export function groupOf(role: (typeof ROLES)[number], slot: string | null): RatingGroup {
   if (slot && SLOT_GROUP[slot]) return SLOT_GROUP[slot];
   // role only (no detailed position saved)
   return role === "GK" ? "GK" : role === "DF" ? "DF" : role === "MF" ? "MF" : "FW";
@@ -197,6 +206,8 @@ export interface ComputeMatchRatingsInput {
   cards?: Map<number, CardCount>;
   /** our result when there is no quarter log (from the results table) */
   result?: "win" | "draw" | "loss" | null;
+  /** guests (용병) are never rated */
+  guestIds?: Set<number>;
 }
 
 /**
@@ -211,6 +222,7 @@ export function computeMatchRatings({
   overrides,
   cards,
   result: resultLabel = null,
+  guestIds,
 }: ComputeMatchRatingsInput): Map<number, MatchRatingDetail> {
   const out = new Map<number, MatchRatingDetail>();
   if (!match) return out;
@@ -316,7 +328,15 @@ export function computeMatchRatings({
   // expected conceded per quarter: half this match's average, half the sport baseline
   const expectedGA = 0.5 * teamGAperQ + 0.5 * W.concededBaseline;
 
+  // team margin per logged quarter, per side (intrasquad: team B sees the mirror)
+  const teamPerQ = (side: "teamA" | "teamB" | null) => {
+    if (T === 0) return 0;
+    const d = (totalFor - totalAgainst) / T;
+    return side === "teamB" ? -d : d;
+  };
+
   state.forEach((s, pid) => {
+    if (guestIds?.has(pid)) return;
     const played = s.quartersPlayed;
     const hasLineup = T > 0;
     // In a lineup-logged match, roster-only players never stepped on the pitch: no rating
@@ -337,9 +357,11 @@ export function computeMatchRatings({
     const blank = s.goals === 0 && s.assists === 0 && share >= 0.5 ? W.blank[g] : 0;
     attack += blank + s.ownGoals * OWN_GOAL_PENALTY;
 
-    // on-pitch impact (+/- per quarter)
+    // on-pitch impact: margin per quarter (absolute + relative to the team), weighted by position
     const pmPerQ = played > 0 ? s.margin / played : hasLineup ? 0 : (totalFor - totalAgainst) / Math.max(1, qs.length || 4);
-    const impact = clamp(pmPerQ * W.impactPerGoal, -W.impactClamp, W.impactClamp) * weight;
+    const relPerQ = played > 0 ? pmPerQ - teamPerQ(s.team) : 0;
+    const marginTerm = MARGIN_BLEND.absolute * pmPerQ + MARGIN_BLEND.relative * relPerQ;
+    const impact = clamp(marginTerm * W.impactPerGoal * W.impactWeight[g], -W.impactClamp, W.impactClamp) * weight;
 
     // defense: conceded rate vs expectation, clean quarters, clean sheet
     let defense = 0;

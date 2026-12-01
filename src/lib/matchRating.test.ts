@@ -121,3 +121,33 @@ describe("rating v3", () => {
     expect(all.filter(r => r >= 10).length / all.length).toBeLessThan(0.01);
   });
 });
+
+describe("rating v4 — margin", () => {
+  it("weights the same on-pitch margin more for keepers/defenders than strikers", () => {
+    const m = match(40);
+    const quarters = [q(40, 1, 2, 0, base), q(40, 2, 2, 0, base), q(40, 3, 1, 0, base), q(40, 4, 1, 0, base)];
+    const r = computeMatchRatings({ match: m, quarters, goalEvents: [] });
+    expect(r.get(1)!.impact).toBeGreaterThan(r.get(5)!.impact); // GK > FW
+    expect(r.get(2)!.impact).toBeGreaterThan(r.get(5)!.impact); // DF > FW
+  });
+
+  it("rewards being on the pitch for the good quarters (margin relative to the team)", () => {
+    const m = match(41);
+    // player 2 plays the two +3 quarters, player 6 the two −1 quarters
+    const quarters = [
+      q(41, 1, 3, 0, { ...base }),
+      q(41, 2, 3, 0, { ...base }),
+      q(41, 3, 0, 1, { ...base, DF: [6] }),
+      q(41, 4, 0, 1, { ...base, DF: [6] }),
+    ];
+    const r = computeMatchRatings({ match: m, quarters, goalEvents: [] });
+    expect(r.get(2)!.rating).toBeGreaterThan(r.get(6)!.rating + 0.5);
+  });
+
+  it("never rates guests", () => {
+    const m = match(42);
+    const r = computeMatchRatings({ match: m, quarters: [q(42, 1, 1, 0, base)], goalEvents: [goal(42, 1, 5)], guestIds: new Set([5]) });
+    expect(r.has(5)).toBe(false);
+    expect(r.has(1)).toBe(true);
+  });
+});

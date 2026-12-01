@@ -1,3 +1,4 @@
+import { isGuestPlayer } from "@/lib/guests";
 import { useMemo } from "react";
 import type { Player, Match, Roster, GoalEvent, MatchQuarter } from "./useFutsalData";
 import { getPlayerPosition, getPlayerTeamInLineup } from "./useCourtStats";
@@ -168,7 +169,7 @@ export function getBiggestCrasher(
   let worst: { playerId: number; name: string; crashPercent: number } | null = null;
 
   players.forEach(p => {
-    if ((p as any).is_guest) return;
+    if (isGuestPlayer(p)) return;
     const mv = computeMarketValue(p.id, players, matches, rosters, goalEvents, allQuarters, worstVotes);
     if (mv.history.length < 5) return;
 

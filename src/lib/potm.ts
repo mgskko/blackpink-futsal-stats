@@ -1,3 +1,6 @@
+import { awardProfiles, positionTerms } from "@/lib/awardScore";
+import type { RatingGroup } from "@/lib/matchRating";
+import { isGuestPlayer } from "@/lib/guests";
 import { localISODate } from "@/lib/utils";
 import type { Player, Match, Roster, GoalEvent, MatchQuarter, Team, Result } from "@/hooks/useFutsalData";
 import { computeMatchAP } from "@/hooks/useFutsalData";
@@ -10,7 +13,7 @@ export const SPORT_GOAL_FACTOR = { futsal: 1, soccer: 2 } as const;
 
 /** Members only: no guests, no non-members, no placeholder accounts. */
 export function awardEligible(players: Player[] = []): Player[] {
-  return (players ?? []).filter(p => p && (p as any).is_member !== false && !(p as any).is_guest && !/^용병\d*$/.test(p.name));
+  return (players ?? []).filter(p => p && (p as any).is_member !== false && !isGuestPlayer(p));
 }
 
 /** Sport-weighted attacking output: goals + 0.7 × assists, football ×2. */
@@ -48,6 +51,9 @@ export interface POTMWinner {
   momCount: number;
   rating: number;
   score: number;
+  /** on-pitch +/- in the month */
+  margin: number;
+  group: RatingGroup;
   prefix: string;
   year: number;
   month: number;
@@ -56,8 +62,11 @@ export interface POTMWinner {
 
 /**
  * Player of the Month (newest first). A month needs ≥ 2 matches; candidates must play
- * at least half of them. score = (month rating − 6) × 10 + attack equivalent × 1.5 + Data MOM × 4
+ * at least half of them. score = (month rating − 6) × 10 + position-adjusted attack × 1.5 + margin above team × 1.5 + clean quarters × 2 + Data MOM × 4
  */
+/** POTM weights: attack equivalent × 1.5, margin above team × 1.5, clean quarters × 2 (all position-adjusted). */
+export const POTM_K = { attack: 1.5, margin: 1.5, clean: 2 };
+
 export function computePOTMWinners(
   players: Player[] = [],
   matches: Match[] = [],
@@ -83,6 +92,7 @@ export function computePOTMWinners(
       const ratings = new Map(computeSeasonRatings(players, monthMatches, mRosters, mEvents, mQuarters).map(r => [r.playerId, r.rating]));
       const moms = dataMomCounts(players, monthMatches, teams, results, mEvents, mQuarters);
       const minApps = Math.max(1, Math.ceil(monthMatches.length / 2));
+      const profiles = awardProfiles(monthMatches, mQuarters);
 
       const scored = elig
         .map(p => {
@@ -90,8 +100,9 @@ export function computePOTMWinners(
           const { goals, assists, eq } = attackEquivalent(p.id, monthMatches, mRosters, mEvents);
           const rating = ratings.get(p.id) ?? 0;
           const momCount = moms.get(p.id) ?? 0;
-          const score = (rating ? (rating - 6) * 10 : 0) + eq * 1.5 + momCount * 4;
-          return { player: p, goals, assists, appearances, momCount, rating, score };
+          const pos = positionTerms(profiles.get(p.id), eq, POTM_K);
+          const score = (rating ? (rating - 6) * 10 : 0) + pos.attack + pos.margin + pos.clean + momCount * 4;
+          return { player: p, goals, assists, appearances, momCount, rating, score, margin: profiles.get(p.id)?.margin ?? 0, group: pos.group };
         })
         .filter(s => s.appearances >= minApps && s.score > 0)
         .sort((a, b) => b.score - a.score || b.rating - a.rating);

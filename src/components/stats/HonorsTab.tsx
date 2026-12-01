@@ -1,3 +1,4 @@
+import type { RatingGroup } from "@/lib/matchRating";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -8,6 +9,9 @@ import PlayerAvatar from "@/components/player/PlayerAvatar";
 import RatingBadge from "@/components/player/RatingBadge";
 import Reveal3D from "@/components/fx/Reveal3D";
 import Tilt3D from "@/components/fx/Tilt3D";
+const signed = (v: number) => (v > 0 ? `+${v}` : `${v}`);
+/** sport-neutral position word (awards mix futsal and football seasons) */
+const POS: Record<RatingGroup, [string, string]> = { GK: ["골키퍼", "GK"], DF: ["수비", "DEF"], FB: ["풀백", "FB"], DM: ["수비형 미드", "DM"], MF: ["미드", "MID"], AM: ["공격형 미드", "AM"], W: ["윙", "W"], FW: ["공격", "FWD"] };
 
 interface Props {
   players: Player[];
@@ -78,7 +82,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
   return (
     <div className="space-y-3">
       {cur && (
-        <Section title={L(`🏆 ${cur.year} 발롱도르 레이스`, `🏆 ${cur.year} Ballon d'Or race`)} sub={L(`${cur.matches}경기 기준 · 평점·공격포인트·Data MOM·이달의 선수 합산`, `${cur.matches} matches · rating, G/A, POTM awards combined`)}>
+        <Section title={L(`🏆 ${cur.year} 발롱도르 레이스`, `🏆 ${cur.year} Ballon d'Or race`)} sub={L(`${cur.matches}경기 기준 · 평점 · 포지션별 공격포인트·마진·무실점 · MOM · 이달의 선수`, `${cur.matches} matches · rating, position-weighted G/A, margin, clean quarters, awards`)}>
           {top[0] && (
             <Tilt3D max={8} wrapperClassName="px-3" className="rounded-2xl">
               <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-400/25 via-amber-500/10 to-transparent p-4 ring-1 ring-amber-400/40">
@@ -88,7 +92,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[19px] font-extrabold">{nameOf(top[0].playerId)}</div>
                     <div className="font-num text-[11px] text-muted-foreground">
-                      {top[0].apps}{L("경기", " apps")} · ⚽{top[0].goals} · 🅰{top[0].assists} · 👑{top[0].mom}{top[0].potm ? ` · 📅${top[0].potm}` : ""}
+                      {POS[top[0].group][isEn ? 1 : 0]} · {top[0].apps}{L("경기", " apps")} · ⚽{top[0].goals} · 🅰{top[0].assists} · ±{signed(top[0].margin)} · 👑{top[0].mom}{top[0].potm ? ` · 📅${top[0].potm}` : ""}
                     </div>
                   </div>
                   <div className="text-right">
@@ -103,7 +107,10 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
             {top.slice(1).map((e, i) => (
               <div key={e.playerId} className="flex items-center gap-3 px-4 py-2">
                 <span className="w-4 text-center font-num text-xs font-bold text-muted-foreground">{i + 2}</span>
-                <div className="min-w-0 flex-1"><Name id={e.playerId} /></div>
+                <div className="min-w-0 flex-1">
+                  <Name id={e.playerId} />
+                  <div className="truncate pl-0.5 font-num text-[10px] text-muted-foreground">{POS[e.group][isEn ? 1 : 0]} · ⚽{e.goals} 🅰{e.assists} · ±{signed(e.margin)}</div>
+                </div>
                 <div className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-muted min-[380px]:block">
                   <motion.div className="h-full rounded-full bg-amber-400" initial={{ width: 0 }} whileInView={{ width: `${(e.score / maxScore) * 100}%` }} viewport={{ once: true }} />
                 </div>
@@ -140,7 +147,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
                 <div className="min-w-0 flex-1">
                   <Name id={w.player.id} />
                   <div className="mt-0.5 font-num text-[10px] text-muted-foreground">
-                    {w.appearances}/{w.matchCount}{L("경기", " apps")} · ⚽{w.goals} · 🅰{w.assists}{w.momCount ? ` · 👑${w.momCount}` : ""}
+                    {w.appearances}/{w.matchCount}{L("경기", " apps")} · ⚽{w.goals} · 🅰{w.assists} · ±{signed(w.margin)}{w.momCount ? ` · 👑${w.momCount}` : ""}
                   </div>
                 </div>
                 {w.rating > 0 && <RatingBadge value={w.rating} size="sm" />}

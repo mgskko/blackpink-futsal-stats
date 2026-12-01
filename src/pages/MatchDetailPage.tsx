@@ -1,3 +1,4 @@
+import { guestIdSet } from "@/lib/guests";
 import { MatchDetailSkeleton } from "@/components/loading/Skeletons";
 import { localISODate, parseLocalDate } from "@/lib/utils";
 import { useState, useEffect, useRef, useMemo } from "react";
@@ -87,7 +88,8 @@ const MatchDetailPage = () => {
       .filter((v): v is number => typeof v === "number");
     return [...new Set(ids)];
   }, [dataMOM, dualDataMOM]);
-  const ratingMap = useMatchRatings(currentMatch, matchQuarters ?? [], matchGoalEventsAll, matchRostersAll, momIds);
+  const guestIds = useMemo(() => guestIdSet(players), [players]);
+  const ratingMap = useMatchRatings(currentMatch, matchQuarters ?? [], matchGoalEventsAll, matchRostersAll, momIds, guestIds);
 
 
 

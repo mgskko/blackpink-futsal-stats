@@ -1,3 +1,4 @@
+import { isGuestPlayer } from "@/lib/guests";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -25,7 +26,7 @@ const WorstVoting = ({ matchId }: WorstVotingProps) => {
   const [saving, setSaving] = useState(false);
 
   const rosterPlayerIds = [...new Set(rosters.filter(r => r.match_id === matchId).map(r => r.player_id))];
-  const rosterPlayers = players.filter(p => rosterPlayerIds.includes(p.id));
+  const rosterPlayers = players.filter(p => rosterPlayerIds.includes(p.id) && !isGuestPlayer(p));
 
   const { data: votes } = useQuery({
     queryKey: ["worst_votes", matchId],

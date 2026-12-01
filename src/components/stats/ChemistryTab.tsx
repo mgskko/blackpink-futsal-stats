@@ -1,8 +1,9 @@
+import { topCombos } from "@/lib/combos";
 import { useMemo, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import type { GoalEvent, MatchQuarter, Player, Roster } from "@/hooks/useFutsalData";
 import {
-  computeBestDefenseLine, computeDeathLineup, computePassNetwork, computePositionDuosByWinRate,
+  computeBestDefenseLine, computeDeathLineup, computePositionDuosByWinRate,
   computeSynergyMargin, computeToxicDuos, computeTriosByWinRate, computeWithoutYou,
 } from "@/hooks/useChemistryStats";
 import PlayerAvatar from "@/components/player/PlayerAvatar";
@@ -66,7 +67,7 @@ export default function ChemistryTab({ players, quarters, goalEvents, rosters, i
   const data = useMemo(() => {
     const keep = <T,>(list: T[], ids: (x: T) => number[]) => list.filter(x => ids(x).every(id => memberIds.has(id)));
     return {
-      pass: keep(computePassNetwork(players, goalEvents, rosters, 12), x => [x.assisterId, x.scorerId]).slice(0, 5),
+      combos: topCombos(goalEvents, memberIds, 10),
       dfDuo: keep(computePositionDuosByWinRate(players, quarters, "DF", rosters, 6, false, goalEvents), x => [x.p1, x.p2]).slice(0, 3),
       fwDuo: keep(computePositionDuosByWinRate(players, quarters, "FW", rosters, 6, false, goalEvents), x => [x.p1, x.p2]).slice(0, 3),
       gkDf: keeperDefenderDuos(memberIds, quarters).slice(0, 3),
@@ -113,9 +114,17 @@ export default function ChemistryTab({ players, quarters, goalEvents, rosters, i
 
   return (
     <div className="space-y-3">
-      <Section emoji="🤝" title={L("환상의 짝꿍", "Telepathic duos")} desc={L("서로의 골을 가장 많이 만든 도움 → 득점 콤비", "Most goals created assister → scorer")}>
-        {data.pass.length ? data.pass.map((x, i) => (
-          <Row key={i} rank={i + 1} ids={[x.assisterId, x.scorerId]} title={`${nameOf(x.assisterId)} → ${nameOf(x.scorerId)}`} value={`${x.count}`} valueSub={L("골 합작", "goals")} />
+      <Section emoji="🤝" title={L("베스트 콤비 TOP 10", "Best combos · top 10")} desc={L("서로 도움 → 골로 함께 만든 골 (양방향 합계)", "Goals made together, both directions")}>
+        {data.combos.length ? data.combos.map((c, i) => (
+          <Row
+            key={`${c.a}-${c.b}`}
+            rank={i + 1}
+            ids={[c.a, c.b]}
+            title={`${nameOf(c.a)} ⇄ ${nameOf(c.b)}`}
+            sub={isEn ? `${nameOf(c.a)}→${nameOf(c.b)} ${c.aToB} · ${nameOf(c.b)}→${nameOf(c.a)} ${c.bToA}` : `${nameOf(c.a)} 도움 ${c.aToB}골 · ${nameOf(c.b)} 도움 ${c.bToA}골`}
+            value={`${c.total}`}
+            valueSub={L("골 합작", "goals")}
+          />
         )) : <Empty />}
       </Section>
 
