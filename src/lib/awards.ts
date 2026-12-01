@@ -3,7 +3,7 @@ import { awardProfiles, positionTerms } from "@/lib/awardScore";
 import { localISODate } from "@/lib/utils";
 import type { Player, Match, Roster, GoalEvent, Team, Result, MatchQuarter } from "@/hooks/useFutsalData";
 import { computeNonDuplicatedAP } from "@/hooks/useFutsalData";
-import { computePOTMWinners, awardEligible, attackEquivalent, dataMomCounts, type AwardBreakdown, type POTMWinner } from "@/lib/potm";
+import { computePOTMWinners, awardEligible, attackEquivalent, dataMomCounts, type AwardBreakdown, type POTMWinner, type MomVote } from "@/lib/potm";
 import { computeSeasonRatings } from "@/hooks/useSeasonRating";
 
 export type TitleKind = "goals" | "assists" | "ap" | "apps";
@@ -119,11 +119,13 @@ export function computeBallonDor(
   quarters: MatchQuarter[] = [],
   /** pass when already computed (the honours tab computes the monthly tables anyway) */
   potmWinners?: POTMWinner[],
+  /** MOM votes / admin picks — they override Data MOM for that match */
+  momVotes: MomVote[] = [],
 ): BallonDorSeason[] {
   const today = localISODate();
   const played = (matches ?? []).filter(m => m?.date && m.date <= today);
   const elig = awardEligible(players);
-  const potmAll = potmWinners ?? computePOTMWinners(players, matches, teams, results, rosters, goalEvents, quarters);
+  const potmAll = potmWinners ?? computePOTMWinners(players, matches, teams, results, rosters, goalEvents, quarters, momVotes);
 
   const years = [...new Set(played.map(m => Number(m.date.slice(0, 4))))].sort((a, b) => b - a);
   return years.map(year => {
@@ -133,7 +135,7 @@ export function computeBallonDor(
     const yEvents = goalEvents.filter(g => ids.has(g.match_id));
     const yQuarters = quarters.filter(q => ids.has(q.match_id));
     const ratingRows = new Map(computeSeasonRatings(players, ym, yRosters, yEvents, yQuarters).map(r => [r.playerId, r]));
-    const moms = dataMomCounts(players, ym, teams, results, yEvents, yQuarters);
+    const moms = dataMomCounts(players, ym, teams, results, yEvents, yQuarters, momVotes.filter(v => ids.has(v.match_id)));
     const profiles = awardProfiles(ym, yQuarters);
     const potmBy = new Map<number, number>();
     potmAll.forEach(w => { if (w.year === year) potmBy.set(w.player.id, (potmBy.get(w.player.id) ?? 0) + 1); });

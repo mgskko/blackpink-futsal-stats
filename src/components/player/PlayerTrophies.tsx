@@ -1,3 +1,4 @@
+import { useMomVotes } from "@/hooks/useSquadTable";
 import { useMemo, useCallback } from "react";
 import { motion } from "framer-motion";
 import type { Match, Roster, GoalEvent, Player, Team, Result, MatchQuarter } from "@/hooks/useFutsalData";
@@ -28,15 +29,16 @@ const KIND_META: Record<TitleKind, { emoji: string; ko: string; en: string; unit
 export default function PlayerTrophies({ playerId, players, matches, rosters, goalEvents, teams, results, quarters, isEn }: Props) {
   const L = useCallback((ko: string, en: string) => (isEn ? en : ko), [isEn]);
 
+  const { data: momVotes = [] } = useMomVotes();
   const potmWinnersAll = useMemo(
-    () => computePOTMWinners(players, matches, teams ?? [], results ?? [], rosters, goalEvents, quarters ?? []),
-    [players, matches, teams, results, rosters, goalEvents, quarters]
+    () => computePOTMWinners(players, matches, teams ?? [], results ?? [], rosters, goalEvents, quarters ?? [], momVotes),
+    [players, matches, teams, results, rosters, goalEvents, quarters, momVotes]
   );
   const potmWins = useMemo(() => potmWinnersAll.filter(w => w.player.id === playerId), [potmWinnersAll, playerId]);
 
   const ballonDor = useMemo(
-    () => computeBallonDor(players, matches, teams ?? [], results ?? [], rosters, goalEvents, quarters ?? []),
-    [players, matches, teams, results, rosters, goalEvents, quarters]
+    () => computeBallonDor(players, matches, teams ?? [], results ?? [], rosters, goalEvents, quarters ?? [], potmWinnersAll, momVotes),
+    [players, matches, teams, results, rosters, goalEvents, quarters, potmWinnersAll, momVotes]
   );
 
   const mvpRows: TrophyRow[] = useMemo(() => {

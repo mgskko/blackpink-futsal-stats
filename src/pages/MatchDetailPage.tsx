@@ -1,3 +1,5 @@
+import { officialMom } from "@/lib/potm";
+import { useMomVotes } from "@/hooks/useSquadTable";
 import { guestIdSet } from "@/lib/guests";
 import { MatchDetailSkeleton } from "@/components/loading/Skeletons";
 import { localISODate, parseLocalDate } from "@/lib/utils";
@@ -54,6 +56,7 @@ const MatchDetailPage = () => {
   const [tab, setTab] = useState<"facts" | "lineup" | "stats" | "h2h">("facts");
   const ytRef = useRef<YouTubeHandle>(null);
   const { data: matchQuarters } = useMatchQuarters(matchId);
+  const { data: momVotesAll = [] } = useMomVotes();
 
   useEffect(() => {
     if (!matchId) return;
@@ -152,6 +155,12 @@ const MatchDetailPage = () => {
       const pl = d ? players.find(p => p.id === d.playerId) : null;
       return d && pl ? [{ playerId: d.playerId, player: pl, team }] : [];
     };
+    // MOM votes / admin pick override Data MOM (same rule the awards use)
+    const official = officialMom(match, players, teams, results, goalEvents, matchQuarters ?? [], momVotesAll);
+    if (official.source === "vote") {
+      const pl = players.find(p => p.id === official.playerIds[0]);
+      if (pl) return [{ playerId: pl.id, player: pl, team: L("투표·관리자 지정 MOM", "Voted / admin MOM") }];
+    }
     if (match.is_custom && (dualDataMOM.teamA || dualDataMOM.teamB)) {
       return [...pick(dualDataMOM.teamA, tn(matchTeams[0]?.name)), ...pick(dualDataMOM.teamB, tn(matchTeams[1]?.name))];
     }

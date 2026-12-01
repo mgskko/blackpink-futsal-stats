@@ -30,7 +30,12 @@ interface Props {
   draft: GoalDraft;
   onChange: (d: GoalDraft) => void;
   quarters: number[];
+  /** this match's squad */
   players: { id: number; name: string }[];
+  /** players on the pitch per quarter (from the lineup log) — listed first for that quarter */
+  onPitchByQuarter?: Map<number, Set<number>>;
+  /** players not in the squad (picking one adds them to the squad on save) */
+  others?: { id: number; name: string }[];
   /** intrasquad: the two teams and each player's roster team */
   teams?: { id: number; name: string }[];
   teamOfPlayer?: (pid: number) => number | undefined;
@@ -72,8 +77,37 @@ function ChipPicker({ value, options, onChange }: { value: string; options: stri
 const Label = ({ children }: { children: React.ReactNode }) => <p className="mb-1.5 text-[11px] font-bold text-muted-foreground">{children}</p>;
 
 /** Quick goal entry: quarter → kind → scorer → assist, details folded away. Used for both adding and editing. */
-export default function GoalForm({ draft, onChange, quarters, players, teams, teamOfPlayer, submitLabel, onSubmit, onCancel, saving }: Props) {
+export default function GoalForm({ draft, onChange, quarters, players, onPitchByQuarter, others = [], teams, teamOfPlayer, submitLabel, onSubmit, onCancel, saving }: Props) {
   const set = (patch: Partial<GoalDraft>) => onChange({ ...draft, ...patch });
+  // quarter count is adjustable: 10-quarter sessions are normal
+  const [qCount, setQCount] = useState(Math.max(quarters.length, draft.quarter));
+  const qList = Array.from({ length: qCount }, (_, i) => i + 1);
+  const [showOthers, setShowOthers] = useState(false);
+  const pitch = onPitchByQuarter?.get(draft.quarter);
+  const ordered = pitch && pitch.size ? [...players].sort((a, b) => Number(pitch.has(b.id)) - Number(pitch.has(a.id))) : players;
+  const extra = others.filter(o => (showOthers || String(o.id) === draft.scorer || String(o.id) === draft.assist) && !players.some(p => p.id === o.id));
+  const pool = [...ordered, ...extra];
+  const PlayerChips = ({ value, onPick, exclude, tone, only }: { value: string; onPick: (id: number) => void; exclude?: string; tone?: "primary" | "danger"; only?: (id: number) => boolean }) => (
+    <div className="flex flex-wrap gap-1.5">
+      {pool.filter(p => String(p.id) !== exclude && (!only || only(p.id))).map((p, i, list) => (
+        <span key={p.id} className="contents">
+          {pitch && pitch.size > 0 && i > 0 && !pitch.has(p.id) && pitch.has(list[i - 1].id) && (
+            <span className="basis-full text-[10px] font-semibold text-muted-foreground">{draft.quarter}Q 벤치 · 미기록</span>
+          )}
+          <Chip tone={tone} active={value === String(p.id)} onClick={() => onPick(p.id)}>
+            {pitch?.has(p.id) && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 align-middle" />}
+            {p.name}
+            {!players.some(x => x.id === p.id) && <span className="ml-1 text-[9px] opacity-70">명단 외</span>}
+          </Chip>
+        </span>
+      ))}
+      {others.length > 0 && (
+        <button onClick={() => setShowOthers(v => !v)} className="min-h-9 rounded-xl border border-dashed border-border px-3 text-[12px] font-semibold text-muted-foreground">
+          {showOthers ? "명단 외 선수 숨기기" : `+ 명단 외 선수 (${others.length})`}
+        </button>
+      )}
+    </div>
+  );
   const canSubmit = draft.kind === "oppOg" ? (!teams || !!draft.teamId) : !!draft.scorer;
   const extras = [draft.ts && `⏱ ${draft.ts}`, draft.goalType, draft.assistType, draft.buildUp].filter(Boolean);
 
@@ -82,8 +116,15 @@ export default function GoalForm({ draft, onChange, quarters, players, teams, te
       <div>
         <Label>쿼터</Label>
         <div className="flex flex-wrap gap-1.5">
-          {quarters.map(q => <Chip key={q} active={draft.quarter === q} onClick={() => set({ quarter: q })}>{q}Q</Chip>)}
+          {qList.map(q => <Chip key={q} active={draft.quarter === q} onClick={() => set({ quarter: q })}>{q}Q</Chip>)}
+          {qCount < 12 && (
+            <button onClick={() => { setQCount(c => c + 1); set({ quarter: qCount + 1 }); }} className="min-h-9 rounded-xl border border-dashed border-primary/50 px-3 text-[12px] font-bold text-primary">+ 쿼터</button>
+          )}
+          {qCount > quarters.length && (
+            <button onClick={() => { setQCount(c => c - 1); if (draft.quarter >= qCount) set({ quarter: qCount - 1 }); }} className="min-h-9 rounded-xl px-2 text-[12px] font-bold text-muted-foreground">−</button>
+          )}
         </div>
+        {pitch && pitch.size > 0 && <p className="mt-1 text-[10px] text-muted-foreground"><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 align-middle" />{draft.quarter}Q에 뛴 선수가 먼저 나와요</p>}
       </div>
 
       <div>
@@ -122,34 +163,23 @@ export default function GoalForm({ draft, onChange, quarters, players, teams, te
       {draft.kind !== "oppOg" && (
         <div>
           <Label>{draft.kind === "ourOg" ? "자책골 선수" : "득점자"}</Label>
-          <div className="flex flex-wrap gap-1.5">
-            {players.map(p => (
-              <Chip
-                key={p.id}
-                tone={draft.kind === "ourOg" ? "danger" : "primary"}
-                active={draft.scorer === String(p.id)}
-                onClick={() => {
-                  const t = teamOfPlayer?.(p.id);
-                  set({ scorer: String(p.id), assist: draft.assist === String(p.id) ? "" : draft.assist, ...(teams && t ? { teamId: t } : {}) });
-                }}
-              >
-                {p.name}
-              </Chip>
-            ))}
-          </div>
-          {players.length === 0 && <p className="text-xs text-muted-foreground">먼저 출전 명단을 등록하세요.</p>}
+          <PlayerChips
+            value={draft.scorer}
+            tone={draft.kind === "ourOg" ? "danger" : "primary"}
+            onPick={id => {
+              const t = teamOfPlayer?.(id);
+              set({ scorer: String(id), assist: draft.assist === String(id) ? "" : draft.assist, ...(teams && t ? { teamId: t } : {}) });
+            }}
+          />
+          {players.length === 0 && <p className="mt-1 text-xs text-muted-foreground">출전 명단이 비어 있어요. 명단 외 선수를 고르면 저장할 때 명단에 추가돼요.</p>}
         </div>
       )}
 
       {draft.kind === "goal" && (
         <div>
           <Label>도움</Label>
-          <div className="flex flex-wrap gap-1.5">
-            <Chip tone="neutral" active={!draft.assist} onClick={() => set({ assist: "" })}>없음</Chip>
-            {players
-              .filter(p => String(p.id) !== draft.scorer && (!teams || !draft.teamId || teamOfPlayer?.(p.id) === draft.teamId))
-              .map(p => <Chip key={p.id} active={draft.assist === String(p.id)} onClick={() => set({ assist: String(p.id) })}>{p.name}</Chip>)}
-          </div>
+          <div className="mb-1.5"><Chip tone="neutral" active={!draft.assist} onClick={() => set({ assist: "" })}>도움 없음</Chip></div>
+          <PlayerChips value={draft.assist} exclude={draft.scorer} onPick={id => set({ assist: String(id) })} only={teams && draft.teamId ? id => { const t = teamOfPlayer?.(id); return t == null || t === draft.teamId; } : undefined} />
         </div>
       )}
 

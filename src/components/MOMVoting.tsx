@@ -56,6 +56,7 @@ const MOMVoting = ({ matchId }: MOMVotingProps) => {
         await supabase.from("mom_votes").insert({ match_id: matchId, voted_player_id: selectedPlayer, voter_id: user.id });
       }
       queryClient.invalidateQueries({ queryKey: ["mom_votes", matchId] });
+      queryClient.invalidateQueries({ queryKey: ["mom_votes_all"] });
       toast({ title: L("MOM 투표 완료! ⭐", "MOM vote submitted! ⭐") });
     } catch (err: any) {
       toast({ title: L("오류", "Error"), description: err.message, variant: "destructive" });

@@ -1,3 +1,6 @@
+import { officialMom } from "@/lib/potm";
+import { useMomVotes } from "@/hooks/useSquadTable";
+import { isGuestPlayer } from "@/lib/guests";
 import { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -121,15 +124,15 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
   const ourResult = ourTeam ? matchResults.find(r => r.team_id === ourTeam.id) : null;
   const rosterPlayerIds = new Set(matchRoster.map(r => r.player_id));
   const rosterPlayers = players.filter(p => rosterPlayerIds.has(p.id));
-  const nonRosterPlayers = players.filter(p => p.is_active && !rosterPlayerIds.has(p.id));
-  const allSelectablePlayers = [...rosterPlayers, ...nonRosterPlayers];
+  // active members plus guest accounts (용병 can score/assist even when marked inactive)
+  const nonRosterPlayers = players.filter(p => (p.is_active || isGuestPlayer(p)) && !rosterPlayerIds.has(p.id));
 
   // For custom matches: group roster by team
   const teamA = isCustomMatch ? matchTeams[0] : null;
   const teamB = isCustomMatch ? matchTeams[1] : null;
 
   const invalidateAll = () => {
-    ["matches", "teams", "results", "rosters", "goal_events", "match_attendance", "mom_votes"].forEach(k =>
+    ["matches", "teams", "results", "rosters", "goal_events", "match_attendance", "mom_votes", "mom_votes_all"].forEach(k =>
       queryClient.invalidateQueries({ queryKey: [k] })
     );
   };
@@ -176,12 +179,53 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fixedMatchId, matches.length, teams.length, results.length]);
 
+  const matchQuartersQ = useMatchQuarters(matchId ?? 0);
+  const loggedQuarters = [...(matchQuartersQ.data ?? [])].sort((a, b) => a.quarter - b.quarter);
+
+  // quarters to offer: what the match actually had (lineup log / goals), at least 4; more via "+ 쿼터"
   const quarterOptions = (() => {
-    const used = Math.max(4, ...matchGoals.map(g => g.quarter));
-    return Array.from({ length: Math.min(10, used + 1) }, (_, i) => i + 1);
+    const n = Math.max(4, ...loggedQuarters.map(q => q.quarter), ...matchGoals.map(g => g.quarter));
+    return Array.from({ length: Math.min(12, n) }, (_, i) => i + 1);
   })();
 
-  const matchQuartersQ = useMatchQuarters(matchId ?? 0);
+  /** players on the pitch per quarter, from the lineup log */
+  const onPitchByQuarter = (() => {
+    const out = new Map<number, Set<number>>();
+    const ids = (u: any) => (["GK", "DF", "MF", "FW"] as const).flatMap(r => (Array.isArray(u?.[r]) ? u[r] : u?.[r] != null ? [u[r]] : []).map(Number));
+    loggedQuarters.forEach(q => {
+      const l: any = q.lineup;
+      if (!l || typeof l !== "object") return;
+      out.set(q.quarter, new Set(l.teamA || l.teamB ? [...ids(l.teamA), ...ids(l.teamB)] : ids(l)));
+    });
+    return out;
+  })();
+
+  /** goals logged per quarter vs the quarter score (normal matches): spot missing or extra goal records */
+  const quarterCheck = (() => {
+    if (isCustomMatch || loggedQuarters.length === 0) return [];
+    return loggedQuarters.map(q => {
+      const ours = matchGoals.filter(g => g.quarter === q.quarter && !(g.is_own_goal && g.goal_player_id)).length;
+      return { quarter: q.quarter, logged: ours, score: q.score_for || 0 };
+    });
+  })();
+
+  // official MOM for this match (votes / admin pick, else Data MOM) — the one the awards count
+  const { data: allMomVotes = [] } = useMomVotes();
+  const matchVotes = allMomVotes.filter(v => v.match_id === matchId);
+  const currentMom = selectedMatch ? officialMom(selectedMatch, players, teams, results, goalEvents, loggedQuarters, allMomVotes) : null;
+  const dataMomId = selectedMatch && currentMom?.source === "vote"
+    ? officialMom(selectedMatch, players, teams, results, goalEvents, loggedQuarters, []).playerIds[0] ?? null
+    : null;
+
+  /** a scorer/assister picked from outside the squad joins the squad on save */
+  const ensureInRoster = async (ids: (string | number | null | undefined)[], teamId?: number | null) => {
+    if (!matchId) return;
+    const target = teamId || ourTeam?.id || matchTeams[0]?.id;
+    const missing = [...new Set(ids.filter(Boolean).map(Number))].filter(id => !rosterPlayerIds.has(id));
+    if (!target || missing.length === 0) return;
+    const { error } = await supabase.from("rosters").insert(missing.map(player_id => ({ match_id: matchId, team_id: target, player_id })));
+    if (error) throw error;
+  };
 
   // ── video-synced logging ──
   const ytRef = useRef<YouTubeHandle>(null);
@@ -341,6 +385,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
     if (!editingGoalId) return;
     setSaving(true);
     try {
+      await ensureInRoster([editDraft.kind === "oppOg" ? null : editDraft.scorer, editDraft.kind === "goal" ? editDraft.assist : null], isCustomMatch ? editDraft.teamId : null);
       const { error } = await supabase.from("goal_events").update(goalRow(editDraft)).eq("id", editingGoalId);
       if (error) throw error;
       invalidateAll();
@@ -355,6 +400,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
     if (!matchId) return;
     setSaving(true);
     try {
+      await ensureInRoster([draft.kind === "oppOg" ? null : draft.scorer, draft.kind === "goal" ? draft.assist : null], isCustomMatch ? draft.teamId : null);
       const { error } = await supabase.from("goal_events").insert({ match_id: matchId, ...goalRow(draft) });
       if (error) throw error;
       // Stats read goal_events only for matches flagged as detail-logged.
@@ -439,6 +485,21 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
         return next;
       });
       toast({ title: "제거 실패", description: err.message, variant: "destructive" });
+    } finally { setSaving(false); }
+  };
+
+  /** drop all MOM votes for this match → the Data MOM becomes the official MOM again */
+  const handleResetMOM = async () => {
+    if (!matchId) return;
+    setSaving(true);
+    try {
+      const { error } = await supabase.from("mom_votes").delete().eq("match_id", matchId);
+      if (error) throw error;
+      invalidateAll();
+      setManualMOM("");
+      toast({ title: "MOM 투표를 비웠어요 — Data MOM이 공식 MOM이 됩니다" });
+    } catch (err: any) {
+      toast({ title: "오류", description: err.message, variant: "destructive" });
     } finally { setSaving(false); }
   };
 
@@ -765,12 +826,43 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                   onChange={setDraft}
                   quarters={quarterOptions}
                   players={rosterPlayers.map(p => ({ id: p.id, name: p.name }))}
+                  onPitchByQuarter={onPitchByQuarter}
+                  others={nonRosterPlayers.map(p => ({ id: p.id, name: p.name }))}
                   teams={isCustomMatch && teamA && teamB ? [teamA, teamB].map(t => ({ id: t.id, name: t.name })) : undefined}
                   teamOfPlayer={pid => matchRoster.find(r => r.player_id === pid)?.team_id}
                   submitLabel={`${draft.quarter}Q 골 기록 추가`}
                   onSubmit={handleAddGoalRecord}
                   saving={saving}
                 />
+              </div>
+            )}
+
+            {quarterCheck.length > 0 && (
+              <div className="mb-3 rounded-2xl bg-black/15 p-3 ring-1 ring-white/[0.05]">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-[12px] font-bold text-muted-foreground">쿼터별 골 기록 확인</span>
+                  <span className="text-[10px] text-muted-foreground">기록 / 쿼터 득점</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {quarterCheck.map(c => {
+                    const ok = c.logged === c.score;
+                    return (
+                      <button
+                        key={c.quarter}
+                        onClick={() => { setDraft(d => ({ ...emptyDraft(c.quarter, d.teamId) })); setShowAddGoal(true); }}
+                        className={`rounded-xl px-2.5 py-1.5 text-left ring-1 transition-colors ${ok ? "bg-emerald-500/10 ring-emerald-500/30" : "bg-amber-400/10 ring-amber-400/50"}`}
+                      >
+                        <div className="text-[10px] font-bold text-muted-foreground">{c.quarter}Q</div>
+                        <div className={`font-num text-[13px] font-black ${ok ? "text-emerald-400" : "text-amber-300"}`}>{c.logged}/{c.score}{ok ? " ✓" : ""}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+                {quarterCheck.some(c => c.logged !== c.score) && (
+                  <p className="mt-2 text-[11px] text-amber-300">
+                    {quarterCheck.filter(c => c.logged < c.score).map(c => `${c.quarter}Q ${c.score - c.logged}골 미기록`).concat(quarterCheck.filter(c => c.logged > c.score).map(c => `${c.quarter}Q ${c.logged - c.score}골 초과`)).join(" · ")} — 쿼터를 누르면 그 쿼터로 골 추가
+                  </p>
+                )}
               </div>
             )}
 
@@ -782,7 +874,9 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                       draft={editDraft}
                       onChange={setEditDraft}
                       quarters={Array.from({ length: Math.max(quarterOptions.length, g.quarter) }, (_, i) => i + 1)}
-                      players={allSelectablePlayers.map(p => ({ id: p.id, name: p.name }))}
+                      players={rosterPlayers.map(p => ({ id: p.id, name: p.name }))}
+                      onPitchByQuarter={onPitchByQuarter}
+                      others={nonRosterPlayers.map(p => ({ id: p.id, name: p.name }))}
                       teams={isCustomMatch && teamA && teamB ? [teamA, teamB].map(t => ({ id: t.id, name: t.name })) : undefined}
                       teamOfPlayer={pid => matchRoster.find(r => r.player_id === pid)?.team_id}
                       submitLabel="수정 저장"
@@ -860,7 +954,25 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
           })()}
           </AdminStep>
 
-          <AdminStep step={6} title="MOM 지정" optional summary="투표 대신 MOM을 직접 지정">
+          <AdminStep step={6} title="MOM 지정" optional
+            summary={currentMom ? `현재 ${getPlayerName(players, currentMom.playerIds[0])} · ${currentMom.source === "vote" ? "투표·지정" : "Data MOM"}` : "투표 대신 MOM을 직접 지정"}>
+            {currentMom && currentMom.playerIds.length > 0 && (
+              <Panel title="현재 공식 MOM">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="truncate text-[15px] font-black">⭐ {currentMom.playerIds.map(id => getPlayerName(players, id)).join(" · ")}</div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {currentMom.source === "vote" ? `MOM 투표 ${matchVotes.length}표 기준 (관리자 지정 포함)` : "투표가 없어 Data MOM(경기 최고 평점)이 공식 MOM"}
+                      {dataMomId != null && currentMom.source === "vote" && dataMomId !== currentMom.playerIds[0] ? ` · Data MOM은 ${getPlayerName(players, dataMomId)}` : ""}
+                    </div>
+                  </div>
+                  {currentMom.source === "vote" && (
+                    <button onClick={handleResetMOM} disabled={saving} className="shrink-0 rounded-full bg-secondary px-3 py-1.5 text-[11px] font-bold disabled:opacity-40">Data MOM으로</button>
+                  )}
+                </div>
+                <p className="mt-2 text-[11px] text-muted-foreground">공식 MOM은 발롱도르·이달의 선수 점수에 바로 반영돼요.</p>
+              </Panel>
+            )}
             <Panel title="MOM으로 지정할 선수">
               <div className="flex flex-wrap gap-1.5">
                 {rosterPlayers.map(p => (
@@ -870,7 +982,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
               <button onClick={handleSetManualMOM} disabled={saving || !manualMOM} className="mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl gradient-pink text-[14px] font-black text-primary-foreground disabled:opacity-40">
                 <Star size={14} /> {manualMOM ? `${getPlayerName(players, Number(manualMOM))} MOM 확정` : "선수를 고르세요"}
               </button>
-              <p className="mt-1.5 text-[11px] text-muted-foreground">기존 MOM 투표는 지워지고 이 선수로 바뀝니다.</p>
+              <p className="mt-1.5 text-[11px] text-muted-foreground">기존 MOM 투표는 지워지고 이 선수가 공식 MOM이 됩니다. 발롱도르·이달의 선수도 다시 계산돼요.</p>
             </Panel>
           </AdminStep>
 

@@ -222,8 +222,8 @@ const PlayerDetailPage = () => {
 
   const overrideKeyed = useKeyedOverrideMap();
   const traits = useMemo(
-    () => (playerId ? getPlayerTraits(playerId, { players, matches, teams, results, rosters, goalEvents, quarters: allQuarters, overrideKeyed }) : []),
-    [playerId, players, matches, teams, results, rosters, goalEvents, allQuarters, overrideKeyed]
+    () => (playerId ? getPlayerTraits(playerId, { players, matches, teams, results, rosters, goalEvents, quarters: allQuarters, overrideKeyed, momVotes: momVotes ?? [] }) : []),
+    [playerId, players, matches, teams, results, rosters, goalEvents, allQuarters, overrideKeyed, momVotes]
   );
   const seasonRatingV2 = useMemo(() => {
     const rows = computeSeasonRatings(players, filtered.matches, filtered.rosters, goalEvents, filtered.quarters, fineCounts, overrideKeyed);

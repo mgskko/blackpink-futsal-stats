@@ -18,3 +18,22 @@ describe("attack equivalent (rating v4.1 shape)", () => {
     expect(attackEquivalent(1, [m(2, "s11")], [], [g(2, 1)]).eq).toBeCloseTo(2, 5);
   });
 });
+
+describe("official MOM", () => {
+  const mm = { id: 9, date: "2026-10-01", venue_id: 1, match_type: "6:6 풋살", is_custom: false, has_detail_log: true, youtube_link: null, match_format: "futsal6" } as Match;
+  const pls = [1, 2, 3].map(i => ({ id: i, name: `P${i}`, is_active: true, join_date: "2024-01-01", back_number: i, profile_image_url: null })) as any[];
+  const ev = [g(9, 1), g(9, 1), g(9, 2)];
+  it("uses Data MOM without votes, the vote winner (admin pick) with votes", async () => {
+    const { officialMom, dataMomCounts } = await import("./potm");
+    expect(officialMom(mm, pls, [], [], ev, []).playerIds).toEqual([1]);
+    const votes = [{ match_id: 9, voted_player_id: 2 }];
+    expect(officialMom(mm, pls, [], [], ev, [], votes)).toEqual({ playerIds: [2], source: "vote" });
+    expect(dataMomCounts(pls, [mm], [], [], ev, [], votes).get(2)).toBe(1);
+    expect(dataMomCounts(pls, [mm], [], [], ev, [], votes).get(1)).toBeUndefined();
+  });
+  it("breaks a vote tie by the Data MOM order", async () => {
+    const { officialMom } = await import("./potm");
+    const votes = [{ match_id: 9, voted_player_id: 2 }, { match_id: 9, voted_player_id: 1 }];
+    expect(officialMom(mm, pls, [], [], ev, [], votes).playerIds).toEqual([1]);
+  });
+});

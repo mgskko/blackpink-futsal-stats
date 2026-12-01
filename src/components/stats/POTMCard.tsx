@@ -1,3 +1,4 @@
+import { useMomVotes } from "@/hooks/useSquadTable";
 import { computePOTMWinners } from "@/lib/potm";
 import { localISODate } from "@/lib/utils";
 import { useMemo, useRef } from "react";
@@ -25,6 +26,7 @@ export default function POTMCard({ players, matches, teams, results, rosters, go
   const isEn = lang.startsWith("en");
   const L = (ko: string, en: string) => (isEn ? en : ko);
   const cardRef = useRef<HTMLDivElement>(null);
+  const { data: momVotes = [] } = useMomVotes();
 
   // Same rules as the honours archive (computePOTMWinners): last month's winner.
   const potm = useMemo(() => {
@@ -41,9 +43,10 @@ export default function POTMCard({ players, matches, teams, results, rosters, go
       rosters.filter(r => ids.has(r.match_id)),
       goalEvents.filter(g => ids.has(g.match_id)),
       allQuarters.filter(q => ids.has(q.match_id)),
+      momVotes.filter(v => ids.has(v.match_id)),
     ).find(x => x.prefix === prefix);
     return w ? { ...w, ap: w.goals + w.assists } : null;
-  }, [players, matches, teams, results, rosters, goalEvents, allQuarters]);
+  }, [players, matches, teams, results, rosters, goalEvents, allQuarters, momVotes]);
 
   const handleDownload = async () => {
     if (!cardRef.current) return;
