@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/loading/Skeletons";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { User, Swords } from "lucide-react";
@@ -30,7 +31,7 @@ const ComparisonPage = () => {
     },
   });
 
-  if (isLoading) return <SplashScreen />;
+  if (isLoading) return <ListSkeleton rows={6} tabs={false} />;
 
   const years = getAvailableYears(matches);
 

@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowDownToLine, Wand2 } from "lucide-react";
 import { Markings } from "@/components/match/FotmobPitch";
 import {
-  applyShape, getFormat, getSlot, getSlots, placePlayer, playersOnPitch, presetsFor, shapeOf, shapeSlotCodes,
+  applyShape, defaultShape, getFormat, getSlot, getSlots, placePlayer, playersOnPitch, presetsFor, shapeOf, shapeSlotCodes,
   type SlotLineup,
 } from "@/lib/positions";
 
@@ -47,8 +47,12 @@ export default function LineupPitchEditor({ lineup, pool, formatCode, onChange, 
 
   const outfieldTarget = target - 1;
   const presets = useMemo(() => presetsFor(formatCode, outfieldTarget), [formatCode, outfieldTarget]);
-  const [hintShape, setHintShape] = useState<string | null>(null);
-  const hinted = useMemo(() => new Set(hintShape ? shapeSlotCodes(formatCode, hintShape) : []), [hintShape, formatCode]);
+  const def = defaultShape(formatCode);
+  const [hintShape, setHintShape] = useState<string | null>(def && presets.some(p => p.name === def) ? def : null);
+  // the shape on the pitch wins over the remembered hint once it is a known preset
+  const activeShape = presets.some(p => p.name === shape) && placedCount >= target ? shape : hintShape;
+  const hinted = useMemo(() => new Set(activeShape ? shapeSlotCodes(formatCode, activeShape) : []), [activeShape, formatCode]);
+  const [showAll, setShowAll] = useState(false);
 
   const tray = pool.filter(p => !lineup.slots[String(p.id)]);
 
@@ -108,13 +112,23 @@ export default function LineupPitchEditor({ lineup, pool, formatCode, onChange, 
               key={p.name}
               onClick={() => fillShape(p.name)}
               className={`shrink-0 rounded-full px-3 py-1.5 font-num text-[12px] font-black transition-colors active:scale-95 ${
-                shape === p.name ? "gradient-pink text-primary-foreground" : "bg-secondary/70 text-foreground/80"
+                activeShape === p.name ? "gradient-pink text-primary-foreground" : "bg-secondary/70 text-foreground/80"
               }`}
             >
               {p.name}
             </button>
           ))}
         </div>
+      )}
+
+      {placedCount === 0 && def && pool.some(p => !p.note) && (
+        <button
+          onClick={() => fillShape(def)}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl gradient-pink py-3 text-[14px] font-black text-primary-foreground shadow-lg shadow-primary/25 active:scale-[0.98]"
+        >
+          <Wand2 size={15} /> {def}로 자동 배치
+          <span className="text-[11px] font-semibold opacity-80">벤치 순서대로</span>
+        </button>
       )}
 
       {/* pitch */}
@@ -133,11 +147,21 @@ export default function LineupPitchEditor({ lineup, pool, formatCode, onChange, 
       >
         <Markings sport={fmt.sport} />
         <span className="absolute left-2 top-2 rounded-md bg-black/45 px-1.5 py-0.5 font-num text-[11px] font-bold text-white backdrop-blur-sm">
-          {placedCount}/{target}명 · {placedCount > 1 ? shape : "-"}
+          {placedCount}/{target}명 · {placedCount > 1 ? shape : activeShape ?? "-"}
         </span>
+        {slots.length > target && (
+          <button
+            onClick={() => setShowAll(v => !v)}
+            className="absolute right-2 top-2 z-10 rounded-md bg-black/45 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm"
+          >
+            {showAll ? "포메이션 자리만" : "모든 자리 보기"}
+          </button>
+        )}
         {slots.map(sl => {
           const occ = occupant(sl.code);
           const isPicked = pickedCode === sl.code;
+          // FotMob-style: only the formation's spots are drawn; the rest stay as small dots
+          const minor = !occ && !isPicked && hinted.size > 0 && !hinted.has(sl.code) && !showAll;
           const x = Math.min(91, Math.max(9, sl.x));
           const y = Math.min(93, Math.max(7, sl.y));
           return (
@@ -148,7 +172,11 @@ export default function LineupPitchEditor({ lineup, pool, formatCode, onChange, 
               style={{ left: `${x}%`, top: `${y}%`, zIndex: isPicked ? 5 : occ ? 3 : 1 }}
               aria-label={`${sl.ko}${occ ? ` · ${nameOf(Number(occ))}` : ""}`}
             >
-              {occ ? (
+              {minor ? (
+                <span className="flex h-7 w-7 items-center justify-center" aria-hidden>
+                  <span className="h-2 w-2 rounded-full bg-white/25" />
+                </span>
+              ) : occ ? (
                 <motion.span
                   layoutId={`tok-${occ}`}
                   className={`flex h-10 w-10 items-center justify-center rounded-full text-[9px] font-black tracking-tight text-white shadow-lg ring-2 ${isPicked ? "ring-white scale-110" : ROLE_RING[sl.role]}`}
@@ -165,13 +193,13 @@ export default function LineupPitchEditor({ lineup, pool, formatCode, onChange, 
                   {sl.code}
                 </span>
               )}
-              <span
+              {!minor && <span
                 className={`mt-0.5 max-w-[4.8rem] truncate rounded px-1 text-[10px] font-bold leading-tight ${
                   occ ? "bg-black/55 text-white" : "text-white/50"
                 }`}
               >
-                {occ ? nameOf(Number(occ)) : sl.ko.replace("좌측 ", "좌 ").replace("우측 ", "우 ")}
-              </span>
+                {occ ? nameOf(Number(occ)) : sl.ko.replace("좌측 ", "좌 ").replace("우측 ", "우 ").replace(" 미드필더", " 미드")}
+              </span>}
             </button>
           );
         })}

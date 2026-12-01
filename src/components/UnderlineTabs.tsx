@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { motion } from "framer-motion";
 
 interface Props<K extends string> {
@@ -12,13 +13,28 @@ interface Props<K extends string> {
 
 /** FotMob-style text tabs with a sliding underline, on a blurred sticky bar. */
 export default function UnderlineTabs<K extends string>({ tabs, value, onChange, id, sticky = true, top }: Props<K>) {
+  const sentinel = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const pick = (k: K, btn: HTMLButtonElement) => {
+    onChange(k);
+    btn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    // scrolled past the tabs → bring the new tab's content to the top, like FotMob
+    const s = sentinel.current, b = bar.current;
+    if (!sticky || !s || !b) return;
+    const stuckTop = b.getBoundingClientRect().top;
+    const naturalTop = s.getBoundingClientRect().top;
+    if (naturalTop < stuckTop - 1) window.scrollTo({ top: window.scrollY + naturalTop - stuckTop, behavior: "smooth" });
+  };
   return (
+    <>
+    <div ref={sentinel} aria-hidden />
     <div
+      ref={bar}
       className={`${sticky ? "sticky z-20" : ""} border-b border-white/[0.07] bg-background/85 backdrop-blur-xl`}
       style={sticky ? { top } : undefined}
       role="tablist"
     >
-      <div className="no-scrollbar flex overflow-x-auto px-2">
+      <div className="no-scrollbar flex snap-x overflow-x-auto px-2">
         {tabs.map(([k, label]) => {
           const on = k === value;
           return (
@@ -26,8 +42,8 @@ export default function UnderlineTabs<K extends string>({ tabs, value, onChange,
               key={k}
               role="tab"
               aria-selected={on}
-              onClick={() => onChange(k)}
-              className={`relative min-w-[4.5rem] flex-1 shrink-0 whitespace-nowrap px-3 pb-3 pt-3 text-[14px] font-bold transition-colors ${on ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"}`}
+              onClick={e => pick(k, e.currentTarget)}
+              className={`relative min-w-[4rem] flex-1 shrink-0 snap-center whitespace-nowrap px-2.5 pb-3 pt-3 text-[14px] font-bold transition-colors ${on ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"}`}
             >
               {label}
               {on && (
@@ -42,5 +58,6 @@ export default function UnderlineTabs<K extends string>({ tabs, value, onChange,
         })}
       </div>
     </div>
+    </>
   );
 }

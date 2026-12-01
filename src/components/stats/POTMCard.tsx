@@ -1,7 +1,7 @@
 import { localISODate } from "@/lib/utils";
 import { useMemo, useRef } from "react";
 import { motion } from "framer-motion";
-import { User, Download } from "lucide-react";
+import { User, Download, Trophy } from "lucide-react";
 import html2canvas from "html2canvas";
 import type { Player, Match, Roster, GoalEvent, MatchQuarter } from "@/hooks/useFutsalData";
 import { computeNonDuplicatedAP } from "@/hooks/useFutsalData";
@@ -85,7 +85,7 @@ export default function POTMCard({ players, matches, teams, results, rosters, go
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-      <h3 className="mb-3 font-display text-xl tracking-wider text-primary flex items-center gap-2">🏆 PLAYER OF THE MONTH</h3>
+      <h3 className="mb-3 text-[15px] font-bold text-foreground flex items-center gap-2"><Trophy size={16} className="text-amber-400" /> {L("이달의 선수", "Player of the month")}</h3>
       <div ref={cardRef} className="relative rounded-xl border-2 border-yellow-500/50 bg-gradient-to-br from-yellow-900/30 via-amber-900/20 to-orange-900/30 p-5 overflow-hidden">
         {/* Gold shimmer overlay */}
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-500/5 to-transparent animate-pulse pointer-events-none" />

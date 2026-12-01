@@ -48,7 +48,7 @@ const SquadDepthBoard = ({ playerNames, onPlayerClick }: Props) => {
   return (
     <div className="space-y-2">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-lg tracking-wider text-primary">
+        <h2 className="text-[15px] font-bold text-foreground">
           {isEnglish ? "SQUAD DEPTH" : "스쿼드 뎁스"}
         </h2>
         <span className="text-[10px] text-muted-foreground">

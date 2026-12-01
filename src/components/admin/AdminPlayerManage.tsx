@@ -1,3 +1,4 @@
+import { Bone } from "@/components/loading/Skeletons";
 import { localISODate } from "@/lib/utils";
 import { useState } from "react";
 import { usePlayers } from "@/hooks/useFutsalData";
@@ -462,7 +463,7 @@ const AdminPlayerManage = () => {
     );
   };
 
-  if (isLoading) return <div className="py-8 text-center text-muted-foreground">로딩 중...</div>;
+  if (isLoading) return <div className="space-y-2 py-4">{Array.from({ length: 6 }, (_, i) => <Bone key={i} className="h-14 w-full rounded-2xl" />)}</div>;
 
   return (
     <div className="mt-4 space-y-6">

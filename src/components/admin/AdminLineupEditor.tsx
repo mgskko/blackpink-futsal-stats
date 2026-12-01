@@ -39,10 +39,10 @@ function Stepper({ label, value, onChange }: { label: string; value: number; onC
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
       <span className="max-w-full truncate text-[11px] font-bold text-muted-foreground">{label}</span>
-      <div className="flex items-center gap-2">
-        <button onClick={() => onChange(Math.max(0, value - 1))} className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary active:scale-90" aria-label={`${label} -1`}><Minus size={16} /></button>
-        <span className="w-9 text-center font-num text-3xl font-black tabular-nums">{value}</span>
-        <button onClick={() => onChange(value + 1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary active:scale-90" aria-label={`${label} +1`}><Plus size={16} /></button>
+      <div className="flex items-center gap-1 min-[380px]:gap-2">
+        <button onClick={() => onChange(Math.max(0, value - 1))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary min-[380px]:h-10 min-[380px]:w-10 active:scale-90" aria-label={`${label} -1`}><Minus size={16} /></button>
+        <span className="w-8 text-center font-num text-3xl font-black tabular-nums">{value}</span>
+        <button onClick={() => onChange(value + 1)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary min-[380px]:h-10 min-[380px]:w-10 active:scale-90" aria-label={`${label} +1`}><Plus size={16} /></button>
       </div>
     </div>
   );

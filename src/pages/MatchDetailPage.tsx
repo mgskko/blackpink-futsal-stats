@@ -1,3 +1,4 @@
+import { MatchDetailSkeleton } from "@/components/loading/Skeletons";
 import { localISODate, parseLocalDate } from "@/lib/utils";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -103,7 +104,7 @@ const MatchDetailPage = () => {
 
 
 
-  if (isLoading) return <SplashScreen />;
+  if (isLoading) return <MatchDetailSkeleton />;
 
   const match = matches.find((m) => m.id === matchId);
   if (!match) return <div className="relative z-10 flex min-h-[70vh] items-center justify-center text-muted-foreground">{L("경기를 찾을 수 없습니다", "Match not found")}</div>;
@@ -202,7 +203,10 @@ const MatchDetailPage = () => {
 
   return (
     <div className="relative z-10">
-      <DetailHeader title="MATCH DETAIL" subtitle={`${match.date} · ${tn(mr?.ourTeam.name ?? "버니즈")} vs ${tn(mr?.opponentTeam.name ?? opponentTeam?.name ?? "상대팀")}`} />
+      <DetailHeader
+        title={`${tn(mr?.ourTeam.name ?? "버니즈")} vs ${tn(mr?.opponentTeam.name ?? opponentTeam?.name ?? (match.is_custom ? "자체전" : "상대팀"))}`}
+        subtitle={`${match.date}${venue ? ` · ${venue.name}` : ""}`}
+      />
 
       <Scoreboard
         isEn={isEn}
@@ -333,7 +337,7 @@ const MatchDetailPage = () => {
       {/* Attendance */}
       {tab === "lineup" && hasAttendanceData && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mx-4 mt-4">
-          <h2 className="mb-3 flex items-center gap-2 font-display text-lg tracking-wider text-primary"><Users size={18} /> ATTENDANCE</h2>
+          <h2 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground"><Users size={16} className="text-primary" /> {L("참석 현황", "Attendance")}</h2>
           <div className="space-y-2">
             {attendingPlayers.length > 0 && (
               <div className="surface rounded-2xl p-3">
@@ -385,23 +389,34 @@ const MatchDetailPage = () => {
       {/* Roster */}
       {tab === "lineup" && (
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mx-4 mt-4">
-        <h2 className="mb-3 font-display text-lg tracking-wider text-primary">ROSTER</h2>
-        {matchTeams.filter((t) => t.is_ours).map((team) => {
-          const teamRoster = roster.filter((r) => r.team_id === team.id);
-          return (
-            <div key={team.id} className="mb-3">
-              {matchTeams.filter(t => t.is_ours).length > 1 && <div className="mb-2 text-xs font-bold text-primary">{tn(team.name)}</div>}
-              <div className="flex flex-wrap gap-2">
-                {teamRoster.map((r) => (
-                  <span key={r.id} onClick={() => navigate(`/player/${r.player_id}`)}
-                    className="cursor-pointer rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary transition-all hover:bg-primary/20 hover:border-primary/50">
-                    {pn(r.player_id)}
-                  </span>
-                ))}
+        <section className="surface overflow-hidden rounded-2xl">
+          <h2 className="px-4 pb-1 pt-3.5 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>
+            {L("출전 명단", "Squad")} <span className="font-num text-[13px] text-muted-foreground">{roster.length}</span>
+          </h2>
+          {matchTeams.filter((t) => t.is_ours).map((team) => {
+            const teamRoster = roster.filter((r) => r.team_id === team.id);
+            const multi = matchTeams.filter(t => t.is_ours).length > 1;
+            return (
+              <div key={team.id} className="pb-2">
+                {multi && <div className="px-4 pb-1 pt-2 text-[11px] font-bold text-muted-foreground">{tn(team.name)}</div>}
+                <div className="grid grid-cols-2 gap-x-2 px-2">
+                  {teamRoster.map((r) => {
+                    const p = players.find(x => x.id === r.player_id);
+                    return (
+                      <button key={r.id} onClick={() => navigate(`/player/${r.player_id}`)}
+                        className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-white/[0.04] active:bg-white/[0.06]">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-num text-[11px] font-black">
+                          {p?.profile_image_url ? <img src={p.profile_image_url} alt="" className="h-full w-full object-cover" loading="lazy" /> : p?.back_number ?? pn(r.player_id).charAt(0)}
+                        </span>
+                        <span className="truncate text-[13px] font-semibold">{pn(r.player_id)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </section>
       </motion.div>
       )}
 

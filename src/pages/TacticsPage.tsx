@@ -1,3 +1,4 @@
+import PitchLoader from "@/components/loading/PitchLoader";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ChevronUp, Plus, Edit, Trash2, Save, X } from "lucide-react";
@@ -203,7 +204,7 @@ const TacticsPage = () => {
         {creating && <TacticForm />}
 
         {isLoading ? (
-          <div className="text-center text-sm text-muted-foreground py-8">로딩 중...</div>
+          <div className="flex justify-center py-10"><PitchLoader label="작전판 불러오는 중" /></div>
         ) : tactics.length === 0 && !creating ? (
           <div className="text-center text-sm text-muted-foreground py-8">등록된 전술이 없습니다</div>
         ) : (

@@ -85,7 +85,7 @@ const MatchPrediction = ({ matchId }: MatchPredictionProps) => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="surface rounded-2xl p-5">
-      <h3 className="mb-4 flex items-center gap-2 font-display text-lg tracking-wider text-primary">
+      <h3 className="mb-4 flex items-center gap-2 text-[15px] font-bold text-foreground">
         <TrendingUp size={18} /> {L("승부 예측 토토", "Match Prediction Toto")}
       </h3>
 

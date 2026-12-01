@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/loading/Skeletons";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -81,7 +82,7 @@ const PlayersPage = () => {
     return { active: visible.filter(r => !isInactive(r)), inactive: visible.filter(isInactive) };
   }, [rows, showGuests, sport, allMatches, rosters]);
 
-  if (isLoading) return <SplashScreen />;
+  if (isLoading) return <ListSkeleton />;
 
   const sorter = (a: SquadRow, b: SquadRow) =>
     sort === "rating" ? b.rating - a.rating || b.apps - a.apps

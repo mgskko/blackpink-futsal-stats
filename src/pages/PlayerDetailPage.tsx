@@ -1,3 +1,4 @@
+import { PlayerSkeleton } from "@/components/loading/Skeletons";
 import { useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -258,7 +259,7 @@ const PlayerDetailPage = () => {
     [playerMatchList, ratingByMatch]
   );
 
-  if (isLoading) return <SplashScreen />;
+  if (isLoading) return <PlayerSkeleton />;
 
   const player = players.find(p => p.id === playerId);
   if (!player) return <div className="relative z-10 flex min-h-[70vh] items-center justify-center text-muted-foreground">{L("선수를 찾을 수 없습니다", "Player not found")}</div>;
@@ -303,7 +304,7 @@ const PlayerDetailPage = () => {
   const PartnerList = ({ title, data, subLabel }: { title: string; data: { partnerId: number; count: number }[]; subLabel: string }) => (
     data.length > 0 ? (
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="surface rounded-2xl p-4 mt-4">
-        <h3 className="mb-3 font-display text-lg text-primary">{title}</h3>
+        <h3 className="mb-3 text-[15px] font-bold text-foreground">{title}</h3>
         <div className="space-y-2">
           {data.map(({ partnerId, count }, i) => (
             <div key={partnerId} onClick={() => navigate(`/player/${partnerId}`)}
@@ -324,7 +325,7 @@ const PlayerDetailPage = () => {
     <div className={`relative z-10 ${isConcacaf ? "concacaf-bg" : ""}`}>
       <AvatarModal imageUrl={player.profile_image_url} name={player.name} open={avatarOpen} onClose={() => setAvatarOpen(false)} />
 
-      <DetailHeader title="PLAYER PROFILE" subtitle={displayName(player)} />
+      <DetailHeader title={displayName(player)} subtitle={`${L("선수 프로필", "Player profile")}${player.back_number != null ? ` · #${player.back_number}` : ""}`} />
 
       {/* Profile Header Card */}
       <Tilt3D max={9} wrapperClassName="mx-4 mt-4" className="rounded-3xl" holo={!inactive}>
@@ -335,7 +336,7 @@ const PlayerDetailPage = () => {
           : "liquid-glass border-primary/30"
         }`}
       >
-        <div className={`relative p-6 ${
+        <div className={`relative p-5 ${
           isConcacaf ? "" : "bg-gradient-to-br from-primary/20 via-card to-card"
         }`}>
           {player.back_number !== null && player.back_number !== undefined && (
@@ -344,68 +345,76 @@ const PlayerDetailPage = () => {
           {fireTier !== "none" && (
             <>
               <span className="fire-particle fire-particle-1" style={{ top: '10px', right: '20px' }}>{FIRE_TIER_CONFIG[fireTier].emoji}</span>
-              <span className="fire-particle fire-particle-2" style={{ top: '30px', left: '15px' }}>✨</span>
-              <span className="fire-particle fire-particle-1" style={{ bottom: '15px', right: '40px' }}>{FIRE_TIER_CONFIG[fireTier].emoji}</span>
             </>
           )}
-          <div className="flex items-center gap-5 relative z-10">
-            <div className="relative flex-shrink-0 cursor-pointer" onClick={() => player.profile_image_url && setAvatarOpen(true)}>
-              <div className={`h-24 w-24 overflow-hidden rounded-2xl border-2 bg-secondary shadow-lg ${
+          <div className="relative z-10 flex items-center gap-4">
+            <div className="relative shrink-0 cursor-pointer" onClick={() => player.profile_image_url && setAvatarOpen(true)}>
+              <div className={`h-[84px] w-[84px] overflow-hidden rounded-[22px] border-2 bg-secondary shadow-lg ${
                 fireTier !== "none" ? FIRE_TIER_CONFIG[fireTier].ringClass : "border-primary/50 shadow-primary/20"
               }`}>
                 {player.profile_image_url ? (
                   <img src={player.profile_image_url} alt={displayName(player)} className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center"><User size={44} className="text-primary/60" /></div>
+                  <div className="flex h-full w-full items-center justify-center"><User size={40} className="text-primary/60" /></div>
                 )}
               </div>
               {player.back_number !== null && player.back_number !== undefined && (
-                <span className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-lg gradient-pink text-sm font-bold text-primary-foreground shadow-md">{player.back_number}</span>
+                <span className="absolute -bottom-1.5 -right-1.5 flex h-7 min-w-7 items-center justify-center rounded-lg gradient-pink px-1 font-num text-[13px] font-black text-primary-foreground shadow-md">{player.back_number}</span>
               )}
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-2xl font-bold text-foreground">{displayName(player)}</h2>
-                {fireTier !== "none" && <span className="text-lg sparkle-anim">{FIRE_TIER_CONFIG[fireTier].emoji}</span>}
-                <PlayerTierBadge tier={tier} size="md" />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <h2 className="truncate text-[24px] font-black leading-tight tracking-tight text-foreground">{displayName(player)}</h2>
+                {fireTier !== "none" && <span className="shrink-0 text-lg">{FIRE_TIER_CONFIG[fireTier].emoji}</span>}
               </div>
-              {concacafBadges.length > 0 && (
-                <div className="mt-1 space-y-2">
-                  {concacafBadges.map((b, i) => (
-                    <div key={i} className="space-y-1">
-                      <button
-                        type="button"
-                        onClick={() => setOpenConcacaf(b)}
-                        className="block text-left"
-                      >
-                        <div className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] transition ${b.negative ? "border-border bg-muted/50 text-muted-foreground" : "border-emerald-500/40 bg-emerald-500/10 text-emerald-400 sparkle-anim hover:bg-emerald-500/20"}`}>
-                          🏆 {L("북중미모드", "Concacaf Mode")} — {(isEn ? b.country_en : b.country)} 🏆
-                        </div>
-                      </button>
-                      <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2.5 text-[10px] leading-relaxed text-emerald-300/90 backdrop-blur-sm">
-                        <p className="font-semibold text-emerald-300 mb-0.5">{(isEn ? b.country_en : b.country)}</p>
-                        <p className="text-emerald-300/80">{(isEn ? b.text_en : b.text)}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <PlayerTierBadge tier={tier} size="md" />
+                {player.is_active && <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-black text-emerald-400">ACTIVE</span>}
+              </div>
               {fireTier !== "none" && (
-                <div className={`mt-1 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold sparkle-anim ${FIRE_TIER_CONFIG[fireTier].bgClass} ${FIRE_TIER_CONFIG[fireTier].textClass}`}>
-                  {FIRE_TIER_CONFIG[fireTier].emoji} {FIRE_TIER_CONFIG[fireTier].label} — {fireInfo?.streak}{L("연속 출석!", " in a row!")}
+                <div className={`mt-1.5 inline-flex max-w-full items-center gap-1 truncate rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${FIRE_TIER_CONFIG[fireTier].bgClass} ${FIRE_TIER_CONFIG[fireTier].textClass}`}>
+                  {FIRE_TIER_CONFIG[fireTier].emoji} {FIRE_TIER_CONFIG[fireTier].label} · {fireInfo?.streak}{L("연속 출석", " in a row")}
                 </div>
               )}
-              <p className="text-xs text-muted-foreground mt-1">
-                {(() => {
-                  const shownAge = ageFromBirthYear((player as any).birth_year) ?? (player as any).age ?? null;
-                  return shownAge ? <span className="mr-2 text-foreground">{isEn ? `${shownAge} yrs` : `${shownAge}살`}</span> : null;
-                })()}
-                {L("가입일", "Joined")}: {player.join_date}{player.is_active && <span className="ml-2 text-primary">● ACTIVE</span>}
-              </p>
             </div>
           </div>
+
+          {/* FotMob-style info strip */}
+          {(() => {
+            const shownAge = ageFromBirthYear((player as any).birth_year) ?? (player as any).age ?? null;
+            const cells = [
+              { k: L("등번호", "Shirt"), v: player.back_number != null ? `#${player.back_number}` : "-" },
+              { k: L("나이", "Age"), v: shownAge ? (isEn ? `${shownAge}` : `${shownAge}세`) : "-" },
+              { k: L("가입", "Joined"), v: player.join_date ? player.join_date.slice(2, 7).replace("-", ".") : "-" },
+            ];
+            return (
+              <div className="relative z-10 mt-4 grid grid-cols-3 divide-x divide-white/10 rounded-2xl bg-black/20 py-2.5">
+                {cells.map(c => (
+                  <div key={c.k} className="px-2 text-center">
+                    <div className="font-num text-[15px] font-black">{c.v}</div>
+                    <div className="text-[10px] font-semibold text-muted-foreground">{c.k}</div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+
+          {concacafBadges.length > 0 && (
+            <div className="relative z-10 mt-3 flex flex-wrap gap-1.5">
+              {concacafBadges.map((b, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setOpenConcacaf(b)}
+                  className={`inline-flex max-w-full items-center gap-1 truncate rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${b.negative ? "border-border bg-muted/50 text-muted-foreground" : "border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"}`}
+                >
+                  🌎 {L("북중미모드", "Concacaf")} · {isEn ? b.country_en : b.country}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        <TraitChips traits={traits} isEn={isEn} className="px-6 pb-4 pt-2" />
+        <TraitChips traits={traits} isEn={isEn} className="px-5 pb-4 pt-1" />
       </motion.div>
       </Tilt3D>
 
@@ -520,7 +529,7 @@ const PlayerDetailPage = () => {
 
           {/* W/D/L */}
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface rounded-2xl p-4">
-            <h3 className="mb-3 font-display text-lg text-primary">{L("전체 전적 요약", "Overall Record")}</h3>
+            <h3 className="mb-3 text-[15px] font-bold text-foreground">{L("통산 전적", "Overall record")}</h3>
             <div className="flex justify-around">
               <div className="text-center"><div className="font-display text-2xl text-primary text-glow">{stats.wins}</div><div className="text-xs text-muted-foreground">{L("승","W")}</div></div>
               <div className="text-center"><div className="font-display text-2xl text-foreground">{stats.draws}</div><div className="text-xs text-muted-foreground">{L("무","D")}</div></div>
@@ -531,7 +540,7 @@ const PlayerDetailPage = () => {
           {/* Best Match */}
           {bestAP && bestAP.ap > 0 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-lg border border-primary/30 bg-card p-4 box-glow">
-              <h3 className="mb-3 font-display text-lg text-primary flex items-center gap-2"><Trophy size={18} /> BEST MATCH</h3>
+              <h3 className="mb-3 text-[15px] font-bold text-foreground flex items-center gap-2"><Trophy size={16} className="text-primary" /> {L("베스트 매치", "Best match")}</h3>
               <div onClick={() => navigate(`/match/${bestAP.matchId}`)} className="cursor-pointer rounded-md bg-secondary/50 p-3 transition-colors hover:bg-secondary">
                 <div className="flex items-center justify-between">
                   <div>
@@ -550,7 +559,7 @@ const PlayerDetailPage = () => {
           {/* Best Partners */}
           {topDuos.length > 0 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface rounded-2xl p-4">
-              <h3 className="mb-3 font-display text-lg text-primary">BEST PARTNERS</h3>
+              <h3 className="mb-3 text-[15px] font-bold text-foreground">{L("베스트 파트너", "Best partners")}</h3>
               <div className="space-y-2">
                 {topDuos.map(([partnerId, count], i) => (
                   <div key={partnerId} onClick={() => navigate(`/player/${partnerId}`)}
@@ -566,8 +575,8 @@ const PlayerDetailPage = () => {
             </motion.div>
           )}
 
-          <PartnerList title={L("🅰️ 내가 어시스트 해준 선수","🅰️ Players I Assisted")} data={assistGiven} subLabel={L("도움","assists")} />
-          <PartnerList title={L("⚽ 나에게 어시스트 해준 선수","⚽ Players Who Assisted Me")} data={assistReceived} subLabel={L("도움","assists")} />
+          <PartnerList title={L("내 도움을 받은 선수","Assisted to")} data={assistGiven} subLabel={L("도움","assists")} />
+          <PartnerList title={L("나에게 도움 준 선수","Assisted by")} data={assistReceived} subLabel={L("도움","assists")} />
 
           {/* Trophies & awards */}
           <PlayerTrophies playerId={playerId} players={players} matches={matches} rosters={rosters} goalEvents={goalEvents} teams={teams} results={results} quarters={allQuarters} isEn={isEn} />

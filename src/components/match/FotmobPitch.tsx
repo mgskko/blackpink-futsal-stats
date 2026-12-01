@@ -37,7 +37,11 @@ interface Props {
   token?: number;
   onPlayer?: (id: number) => void;
   className?: string;
+  /** 3D "broadcast camera" view: the pitch leans back and players stand up */
+  tilt?: boolean;
 }
+
+const TILT = 34;
 
 const KIT: Record<PitchTeam["kitColor"], string> = {
   pink: "linear-gradient(160deg, hsl(330 95% 66%), hsl(330 75% 42%))",
@@ -97,11 +101,11 @@ export function Markings({ sport }: { sport: "futsal" | "soccer" }) {
   );
 }
 
-function Token({ p, size, kit, onPlayer, index = 0 }: { p: PitchPlayer; size: number; kit: string; onPlayer?: (id: number) => void; index?: number }) {
+function Token({ p, size, kit, onPlayer, index = 0, tilt = false }: { p: PitchPlayer; size: number; kit: string; onPlayer?: (id: number) => void; index?: number; tilt?: boolean }) {
   return (
     <motion.button
       initial={{ opacity: 0, rotateX: 75, y: -18, scale: 0.6 }}
-      animate={{ opacity: 1, rotateX: 0, y: 0, scale: 1 }}
+      animate={{ opacity: 1, rotateX: tilt ? -TILT : 0, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.04 + index * 0.045 }}
       whileTap={{ scale: 0.92 }}
       onClick={e => {
@@ -164,7 +168,7 @@ function Token({ p, size, kit, onPlayer, index = 0 }: { p: PitchPlayer; size: nu
  * FotMob-style lineup pitch. One team fills the whole pitch; with `away`, the
  * pitch is split (home bottom attacking up, away top attacking down).
  */
-function FotmobPitch({ sport, home, away, token = 46, onPlayer, className }: Props) {
+function FotmobPitch({ sport, home, away, token = 46, onPlayer, className, tilt = false }: Props) {
   const aspect = sport === "soccer" ? "68 / 105" : "25 / 42";
   const place = (p: PitchPlayer, side: "full" | "home" | "away"): PitchPlayer => {
     const x = Math.min(92, Math.max(8, p.x));
@@ -184,7 +188,10 @@ function FotmobPitch({ sport, home, away, token = 46, onPlayer, className }: Pro
           `repeating-linear-gradient(180deg, rgba(255,255,255,0.035) 0 ${100 / 14}%, rgba(0,0,0,0.035) ${100 / 14}% ${200 / 14}%)`,
           "linear-gradient(180deg, #1f5238, #18412d)",
         ].join(","),
-        boxShadow: "inset 0 0 60px rgba(0,0,0,0.35)",
+        boxShadow: tilt ? "inset 0 0 60px rgba(0,0,0,0.35), 0 40px 60px -20px rgba(0,0,0,0.7)" : "inset 0 0 60px rgba(0,0,0,0.35)",
+        transform: tilt ? `perspective(1100px) rotateX(${TILT}deg) scale(0.94)` : "perspective(1100px) rotateX(0deg)",
+        transformOrigin: "50% 60%",
+        transition: "transform 700ms cubic-bezier(0.16,1,0.3,1), box-shadow 700ms",
       }}
     >
       <Markings sport={sport} />
@@ -197,10 +204,10 @@ function FotmobPitch({ sport, home, away, token = 46, onPlayer, className }: Pro
         {home.label ? `${home.label}${home.formation ? " · " : ""}` : ""}{home.formation}
       </span>
       {home.players.map((p, i) => (
-        <Token key={`h${p.playerId}`} index={i} p={place(p, away ? "home" : "full")} size={token} kit={KIT[home.kitColor]} onPlayer={onPlayer} />
+        <Token key={`h${p.playerId}`} index={i} p={place(p, away ? "home" : "full")} size={token} kit={KIT[home.kitColor]} onPlayer={onPlayer} tilt={tilt} />
       ))}
       {away?.players.map((p, i) => (
-        <Token key={`a${p.playerId}`} index={i + home.players.length} p={place(p, "away")} size={token} kit={KIT[away.kitColor]} onPlayer={onPlayer} />
+        <Token key={`a${p.playerId}`} index={i + home.players.length} p={place(p, "away")} size={token} kit={KIT[away.kitColor]} onPlayer={onPlayer} tilt={tilt} />
       ))}
     </div>
   );

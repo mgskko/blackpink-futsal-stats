@@ -183,10 +183,12 @@ export const MATCH_FORMATS: MatchFormat[] = [
       s("L-DM", "좌측 더블 볼란치", "Left Double Pivot", "MF", 36, 61),
       s("R-DM", "우측 더블 볼란치", "Right Double Pivot", "MF", 64, 61),
       s("CM", "중앙 미드필더", "Centre Mid", "MF", 50, 48),
+      s("LCM", "좌측 중앙 미드필더", "Left Centre Mid", "MF", 32, 49),
+      s("RCM", "우측 중앙 미드필더", "Right Centre Mid", "MF", 68, 49),
       s("AM", "공격형 미드필더", "Attacking Mid", "MF", 50, 36),
-      s("LW", "좌측 윙어", "Left Winger", "FW", 15, 27),
-      s("RW", "우측 윙어", "Right Winger", "FW", 85, 27),
-      s("ST", "스트라이커", "Striker", "FW", 50, 13),
+      s("LW", "좌측 윙어", "Left Winger", "FW", 15, 32),
+      s("RW", "우측 윙어", "Right Winger", "FW", 85, 32),
+      s("ST", "스트라이커", "Striker", "FW", 50, 14),
     ],
   },
 ];
@@ -324,7 +326,40 @@ const SOCCER_SHAPES = ["2-3-1", "3-2-1", "3-3-1", "2-3-2", "3-3-2", "3-2-2", "3-
 export interface FormationPreset {
   name: string;
   counts: { DF: number; MF: number; FW: number };
+  /** explicit slot codes (named shapes such as 4-2-3-1), GK first */
+  slots?: string[];
 }
+
+/**
+ * Named shapes whose lines can't be told apart by role counts alone
+ * (4-2-3-1 and 4-3-3 both have 4 DF / 3 MF / 3 FW slots). Listed first, the first one is the default.
+ */
+export const NAMED_SHAPES: Record<string, Record<string, string[]>> = {
+  s11: {
+    "4-2-3-1": ["GK", "LB", "CB-L", "CB-R", "RB", "L-DM", "R-DM", "LW", "AM", "RW", "ST"],
+    "4-3-3": ["GK", "LB", "CB-L", "CB-R", "RB", "LCM", "DM", "RCM", "LW", "ST", "RW"],
+    "4-1-2-3": ["GK", "LB", "CB-L", "CB-R", "RB", "DM", "L-DM", "R-DM", "LW", "ST", "RW"],
+    "3-4-3": ["GK", "CB-L", "CB", "CB-R", "LB", "L-DM", "R-DM", "RB", "LW", "ST", "RW"],
+  },
+};
+
+/** The club's usual shape for a format (4-2-3-1 in 11-a-side). */
+export const defaultShape = (formatCode?: string | null): string | null => {
+  const named = NAMED_SHAPES[getFormat(formatCode).code];
+  return named ? Object.keys(named)[0] : null;
+};
+
+const namedShape = (formatCode: string | null | undefined, name?: string | null) =>
+  name ? NAMED_SHAPES[getFormat(formatCode).code]?.[name] ?? null : null;
+
+const countsOfSlots = (codes: string[], formatCode?: string | null) => {
+  const c = { DF: 0, MF: 0, FW: 0 };
+  codes.forEach(code => {
+    const r = getSlot(code, formatCode)?.role;
+    if (r && r !== "GK") c[r]++;
+  });
+  return c;
+};
 
 const shapeCounts = (name: string) => {
   const n = name.split("-").map(Number);
@@ -348,10 +383,22 @@ function spread(list: PositionSlot[], n: number): PositionSlot[] {
 export function presetsFor(formatCode: string | null | undefined, outfield: number): FormationPreset[] {
   const f = getFormat(formatCode);
   const avail = { DF: roleSlots(formatCode, "DF").length, MF: roleSlots(formatCode, "MF").length, FW: roleSlots(formatCode, "FW").length };
-  return (f.sport === "soccer" ? SOCCER_SHAPES : FUTSAL_SHAPES)
+  const named: FormationPreset[] = Object.entries(NAMED_SHAPES[f.code] ?? {})
+    .filter(([, codes]) => codes.length - 1 === outfield)
+    .map(([name, codes]) => ({ name, counts: countsOfSlots(codes, formatCode), slots: codes }));
+  const counted = (f.sport === "soccer" ? SOCCER_SHAPES : FUTSAL_SHAPES)
     .map(name => ({ name, counts: shapeCounts(name) }))
-    .filter(p => p.counts.DF + p.counts.MF + p.counts.FW === outfield && p.counts.DF <= avail.DF && p.counts.MF <= avail.MF && p.counts.FW <= avail.FW && p.counts.DF >= 1);
+    .filter(p => p.counts.DF + p.counts.MF + p.counts.FW === outfield && p.counts.DF <= avail.DF && p.counts.MF <= avail.MF && p.counts.FW <= avail.FW && p.counts.DF >= 1)
+    .filter(p => !named.some(n => n.name === p.name));
+  return [...named, ...counted];
 }
+
+/** Named shape's outfield slots in back-to-front, left-to-right order (matches the player order autoSlots uses). */
+const orderedOutfield = (codes: string[], formatCode?: string | null) =>
+  codes
+    .map(c => getSlot(c, formatCode))
+    .filter((sl): sl is PositionSlot => !!sl && sl.role !== "GK")
+    .sort((a, b) => ROLE_RANK[a.role] - ROLE_RANK[b.role] || a.x - b.x || b.y - a.y);
 
 const ROLE_RANK: Record<string, number> = { GK: 0, DF: 1, MF: 2, FW: 3 };
 const idsIn = (raw: any): number[] => (raw == null ? [] : (Array.isArray(raw) ? raw : [raw]).map(Number).filter(n => !Number.isNaN(n)));
@@ -369,6 +416,21 @@ export function autoSlots(unit: any, formatCode: string | null | undefined, pres
   const gkSlot = roleSlots(formatCode, "GK")[0]?.code ?? "GK";
   byRole.GK.forEach(id => (out[String(id)] = gkSlot));
 
+  // named shape asked for, or the club default when the lines fit it (4-2-3-1 for a 4/3/3 role split)
+  let named = namedShape(formatCode, preset);
+  if (!preset) {
+    const def = namedShape(formatCode, defaultShape(formatCode));
+    const dc = def ? countsOfSlots(def, formatCode) : null;
+    if (def && dc && dc.DF === byRole.DF.length && dc.MF === byRole.MF.length && dc.FW === byRole.FW.length) named = def;
+  }
+  if (named) {
+    const slotsInOrder = orderedOutfield(named, formatCode);
+    [...byRole.DF, ...byRole.MF, ...byRole.FW].forEach((id, i) => {
+      const t = slotsInOrder[i] ?? slotsInOrder[slotsInOrder.length - 1];
+      if (t) out[String(id)] = t.code;
+    });
+    return out;
+  }
   const counts = preset ? shapeCounts(preset) : { DF: byRole.DF.length, MF: byRole.MF.length, FW: byRole.FW.length };
   const targets: PositionSlot[] = [
     ...spread(roleSlots(formatCode, "DF"), counts.DF),
@@ -386,6 +448,11 @@ export function autoSlots(unit: any, formatCode: string | null | undefined, pres
 
 /** Shape label ("2-2-1") for a slot map, by line. */
 export function shapeOf(slotMap: Record<string, string>, formatCode?: string | null): string {
+  const used = new Set(Object.values(slotMap));
+  const named = Object.entries(NAMED_SHAPES[getFormat(formatCode).code] ?? {}).find(
+    ([, codes]) => codes.filter(c => c !== "GK").every(c => used.has(c)) && [...used].filter(c => getSlot(c, formatCode)?.role !== "GK").length === codes.length - 1
+  );
+  if (named) return named[0];
   const c = { DF: 0, MF: 0, FW: 0 };
   Object.values(slotMap).forEach(code => {
     const r = getSlot(code, formatCode)?.role;
@@ -502,6 +569,8 @@ export function applyShape(lineup: SlotLineup, formatCode: string | null | undef
 
 /** Slot codes a formation preset uses in this format (for highlighting the target spots). */
 export function shapeSlotCodes(formatCode: string | null | undefined, preset: string): string[] {
+  const named = namedShape(formatCode, preset);
+  if (named) return named;
   const c = shapeCounts(preset);
   return [
     roleSlots(formatCode, "GK")[0]?.code ?? "GK",

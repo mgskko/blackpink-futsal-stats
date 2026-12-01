@@ -85,7 +85,7 @@ export default function PlayerPositionCard({
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface rounded-2xl p-4">
-      <h3 className="mb-3 font-display text-lg text-primary">{L("포지션", "Position")}</h3>
+      <h3 className="mb-3 text-[15px] font-bold text-foreground">{L("포지션", "Position")}</h3>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-3">
           <div>
