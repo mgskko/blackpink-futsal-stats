@@ -96,13 +96,13 @@ export interface BallonDorSeason {
 /**
  * Ballon d'Or (season MVP) per year, members only.
  * score = (season rating − 6) × 20 × reliability + attack equivalent × 1.2 × position
- *       + (margin above the team × 1.5 + clean quarters × 2) × position
+ *       + (margin above the team × 1.5 + clean quarters × 2) × position + quarters played × 0.15
  *       + Data MOM × 3 + Player of the Month × 5 + appearances × 0.5
  * reliability = min(1, apps / (40% of the season's matches)) — a 3-match cameo can't win on rating.
- * attack equivalent = goals + 0.7 × assists, football ×2 (see potm.ts).
+ * attack equivalent = per match goals with 20% decay + 0.85 × assists, football ×2 (see potm.ts).
  */
 /** Ballon d'Or weights: attack × 1.2, margin above team × 1.5, clean quarters × 2 (all position-adjusted). */
-export const BALLON_K = { attack: 1.2, margin: 1.5, clean: 2 };
+export const BALLON_K = { attack: 1.2, margin: 1.5, clean: 2, quarter: 0.15 };
 
 export function computeBallonDor(
   players: Player[] = [],
@@ -141,7 +141,7 @@ export function computeBallonDor(
       const potm = potmBy.get(p.id) ?? 0;
       const prof = profiles.get(p.id);
       const pos = positionTerms(prof, eq, BALLON_K);
-      const score = (rating ? (rating - 6) * 20 * reliability : 0) + pos.attack + pos.margin + pos.clean + mom * 3 + potm * 5 + apps * 0.5;
+      const score = (rating ? (rating - 6) * 20 * reliability : 0) + pos.attack + pos.margin + pos.clean + (prof?.quarters ?? 0) * BALLON_K.quarter + mom * 3 + potm * 5 + apps * 0.5;
       return { playerId: p.id, goals, assists, apps, potm, mom, rating, cleanSheets: rr?.cleanSheets ?? 0, margin: prof?.margin ?? 0, group: pos.group, score: Math.round(score * 10) / 10, rank: 0 };
     }).filter(e => e.apps >= 1 && e.score > 0)
       .sort((x, y) => y.score - x.score || y.rating - x.rating || y.goals - x.goals);

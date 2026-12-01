@@ -120,7 +120,7 @@ function getDFPlayersFromLineup(lineup: any): number[] {
  * Data MOM v2 = FotMob "Player of the Match": the highest match rating from the
  * unified rating engine (src/lib/matchRating.ts), so MOM, the lineup badges and
  * the player profile can never disagree.
- * Ties → more goals+assists → more quarters played → better on-pitch margin.
+ * Ties → better on-pitch margin → more quarters played → defence → goals+assists.
  * breakdown: attack = goals/assists term, defense = defensive + on-pitch impact,
  * clutch = team-result term, penalty = discipline/own goals.
  */
@@ -162,9 +162,11 @@ export function scorePlayersForMatch(
     .sort(
       (a, b) =>
         b.rating - a.rating ||
-        b.goals + b.assists - (a.goals + a.assists) ||
+        // ties follow rating v4.1: on-pitch margin, then playing time, then defence, then G/A
+        b.impact - a.impact ||
         b.quartersPlayed - a.quartersPlayed ||
-        b.impact - a.impact
+        b.defense - a.defense ||
+        b.goals + b.assists - (a.goals + a.assists)
     )
     .map(r => ({
       playerId: r.playerId,

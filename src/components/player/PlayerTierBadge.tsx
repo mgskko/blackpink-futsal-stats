@@ -1,5 +1,6 @@
 import type { Player, Match, Roster, GoalEvent, MatchQuarter } from "@/hooks/useFutsalData";
-import { getPlayerPosition } from "@/hooks/useCourtStats";
+import { getPlayerPosition, getPlayerTeamInLineup } from "@/hooks/useCourtStats";
+import { sportOfMatch } from "@/lib/sport";
 import { useTranslation } from "react-i18next";
 import { translateTierLabel } from "@/lib/i18nBadges";
 
@@ -28,6 +29,13 @@ export const TIER_CONFIG: Record<TierLevel, Omit<TierInfo, "score" | "level">> =
 
 const TIER_DEFS = TIER_CONFIG;
 
+/** Role weights for tier points (same direction as rating v4.1 and the awards). */
+const TIER_POS = {
+  attack: { FW: 1, MF: 1.15, DF: 1.3, GK: 1.5 },
+  margin: { GK: 1.5, DF: 1.35, MF: 1, FW: 0.75 },
+  clean: { GK: 3, DF: 2.5, MF: 1, FW: 0 },
+} as const;
+
 export function getPlayerTier(
   playerId: number,
   matches: Match[],
@@ -49,20 +57,25 @@ export function getPlayerTier(
   // 1. Attendance: +1 per match appearance
   score += playerMatchIds.length;
 
-  // 2. FW AP: +3 per AP when playing FW
+  // 2. Per quarter on the pitch (rating v4.1 philosophy): attack points for every position,
+  //    on-pitch margin and clean quarters weighted toward the back line. Football counts double.
   if (allQuarters) {
+    const byId = new Map(matches.map(m => [m.id, m]));
     allQuarters.forEach(q => {
       if (!q.lineup) return;
-      const pos = getPlayerPosition(q.lineup, playerId);
-      if (pos === "FW") {
-        const qGoals = goalEvents.filter(g => g.match_id === q.match_id && g.quarter === q.quarter && g.goal_player_id === playerId && !g.is_own_goal).length;
-        const qAssists = goalEvents.filter(g => g.match_id === q.match_id && g.quarter === q.quarter && g.assist_player_id === playerId).length;
-        score += (qGoals + qAssists) * 3;
-      }
-      // DF/GK clean sheet: +3 per clean sheet quarter
-      if (pos === "DF" || pos === "GK") {
-        if ((q.score_against || 0) === 0) score += 3;
-      }
+      const pos = getPlayerPosition(q.lineup, playerId) as keyof typeof TIER_POS.attack | "BENCH" | null;
+      if (!pos || pos === "BENCH" || !(pos in TIER_POS.attack)) return;
+      const m = byId.get(q.match_id);
+      const f = m && sportOfMatch(m) === "soccer" ? 2 : 1;
+      const team = getPlayerTeamInLineup(q.lineup, playerId);
+      const gf = team === "teamB" ? q.score_against || 0 : q.score_for || 0;
+      const ga = team === "teamB" ? q.score_for || 0 : q.score_against || 0;
+      const qGoals = goalEvents.filter(g => g.match_id === q.match_id && g.quarter === q.quarter && g.goal_player_id === playerId && !g.is_own_goal).length;
+      const qAssists = goalEvents.filter(g => g.match_id === q.match_id && g.quarter === q.quarter && g.assist_player_id === playerId && !g.is_own_goal).length;
+      score += (qGoals * 3 + qAssists * 2.5) * TIER_POS.attack[pos] * f;
+      const margin = gf - ga;
+      score += (margin > 0 ? 1 : margin < 0 ? -0.5 : 0) * TIER_POS.margin[pos] * f;
+      if (ga === 0) score += TIER_POS.clean[pos];
     });
   } else {
     // Fallback: simple AP scoring
@@ -70,7 +83,7 @@ export function getPlayerTier(
     const r10Ids = new Set(recent10.map(m => m.id));
     const goals = goalEvents.filter(g => r10Ids.has(g.match_id) && g.goal_player_id === playerId && !g.is_own_goal).length;
     const assists = goalEvents.filter(g => r10Ids.has(g.match_id) && g.assist_player_id === playerId).length;
-    score += (goals * 3 + assists * 2);
+    score += (goals * 3 + assists * 2.5);
   }
 
   // 3. MOM: +5 per MOM selection
