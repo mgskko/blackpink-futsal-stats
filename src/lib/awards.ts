@@ -3,7 +3,7 @@ import { awardProfiles, positionTerms } from "@/lib/awardScore";
 import { localISODate } from "@/lib/utils";
 import type { Player, Match, Roster, GoalEvent, Team, Result, MatchQuarter } from "@/hooks/useFutsalData";
 import { computeNonDuplicatedAP } from "@/hooks/useFutsalData";
-import { computePOTMWinners, awardEligible, attackEquivalent, dataMomCounts } from "@/lib/potm";
+import { computePOTMWinners, awardEligible, attackEquivalent, dataMomCounts, type AwardBreakdown, type POTMWinner } from "@/lib/potm";
 import { computeSeasonRatings } from "@/hooks/useSeasonRating";
 
 export type TitleKind = "goals" | "assists" | "ap" | "apps";
@@ -84,6 +84,11 @@ export interface BallonDorEntry {
   /** on-pitch +/- over the season */
   margin: number;
   group: RatingGroup;
+  quarters: number;
+  cleanQuarters: number;
+  /** reliability (0-1): share of 40% of the season's matches */
+  reliability: number;
+  breakdown: AwardBreakdown;
   score: number;
   rank: number;
 }
@@ -112,11 +117,13 @@ export function computeBallonDor(
   rosters: Roster[] = [],
   goalEvents: GoalEvent[] = [],
   quarters: MatchQuarter[] = [],
+  /** pass when already computed (the honours tab computes the monthly tables anyway) */
+  potmWinners?: POTMWinner[],
 ): BallonDorSeason[] {
   const today = localISODate();
   const played = (matches ?? []).filter(m => m?.date && m.date <= today);
   const elig = awardEligible(players);
-  const potmAll = computePOTMWinners(players, matches, teams, results, rosters, goalEvents, quarters);
+  const potmAll = potmWinners ?? computePOTMWinners(players, matches, teams, results, rosters, goalEvents, quarters);
 
   const years = [...new Set(played.map(m => Number(m.date.slice(0, 4))))].sort((a, b) => b - a);
   return years.map(year => {
@@ -141,8 +148,23 @@ export function computeBallonDor(
       const potm = potmBy.get(p.id) ?? 0;
       const prof = profiles.get(p.id);
       const pos = positionTerms(prof, eq, BALLON_K);
-      const score = (rating ? (rating - 6) * 20 * reliability : 0) + pos.attack + pos.margin + pos.clean + (prof?.quarters ?? 0) * BALLON_K.quarter + mom * 3 + potm * 5 + apps * 0.5;
-      return { playerId: p.id, goals, assists, apps, potm, mom, rating, cleanSheets: rr?.cleanSheets ?? 0, margin: prof?.margin ?? 0, group: pos.group, score: Math.round(score * 10) / 10, rank: 0 };
+      const r1 = (v: number) => Math.round(v * 10) / 10;
+      const breakdown: AwardBreakdown = {
+        rating: r1(rating ? (rating - 6) * 20 * reliability : 0),
+        attack: r1(pos.attack),
+        margin: r1(pos.margin),
+        clean: r1(pos.clean),
+        quarters: r1((prof?.quarters ?? 0) * BALLON_K.quarter),
+        mom: mom * 3,
+        potm: potm * 5,
+        apps: r1(apps * 0.5),
+      };
+      const score = breakdown.rating + breakdown.attack + breakdown.margin + breakdown.clean + breakdown.quarters + breakdown.mom + (breakdown.potm ?? 0) + (breakdown.apps ?? 0);
+      return {
+        playerId: p.id, goals, assists, apps, potm, mom, rating, cleanSheets: rr?.cleanSheets ?? 0, margin: prof?.margin ?? 0, group: pos.group,
+        quarters: prof?.quarters ?? 0, cleanQuarters: prof?.cleanQuarters ?? 0, reliability: Math.round(reliability * 100) / 100, breakdown,
+        score: Math.round(score * 10) / 10, rank: 0,
+      };
     }).filter(e => e.apps >= 1 && e.score > 0)
       .sort((x, y) => y.score - x.score || y.rating - x.rating || y.goals - x.goals);
 

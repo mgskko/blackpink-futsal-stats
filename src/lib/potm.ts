@@ -72,7 +72,50 @@ export interface POTMWinner {
 /** POTM weights: attack equivalent × 1.5, margin above team × 1.5, clean quarters × 2 (position-adjusted), quarters played × 0.2. */
 export const POTM_K = { attack: 1.5, margin: 1.5, clean: 2, quarter: 0.2 };
 
-export function computePOTMWinners(
+/** Where an award score comes from (points per component). */
+export interface AwardBreakdown {
+  rating: number;
+  attack: number;
+  margin: number;
+  clean: number;
+  quarters: number;
+  mom: number;
+  potm?: number;
+  apps?: number;
+}
+
+export interface POTMEntry {
+  player: Player;
+  goals: number;
+  assists: number;
+  appearances: number;
+  momCount: number;
+  rating: number;
+  score: number;
+  margin: number;
+  group: RatingGroup;
+  quarters: number;
+  cleanQuarters: number;
+  breakdown: AwardBreakdown;
+  /** played at least half of the month's matches */
+  eligible: boolean;
+  rank: number;
+}
+
+export interface POTMMonth {
+  prefix: string;
+  year: number;
+  month: number;
+  matchCount: number;
+  minApps: number;
+  /** everyone who played that month, eligible players first by score */
+  ranking: POTMEntry[];
+}
+
+const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** Full Player-of-the-Month table for every month with ≥ 2 played matches (newest first). */
+export function computePOTMMonths(
   players: Player[] = [],
   matches: Match[] = [],
   teams: Team[] = [],
@@ -80,7 +123,7 @@ export function computePOTMWinners(
   rosters: Roster[] = [],
   goalEvents: GoalEvent[] = [],
   allQuarters: MatchQuarter[] = [],
-): POTMWinner[] {
+): POTMMonth[] {
   const today = localISODate();
   const elig = awardEligible(players);
   const played = (matches ?? []).filter(m => m?.date && m.date <= today);
@@ -99,23 +142,62 @@ export function computePOTMWinners(
       const minApps = Math.max(1, Math.ceil(monthMatches.length / 2));
       const profiles = awardProfiles(monthMatches, mQuarters);
 
-      const scored = elig
+      const ranking: POTMEntry[] = elig
         .map(p => {
           const appearances = new Set(mRosters.filter(r => r.player_id === p.id).map(r => r.match_id)).size;
           const { goals, assists, eq } = attackEquivalent(p.id, monthMatches, mRosters, mEvents);
           const rating = ratings.get(p.id) ?? 0;
           const momCount = moms.get(p.id) ?? 0;
-          const pos = positionTerms(profiles.get(p.id), eq, POTM_K);
-          const quarters = profiles.get(p.id)?.quarters ?? 0;
-          const score = (rating ? (rating - 6) * 10 : 0) + pos.attack + pos.margin + pos.clean + quarters * POTM_K.quarter + momCount * 4;
-          return { player: p, goals, assists, appearances, momCount, rating, score, margin: profiles.get(p.id)?.margin ?? 0, group: pos.group };
+          const prof = profiles.get(p.id);
+          const pos = positionTerms(prof, eq, POTM_K);
+          const quarters = prof?.quarters ?? 0;
+          const breakdown: AwardBreakdown = {
+            rating: r1(rating ? (rating - 6) * 10 : 0),
+            attack: r1(pos.attack),
+            margin: r1(pos.margin),
+            clean: r1(pos.clean),
+            quarters: r1(quarters * POTM_K.quarter),
+            mom: momCount * 4,
+          };
+          const score = r1(breakdown.rating + breakdown.attack + breakdown.margin + breakdown.clean + breakdown.quarters + breakdown.mom);
+          return {
+            player: p, goals, assists, appearances, momCount, rating, score, margin: prof?.margin ?? 0, group: pos.group,
+            quarters, cleanQuarters: prof?.cleanQuarters ?? 0, breakdown, eligible: appearances >= minApps, rank: 0,
+          };
         })
-        .filter(s => s.appearances >= minApps && s.score > 0)
-        .sort((a, b) => b.score - a.score || b.rating - a.rating);
-
-      if (!scored.length) return null;
+        .filter(e => e.appearances > 0)
+        .sort((a, b) => Number(b.eligible) - Number(a.eligible) || b.score - a.score || b.rating - a.rating);
+      let rank = 0;
+      ranking.forEach((e, i) => {
+        if (!e.eligible) return;
+        rank = i > 0 && ranking[i - 1].eligible && ranking[i - 1].score === e.score ? ranking[i - 1].rank : i + 1;
+        e.rank = rank;
+      });
       const [y, mo] = prefix.split("-");
-      return { ...scored[0], prefix, year: Number(y), month: Number(mo), matchCount: monthMatches.length };
+      return { prefix, year: Number(y), month: Number(mo), matchCount: monthMatches.length, minApps, ranking };
+    })
+    .filter(Boolean) as POTMMonth[];
+}
+
+/** Player of the Month winners (newest first): top eligible score above zero. */
+export function computePOTMWinners(
+  players: Player[] = [],
+  matches: Match[] = [],
+  teams: Team[] = [],
+  results: Result[] = [],
+  rosters: Roster[] = [],
+  goalEvents: GoalEvent[] = [],
+  allQuarters: MatchQuarter[] = [],
+): POTMWinner[] {
+  return winnersOf(computePOTMMonths(players, matches, teams, results, rosters, goalEvents, allQuarters));
+}
+
+/** Winners from already-computed monthly tables (avoid recomputing). */
+export function winnersOf(months: POTMMonth[]): POTMWinner[] {
+  return months
+    .map(m => {
+      const w = m.ranking.find(e => e.eligible && e.score > 0);
+      return w ? { ...w, prefix: m.prefix, year: m.year, month: m.month, matchCount: m.matchCount } : null;
     })
     .filter(Boolean) as POTMWinner[];
 }
