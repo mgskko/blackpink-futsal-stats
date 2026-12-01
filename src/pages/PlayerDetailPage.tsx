@@ -1,3 +1,5 @@
+import { partnerCombos } from "@/lib/combos";
+import { isGuestPlayer } from "@/lib/guests";
 import { PlayerSkeleton } from "@/components/loading/Skeletons";
 import { useState, useMemo } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -6,7 +8,7 @@ import { User, Trophy, TrendingUp, TrendingDown, Minus, Sparkles, Gift, Skull, S
 import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, LineChart, Line } from "recharts";
 import { Tooltip as UITooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Info } from "lucide-react";
-import { useAllFutsalData, getPlayerStats, getPlayerBestAPMatch, getPlayerAssistGiven, getPlayerAssistReceived, getPlayerName, getMatchResult, useMatchQuarters, computeMatchAP } from "@/hooks/useFutsalData";
+import { useAllFutsalData, getPlayerStats, getPlayerBestAPMatch, getPlayerName, getMatchResult, useMatchQuarters, computeMatchAP } from "@/hooks/useFutsalData";
 import type { Match, Roster, GoalEvent, MatchQuarter, Team, Result } from "@/hooks/useFutsalData";
 import { getPlayerFormGuide, getDeepScoutingReport, getOpponentRecords } from "@/hooks/useAdvancedStats";
 import { useOnFirePlayers, FIRE_TIER_CONFIG, type FireTier } from "@/hooks/useOnFirePlayers";
@@ -266,8 +268,6 @@ const PlayerDetailPage = () => {
 
   const stats = getPlayerStats(players, filtered.matches, filtered.teams, filtered.results, filtered.rosters, filtered.goalEvents, playerId);
   const bestAP = getPlayerBestAPMatch(filtered.matches, filtered.rosters, filtered.goalEvents, playerId);
-  const assistGiven = getPlayerAssistGiven(filtered.goalEvents, playerId, 7);
-  const assistReceived = getPlayerAssistReceived(filtered.goalEvents, playerId, 7);
 
 
   const formGuide = getPlayerFormGuide(playerId, filtered.matches, filtered.rosters, filtered.goalEvents);
@@ -280,12 +280,9 @@ const PlayerDetailPage = () => {
   const isConcacaf = concacafBadges.some(b => !b.negative);
   const inactive = isPlayerInactive(playerId, matches, rosters);
 
-  const playerDuos = new Map<number, number>();
-  filtered.goalEvents.forEach(g => {
-    if (g.goal_player_id === playerId && g.assist_player_id) playerDuos.set(g.assist_player_id, (playerDuos.get(g.assist_player_id) || 0) + 1);
-    if (g.assist_player_id === playerId && g.goal_player_id) playerDuos.set(g.goal_player_id, (playerDuos.get(g.goal_player_id) || 0) + 1);
-  });
-  const topDuos = [...playerDuos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
+  // top-10 goal partners (guests excluded): my assists → their goals and theirs → mine
+  const memberIds = new Set(players.filter(p => !isGuestPlayer(p)).map(p => p.id));
+  const topDuos = partnerCombos(filtered.goalEvents, playerId, memberIds, 10);
 
   const bestOpponent = playerOpponentRecords.filter(r => r.matches >= 2).sort((a, b) => b.goalsFor - a.goalsFor || b.winRate - a.winRate)[0];
   const worstOpponent = playerOpponentRecords.filter(r => r.matches >= 2).sort((a, b) => a.winRate - b.winRate)[0];
@@ -301,25 +298,6 @@ const PlayerDetailPage = () => {
 
   // Donut chart data
 
-  const PartnerList = ({ title, data, subLabel }: { title: string; data: { partnerId: number; count: number }[]; subLabel: string }) => (
-    data.length > 0 ? (
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="surface rounded-2xl p-4 mt-4">
-        <h3 className="mb-3 text-[15px] font-bold text-foreground">{title}</h3>
-        <div className="space-y-2">
-          {data.map(({ partnerId, count }, i) => (
-            <div key={partnerId} onClick={() => navigate(`/player/${partnerId}`)}
-              className="flex cursor-pointer items-center justify-between rounded-md bg-secondary/50 px-3 py-2 transition-colors hover:bg-secondary">
-              <div className="flex items-center gap-2">
-                <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${i === 0 ? "gradient-pink text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{i + 1}</span>
-                <span className="text-sm font-medium text-foreground">{getPlayerName(players, partnerId, lang)}</span>
-              </div>
-              <span className="text-sm text-primary">{isEn ? `${count} ${subLabel}` : `${count}회 ${subLabel}`}</span>
-            </div>
-          ))}
-        </div>
-      </motion.div>
-    ) : null
-  );
 
   return (
     <div className={`relative z-10 ${isConcacaf ? "concacaf-bg" : ""}`}>
@@ -556,27 +534,35 @@ const PlayerDetailPage = () => {
             </motion.div>
           )}
 
-          {/* Best Partners */}
+          {/* Best Partners: top 10 with goals created both ways */}
           {topDuos.length > 0 && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface rounded-2xl p-4">
-              <h3 className="mb-3 text-[15px] font-bold text-foreground">{L("베스트 파트너", "Best partners")}</h3>
-              <div className="space-y-2">
-                {topDuos.map(([partnerId, count], i) => (
-                  <div key={partnerId} onClick={() => navigate(`/player/${partnerId}`)}
-                    className="flex cursor-pointer items-center justify-between rounded-md bg-secondary/50 px-3 py-2 transition-colors hover:bg-secondary">
-                    <div className="flex items-center gap-2">
-                      <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${i === 0 ? "gradient-pink text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{i + 1}</span>
-                      <span className="text-sm font-medium text-foreground">{getPlayerName(players, partnerId, lang)}</span>
-                    </div>
-                    <span className="text-sm text-primary">{count}{L("회 합작"," combos")}</span>
-                  </div>
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface overflow-hidden rounded-2xl">
+              <div className="flex items-end justify-between px-4 pb-2 pt-4">
+                <div>
+                  <h3 className="text-[15px] font-bold text-foreground">{L("베스트 파트너 TOP 10", "Best partners · top 10")}</h3>
+                  <p className="text-[11px] text-muted-foreground">{L("함께 만든 골 · 내 도움 → 골 / 받은 도움", "Goals created together · my assists / their assists")}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 border-y border-white/[0.06] px-4 py-1.5 text-[10px] font-bold text-muted-foreground">
+                <span className="flex-1">{L("파트너", "Partner")}</span>
+                <span className="w-12 text-center">{L("내 도움", "I set")}</span>
+                <span className="w-12 text-center">{L("받은 도움", "Set me")}</span>
+                <span className="w-10 text-right">{L("합작", "Total")}</span>
+              </div>
+              <div className="divide-y divide-white/[0.05]">
+                {topDuos.map((d, i) => (
+                  <button key={d.partnerId} onClick={() => navigate(`/player/${d.partnerId}`)}
+                    className="flex w-full items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.03]">
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-num text-[10px] font-bold ${i === 0 ? "gradient-pink text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{i + 1}</span>
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{getPlayerName(players, d.partnerId, lang)}</span>
+                    <span className="w-12 text-center font-num text-[13px] font-bold text-sky-400">{d.given || "-"}</span>
+                    <span className="w-12 text-center font-num text-[13px] font-bold text-emerald-400">{d.received || "-"}</span>
+                    <span className="w-10 text-right font-num text-[15px] font-black text-primary">{d.total}</span>
+                  </button>
                 ))}
               </div>
             </motion.div>
           )}
-
-          <PartnerList title={L("내 도움을 받은 선수","Assisted to")} data={assistGiven} subLabel={L("도움","assists")} />
-          <PartnerList title={L("나에게 도움 준 선수","Assisted by")} data={assistReceived} subLabel={L("도움","assists")} />
 
           {/* Trophies & awards */}
           <PlayerTrophies playerId={playerId} players={players} matches={matches} rosters={rosters} goalEvents={goalEvents} teams={teams} results={results} quarters={allQuarters} isEn={isEn} />

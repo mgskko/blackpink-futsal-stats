@@ -1,3 +1,4 @@
+import { isGuestPlayer } from "@/lib/guests";
 import { ListSkeleton } from "@/components/loading/Skeletons";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -74,7 +75,7 @@ const PlayersPage = () => {
   const { active, inactive } = useMemo(() => {
     const visible = rows.filter(r => {
       const p = r.player as any;
-      if (p.is_guest) return false;
+      if (isGuestPlayer(p)) return false;
       if (!showGuests && p.is_member === false) return false;
       return sport === "all" || r.apps > 0;
     });

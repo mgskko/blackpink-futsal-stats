@@ -1,3 +1,4 @@
+import { isGuestPlayer } from "@/lib/guests";
 import { computeMatchAP } from "@/hooks/useFutsalData";
 import type { Player, Match, Roster, GoalEvent } from "@/hooks/useFutsalData";
 import { localISODate } from "@/lib/utils";
@@ -25,7 +26,7 @@ export function computeRecentForm(
     ids.add(r.match_id);
     appearances.set(r.player_id, ids);
   });
-  return players.filter(p => !p.is_guest && !/^용병[12]$/.test(p.name)).flatMap(player => {
+  return players.filter(p => !isGuestPlayer(p)).flatMap(player => {
     const ids = appearances.get(player.id);
     const played = completed.filter(m => ids?.has(m.id));
     if (played.length < 10) return [];

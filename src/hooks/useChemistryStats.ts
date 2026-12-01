@@ -1,3 +1,4 @@
+import { isGuestPlayer } from "@/lib/guests";
 import type { Player, Match, Team, Result, GoalEvent, MatchQuarter, Roster } from "./useFutsalData";
 import { getPlayerName } from "./useFutsalData";
 
@@ -9,7 +10,7 @@ function isCustomLineup(lineup: any): boolean {
 // Any lineup ID not in this set is treated as a deleted/inactive ghost
 // and must be filtered out from all chemistry computations.
 function buildValidIds(players: Player[]): Set<number> {
-  return new Set(players.map(p => p.id));
+  return new Set(players.filter(p => !isGuestPlayer(p)).map(p => p.id));
 }
 function filterValid(ids: number[], valid: Set<number>): number[] {
   return ids.filter(id => valid.has(id));

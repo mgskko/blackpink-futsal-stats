@@ -1,3 +1,4 @@
+import { guestIdSet, isGuestPlayer } from "@/lib/guests";
 // ─────────────────────────────────────────────────────────────
 // Player traits v2 — one place, explicit rules, minimum samples.
 // honors: titles (career / current & past seasons)
@@ -52,6 +53,7 @@ const TITLE: Record<string, [string, string, string]> = {
 };
 
 export function getPlayerTraits(pid: number, ctx: TraitCtx): Trait[] {
+  if (isGuestPlayer(ctx.players.find(p => p.id === pid))) return [];
   const out: Trait[] = [];
   const today = localISODate();
   const played = ctx.matches.filter(m => m.date <= today);
@@ -74,7 +76,7 @@ export function getPlayerTraits(pid: number, ctx: TraitCtx): Trait[] {
       });
     });
   const moms = ctx.momCounts ?? dataMomCounts(ctx.players, played, ctx.teams, ctx.results, ctx.goalEvents, ctx.quarters);
-  const memberIds = new Set(ctx.players.filter(p => (p as any).is_member !== false && !(p as any).is_guest).map(p => p.id));
+  const memberIds = new Set(ctx.players.filter(p => (p as any).is_member !== false && !isGuestPlayer(p)).map(p => p.id));
   const momTop = [...moms.entries()].filter(([id]) => memberIds.has(id)).sort((a, b) => b[1] - a[1])[0];
   if (momTop && momTop[0] === pid && momTop[1] >= 3)
     out.push({ key: "mom-leader", emoji: "🌟", label: "Data MOM 1위", label_en: "Most Player of the Match", desc: `통산 Data MOM(경기 최고 평점) ${momTop[1]}회로 클럽 1위`, desc_en: `${momTop[1]} Player of the Match awards — the club's most`, tone: "honor" });
@@ -83,6 +85,7 @@ export function getPlayerTraits(pid: number, ctx: TraitCtx): Trait[] {
   const myMatchIds = new Set(ctx.rosters.filter(r => r.player_id === pid).map(r => r.match_id));
   const mine = played.filter(m => myMatchIds.has(m.id)).sort((a, b) => b.date.localeCompare(a.date));
   if (mine.length < 5) return out;
+  const guests = guestIdSet(ctx.players);
   const facts = mine.map(m => {
     const overrides = new Map<number, number>();
     ctx.overrideKeyed?.forEach((v, k) => { const [mid, p] = k.split(":").map(Number); if (mid === m.id) overrides.set(p, v); });
@@ -92,6 +95,7 @@ export function getPlayerTraits(pid: number, ctx: TraitCtx): Trait[] {
       goalEvents: ctx.goalEvents.filter(g => g.match_id === m.id),
       rosters: ctx.rosters.filter(r => r.match_id === m.id),
       overrides,
+      guestIds: guests,
     }).get(pid);
     const ap = computeMatchAP(pid, m, ctx.rosters, ctx.goalEvents);
     const mr = m.is_custom ? null : getMatchResult(ctx.teams, ctx.results, m.id);

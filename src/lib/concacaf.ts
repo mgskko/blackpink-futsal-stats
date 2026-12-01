@@ -1,3 +1,4 @@
+import { guestIdSet } from "@/lib/guests";
 // ─────────────────────────────────────────────────────────────
 // 북중미모드 (2026 World Cup mode) — form badges named after national teams.
 // v2: rating-based (src/lib/matchRating.ts), sport-aware thresholds
@@ -57,7 +58,7 @@ function lastPlayed(pid: number, ctx: ConcacafCtx, n: number): Played[] {
       const [mid, p] = k.split(":").map(Number);
       if (mid === m.id) overrides.set(p, v);
     });
-    const rating = computeMatchRatings({ match: m, quarters: qs, goalEvents: evs, rosters: ctx.rosters.filter(r => r.match_id === m.id), overrides }).get(pid) ?? null;
+    const rating = computeMatchRatings({ match: m, quarters: qs, goalEvents: evs, rosters: ctx.rosters.filter(r => r.match_id === m.id), overrides, guestIds: guestIdSet(ctx.players) }).get(pid) ?? null;
     const myTeams = ctx.rosters.filter(r => r.match_id === m.id && r.player_id === pid).map(r => r.team_id);
     const res = ctx.results.find(r => r.match_id === m.id && myTeams.includes(r.team_id))?.result as Played["result"] | undefined;
     const roles = new Set<string>();

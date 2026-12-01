@@ -1,3 +1,4 @@
+import { isGuestPlayer } from "@/lib/guests";
 import { StatsSkeleton } from "@/components/loading/Skeletons";
 import { useCallback, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -23,7 +24,6 @@ import { localISODate } from "@/lib/utils";
 import { filterMatchesBySport, type SportFilter } from "@/lib/sport";
 
 type SeasonFilter = "all" | "custom" | string;
-const EXCLUDED_NAMES = new Set(["용병1", "용병2"]);
 
 interface RecordRow { name: string; wins: number; draws: number; losses: number; matches: number; winRate: number }
 
@@ -98,7 +98,7 @@ const StatisticsPage = () => {
   const inactiveIds = useMemo(() => getInactivePlayerIds(players, sportMatches, rosters), [players, sportMatches, rosters]);
   const memberPlayers = useMemo(
     // Stats are members-only: guests, non-members, long-term inactive and placeholders never rank.
-    () => players.filter(p => (p as any).is_member === true && !(p as any).is_guest && !inactiveIds.has(p.id) && !EXCLUDED_NAMES.has(p.name)),
+    () => players.filter(p => (p as any).is_member === true && !isGuestPlayer(p) && !inactiveIds.has(p.id)),
     [players, inactiveIds]
   );
   const memberIds = useMemo(() => new Set(memberPlayers.map(p => p.id)), [memberPlayers]);

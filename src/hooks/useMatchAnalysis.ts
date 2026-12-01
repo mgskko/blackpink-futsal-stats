@@ -1,3 +1,4 @@
+import { guestIdSet } from "@/lib/guests";
 import { useMemo } from "react";
 import type { Player, Match, Team, Result, GoalEvent, MatchQuarter } from "./useFutsalData";
 import { getPlayerName, isOurOwnGoal } from "./useFutsalData";
@@ -143,6 +144,7 @@ export function scorePlayersForMatch(
     quarters: matchQuarters,
     goalEvents: goalEvents.filter(g => g.match_id === matchId),
     overrides,
+    guestIds: guestIdSet(players),
   });
 
   let teamIds: Set<number> | null = null;
