@@ -16,7 +16,10 @@ export function awardEligible(players: Player[] = []): Player[] {
   return (players ?? []).filter(p => p && (p as any).is_member !== false && !isGuestPlayer(p));
 }
 
-/** Sport-weighted attacking output: goals + 0.7 × assists, football ×2. */
+/** Same shape as rating v4.1: each extra goal in a match counts 20% less, an assist ≈ 0.85 goal. */
+export const ATTACK_EQ = { goalDecay: 0.8, assist: 0.85 };
+
+/** Sport-weighted attacking output per match (goal decay + assists), football ×2. */
 export function attackEquivalent(playerId: number, matches: Match[], rosters: Roster[], events: GoalEvent[]) {
   let goals = 0, assists = 0, eq = 0;
   matches.forEach(m => {
@@ -24,7 +27,9 @@ export function attackEquivalent(playerId: number, matches: Match[], rosters: Ro
     const f = SPORT_GOAL_FACTOR[sportOfMatch(m)];
     goals += ap.goals;
     assists += ap.assists;
-    eq += (ap.goals + 0.7 * ap.assists) * f;
+    let g = 0;
+    for (let k = 0; k < ap.goals; k++) g += Math.pow(ATTACK_EQ.goalDecay, k);
+    eq += (g + ATTACK_EQ.assist * ap.assists) * f;
   });
   return { goals, assists, eq };
 }
@@ -62,10 +67,10 @@ export interface POTMWinner {
 
 /**
  * Player of the Month (newest first). A month needs ≥ 2 matches; candidates must play
- * at least half of them. score = (month rating − 6) × 10 + position-adjusted attack × 1.5 + margin above team × 1.5 + clean quarters × 2 + Data MOM × 4
+ * at least half of them. score = (month rating − 6) × 10 + position-adjusted attack × 1.5 + margin above team × 1.5 + clean quarters × 2 + quarters played × 0.2 + Data MOM × 4
  */
-/** POTM weights: attack equivalent × 1.5, margin above team × 1.5, clean quarters × 2 (all position-adjusted). */
-export const POTM_K = { attack: 1.5, margin: 1.5, clean: 2 };
+/** POTM weights: attack equivalent × 1.5, margin above team × 1.5, clean quarters × 2 (position-adjusted), quarters played × 0.2. */
+export const POTM_K = { attack: 1.5, margin: 1.5, clean: 2, quarter: 0.2 };
 
 export function computePOTMWinners(
   players: Player[] = [],
@@ -101,7 +106,8 @@ export function computePOTMWinners(
           const rating = ratings.get(p.id) ?? 0;
           const momCount = moms.get(p.id) ?? 0;
           const pos = positionTerms(profiles.get(p.id), eq, POTM_K);
-          const score = (rating ? (rating - 6) * 10 : 0) + pos.attack + pos.margin + pos.clean + momCount * 4;
+          const quarters = profiles.get(p.id)?.quarters ?? 0;
+          const score = (rating ? (rating - 6) * 10 : 0) + pos.attack + pos.margin + pos.clean + quarters * POTM_K.quarter + momCount * 4;
           return { player: p, goals, assists, appearances, momCount, rating, score, margin: profiles.get(p.id)?.margin ?? 0, group: pos.group };
         })
         .filter(s => s.appearances >= minApps && s.score > 0)

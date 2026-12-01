@@ -1,12 +1,10 @@
-import { isGuestPlayer } from "@/lib/guests";
+import { computePOTMWinners } from "@/lib/potm";
 import { localISODate } from "@/lib/utils";
 import { useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import { User, Download, Trophy } from "lucide-react";
 import html2canvas from "html2canvas";
 import type { Player, Match, Roster, GoalEvent, MatchQuarter } from "@/hooks/useFutsalData";
-import { computeNonDuplicatedAP } from "@/hooks/useFutsalData";
-import { computeDataMOM, computeDualDataMOM } from "@/hooks/useMatchAnalysis";
 import type { Team, Result } from "@/hooks/useFutsalData";
 import { useTranslation } from "react-i18next";
 import { getPlayerName } from "@/hooks/useFutsalData";
@@ -28,49 +26,23 @@ export default function POTMCard({ players, matches, teams, results, rosters, go
   const L = (ko: string, en: string) => (isEn ? en : ko);
   const cardRef = useRef<HTMLDivElement>(null);
 
+  // Same rules as the honours archive (computePOTMWinners): last month's winner.
   const potm = useMemo(() => {
     const now = new Date();
-    // Check previous month
-    const targetDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const year = targetDate.getFullYear();
-    const month = targetDate.getMonth() + 1;
-    const prefix = `${year}-${String(month).padStart(2, "0")}`;
-
-    const monthMatches = matches.filter(m => m.date.startsWith(prefix) && m.date <= localISODate(now));
-    if (monthMatches.length < 2) return null;
-
-    const monthMatchIds = new Set(monthMatches.map(m => m.id));
-    const monthRosters = rosters.filter(r => monthMatchIds.has(r.match_id));
-    const monthGoalEvents = goalEvents.filter(g => monthMatchIds.has(g.match_id));
-    const monthQuarters = allQuarters.filter(q => monthMatchIds.has(q.match_id));
-
-    // Compute AP + Data MOM counts per player
-    const memberPlayers = players.filter(p => !isGuestPlayer(p));
-    const playerScores = memberPlayers.map(p => {
-      const { goals, assists } = computeNonDuplicatedAP(p.id, monthMatches, monthRosters, monthGoalEvents);
-      const appearances = [...new Set(monthRosters.filter(r => r.player_id === p.id).map(r => r.match_id))].length;
-      
-      // Count Data MOM
-      let momCount = 0;
-      const matchIdsWithQ = [...new Set(monthQuarters.map(q => q.match_id))];
-      matchIdsWithQ.forEach(mid => {
-        const match = monthMatches.find(m => m.id === mid);
-        if (match?.is_custom) {
-          const dual = computeDualDataMOM(mid, players, teams, goalEvents, allQuarters, results, match);
-          if ((dual.teamA && dual.teamA.playerId === p.id) || (dual.teamB && dual.teamB.playerId === p.id)) momCount++;
-        } else {
-          const mom = computeDataMOM(mid, players, teams, goalEvents, allQuarters, results, match);
-          if (mom && mom.playerId === p.id) momCount++;
-        }
-      });
-
-      return { player: p, goals, assists, ap: goals + assists, appearances, momCount, score: (goals + assists) * 2 + momCount * 5 };
-    }).filter(p => p.appearances >= 1);
-
-    if (playerScores.length === 0) return null;
-
-    const best = playerScores.sort((a, b) => b.score - a.score)[0];
-    return { ...best, year, month };
+    const target = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const prefix = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, "0")}`;
+    const ids = new Set(matches.filter(m => m.date.startsWith(prefix) && m.date <= localISODate(now)).map(m => m.id));
+    if (ids.size < 2) return null;
+    const w = computePOTMWinners(
+      players,
+      matches.filter(m => ids.has(m.id)),
+      teams,
+      results,
+      rosters.filter(r => ids.has(r.match_id)),
+      goalEvents.filter(g => ids.has(g.match_id)),
+      allQuarters.filter(q => ids.has(q.match_id)),
+    ).find(x => x.prefix === prefix);
+    return w ? { ...w, ap: w.goals + w.assists } : null;
   }, [players, matches, teams, results, rosters, goalEvents, allQuarters]);
 
   const handleDownload = async () => {
