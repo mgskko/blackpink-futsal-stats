@@ -37,7 +37,8 @@ export function attackEquivalent(playerId: number, matches: Match[], rosters: Ro
 /** Data MOM winners per match (one per team in intrasquad games). */
 export function dataMomCounts(players: Player[], matches: Match[], teams: Team[], results: Result[], events: GoalEvent[], quarters: MatchQuarter[]) {
   const counts = new Map<number, number>();
-  const withQ = new Set(quarters.map(q => q.match_id));
+  // matches with a lineup log or at least goal events (MOM then follows goals/assists)
+  const withQ = new Set([...quarters.map(q => q.match_id), ...events.map(e => e.match_id)]);
   matches.forEach(m => {
     if (!withQ.has(m.id)) return;
     const ids = m.is_custom

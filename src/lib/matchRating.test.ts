@@ -171,3 +171,20 @@ describe("rating v4.1 — reported match", () => {
     expect(r.get(1)!.rating).toBeGreaterThan(8.2);
   });
 });
+
+describe("rating v4.2 — big futsal games without a lineup log", () => {
+  // reported: 10G 3A, 7G 4A and 7G 3A all showed 9.8 because the attack score hit a hard cap
+  const m = match(60, "futsal6");
+  const ev: GoalEvent[] = [];
+  const add = (s: number, n: number, a: (number | null)[] = []) => { for (let k = 0; k < n; k++) ev.push(goal(60, 1, s, a[k] ?? null)); };
+  add(2, 10, [1, 1, 1, 1, 4, 4, 4, 4, 5, 5]);
+  add(1, 7, [2, 2, 2, 3, 3, 3, 6]);
+  add(3, 7);
+  const rosters = [1, 2, 3, 4, 5, 6].map(p => ({ id: p, match_id: 60, team_id: 1, player_id: p, goals: 0, assists: 0 }));
+  const r = computeMatchRatings({ match: m, quarters: [], goalEvents: ev, rosters, result: "win" });
+  it("keeps more goals + assists ranked higher instead of tying at a cap", () => {
+    expect(r.get(2)!.rating).toBeGreaterThan(r.get(1)!.rating); // 10G 3A > 7G 4A
+    expect(r.get(1)!.rating).toBeGreaterThan(r.get(3)!.rating); // 7G 4A > 7G 3A
+    expect(r.get(2)!.rating).toBeLessThanOrEqual(10);
+  });
+});

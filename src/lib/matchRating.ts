@@ -124,12 +124,21 @@ export const RESULT_MOD = { win: 0.25, draw: 0, loss: -0.25 };
  * - volume: on-pitch margin spread over the whole match, so +4 over 4 quarters beats +2 over 3
  */
 export const MARGIN_BLEND = { absolute: 0.4, relative: 0.3, volume: 0.3 };
-/** later goals in the same match are worth a bit less (hat-trick ≠ +3 flat) */
-const GOAL_DECAY = 0.8;
-const ATTACK_CAP = 3.2;
+/**
+ * Later goals in the same match are worth less (hat-trick ≠ +3 flat), but never below a floor:
+ * futsal sessions can produce 7-10 goals for one player and every one of them must still count.
+ */
+export const GOAL_DECAY = { soccer: { rate: 0.8, floor: 0.45 }, futsal: { rate: 0.9, floor: 0.55 } } as const;
+/**
+ * Attack above the knee is compressed instead of cut off, so more goals/assists always rank
+ * higher (a hard cap used to tie a 10-goal and a 7-goal game at the same rating).
+ */
+export const ATTACK_KNEE = { at: 2.4, slope: 0.35 };
+const softAttack = (x: number) => (x <= ATTACK_KNEE.at ? x : ATTACK_KNEE.at + (x - ATTACK_KNEE.at) * ATTACK_KNEE.slope);
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const round2 = (v: number) => Math.round(v * 100) / 100;
+// ratings are shown with one decimal: keep 2 decimals internally so close calls still order correctly
 
 // ── lineup helpers (support both flat and teamA/teamB shapes) ──
 const isCustomLineup = (l: any) => !!l && typeof l === "object" && !Array.isArray(l) && (l.teamA || l.teamB);
@@ -352,10 +361,11 @@ export function computeMatchRatings({
     const weight = hasLineup ? 0.5 + 0.5 * Math.min(1, share / 0.6) : 0.7;
 
     // attack (diminishing returns per extra goal)
+    const decay = GOAL_DECAY[sport];
     let attack = 0;
-    for (let k = 0; k < s.goals; k++) attack += W.goal[g] * Math.pow(GOAL_DECAY, k);
+    for (let k = 0; k < s.goals; k++) attack += W.goal[g] * Math.max(decay.floor, Math.pow(decay.rate, k));
     attack += s.assists * W.assist[g];
-    attack = Math.min(ATTACK_CAP, attack);
+    attack = softAttack(attack);
     const blank = s.goals === 0 && s.assists === 0 && share >= 0.5 ? W.blank[g] : 0;
     attack += blank + s.ownGoals * OWN_GOAL_PENALTY;
 
