@@ -67,7 +67,7 @@ const MOMVoting = ({ matchId }: MOMVotingProps) => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-primary/30 bg-card p-4 box-glow">
-      <h3 className="mb-3 flex items-center gap-2 font-display text-lg text-primary">
+      <h3 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground">
         <Star size={18} /> {L("MOM 투표", "MOM Vote")} <span className="text-xs text-muted-foreground font-normal ml-auto">{totalVotes}{L("표", " votes")}</span>
       </h3>
 

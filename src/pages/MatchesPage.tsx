@@ -1,3 +1,4 @@
+import { MatchListSkeleton } from "@/components/loading/Skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -126,7 +127,8 @@ const MatchesPage = () => {
     return out;
   }, [visible, isEn]);
 
-  if (authLoading || (user && isLoading)) return <SplashScreen />;
+  if (authLoading) return <SplashScreen />;
+  if (user && isLoading) return <MatchListSkeleton />;
   if (!user) return <SignInHero />;
 
   const statusLabel = (s: MatchStatus) =>

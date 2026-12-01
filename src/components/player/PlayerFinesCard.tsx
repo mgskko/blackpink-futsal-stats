@@ -17,7 +17,7 @@ const PlayerFinesCard = ({ playerId }: { playerId: number }) => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mx-4 mt-4 surface rounded-2xl p-4">
-      <h3 className="mb-3 flex items-center gap-2 font-display text-lg tracking-wider text-primary">
+      <h3 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground">
         <Coins size={16} /> {L("벌금 현황", "Fine Record")}
       </h3>
 

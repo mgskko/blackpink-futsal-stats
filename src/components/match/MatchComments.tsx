@@ -140,8 +140,8 @@ const MatchComments = ({ matchId }: MatchCommentsProps) => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
-      <h2 className="mb-3 flex items-center gap-2 font-display text-lg tracking-wider text-primary">
-        <MessageCircle size={18} /> MATCH THREAD
+      <h2 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground">
+        <MessageCircle size={16} className="text-primary" /> 경기 토크
       </h2>
 
       {/* System highlights */}

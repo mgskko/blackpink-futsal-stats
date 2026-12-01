@@ -31,7 +31,7 @@ export default function MatchTimeline({ quarters, goals, leftTeamId, isCustom, l
       <button
         onClick={() => onSeek?.(sec)}
         disabled={!onSeek}
-        className="shrink-0 rounded-md bg-primary/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-primary disabled:bg-muted disabled:text-muted-foreground"
+        className="shrink-0 rounded-md bg-primary/15 px-1 py-px font-num text-[10px] font-bold text-primary disabled:bg-muted disabled:text-muted-foreground"
       >
         {onSeek ? "▶ " : ""}{formatSeconds(sec)}
       </button>
@@ -40,25 +40,27 @@ export default function MatchTimeline({ quarters, goals, leftTeamId, isCustom, l
     return (
       <div className={`flex items-start gap-2 ${side === "R" ? "flex-row-reverse text-right" : ""}`}>
         <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-[13px] shadow">⚽</span>
-        <div className="min-w-0">
-          {g.is_own_goal && !g.goal_player_id ? (
-            <div className="text-[13px] font-bold">{L("상대 자책골", "Opponent own goal")}</div>
-          ) : g.is_own_goal ? (
-            <div className="text-[13px] font-bold text-loss">{L("자책골", "Own goal")} · {pn(g.goal_player_id)}</div>
-          ) : (
-            <button onClick={() => g.goal_player_id && onPlayer(g.goal_player_id)} className="text-[13px] font-bold hover:text-primary">
-              {pn(g.goal_player_id)}
-            </button>
-          )}
+        <div className="min-w-0 flex-1">
+          <div className={`flex flex-wrap items-center gap-x-1.5 gap-y-0.5 ${side === "R" ? "flex-row-reverse" : ""}`}>
+            {g.is_own_goal && !g.goal_player_id ? (
+              <span className="text-[13px] font-bold">{L("상대 자책골", "Opp. own goal")}</span>
+            ) : g.is_own_goal ? (
+              <span className="text-[13px] font-bold text-loss">{L("자책골", "OG")} · {pn(g.goal_player_id)}</span>
+            ) : (
+              <button onClick={() => g.goal_player_id && onPlayer(g.goal_player_id)} className="truncate text-[13px] font-bold hover:text-primary">
+                {pn(g.goal_player_id)}
+              </button>
+            )}
+            {time}
+          </div>
           {g.assist_player_id && (
-            <div className="text-[11px] text-muted-foreground">
+            <div className="truncate text-[11px] text-muted-foreground">
               {L("도움", "Assist")}{" "}
               <button onClick={() => onPlayer(g.assist_player_id!)} className="font-semibold hover:text-primary">{pn(g.assist_player_id)}</button>
             </div>
           )}
-          {tags && <div className="text-[10px] text-muted-foreground/80">{tags}</div>}
+          {tags && <div className="truncate text-[10px] text-muted-foreground/80">{tags}</div>}
         </div>
-        {time}
       </div>
     );
   };
@@ -70,7 +72,7 @@ export default function MatchTimeline({ quarters, goals, leftTeamId, isCustom, l
         <span className="text-[13px] text-foreground" style={{ fontFamily: "inherit" }}>{L("경기 타임라인", "Timeline")}</span>
         <span className="truncate text-right">{rightName}</span>
       </div>
-      <div className="relative px-4 pb-4">
+      <div className="relative px-3 pb-4">
         <div className="absolute bottom-4 left-1/2 top-2 w-px -translate-x-1/2 bg-white/10" aria-hidden />
         {qNums.map(qn => {
           const q = quarters.find(x => x.quarter === qn);
@@ -95,7 +97,7 @@ export default function MatchTimeline({ quarters, goals, leftTeamId, isCustom, l
                 <span className="font-num">{sf} - {sa}</span>
                 <span className="font-num text-muted-foreground">({runF}-{runA})</span>
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-2">
+              <div className="mt-2 grid grid-cols-2 gap-x-5 gap-y-2">
                 <div className="space-y-2">{left.map(g => <Goal key={g.id} g={g} side="L" />)}</div>
                 <div className="space-y-2">
                   {right.map(g => <Goal key={g.id} g={g} side="R" />)}

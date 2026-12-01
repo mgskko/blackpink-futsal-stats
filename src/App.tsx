@@ -12,6 +12,7 @@ import BloomBackground from "@/components/BloomBackground";
 import LiquidGlassDefs from "@/components/fx/LiquidGlassDefs";
 import AppErrorBoundary from "@/components/AppErrorBoundary";
 import RouteLoader from "@/components/RouteLoader";
+import FetchBar from "@/components/loading/FetchBar";
 import ScrollToTop from "@/components/ScrollToTop";
 import MatchesPage from "@/pages/MatchesPage";
 
@@ -81,6 +82,7 @@ const App = () => (
           <LiquidGlassDefs />
           <BrowserRouter>
             <ScrollToTop />
+            <FetchBar />
             <div className="relative mx-auto min-h-screen max-w-lg overflow-x-clip bg-background safe-bottom">
               <BloomBackground />
               <AppRoutes />

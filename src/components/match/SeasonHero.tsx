@@ -105,19 +105,19 @@ export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
             <span className="text-3xl font-extrabold tracking-tight">{record.played}</span>
             <span className="text-xs font-semibold text-muted-foreground">{L("경기", "played")}</span>
           </div>
-          <div className="mt-1.5 flex items-center gap-2.5 font-num text-[13px] font-bold">
+          <div className="mt-1.5 flex items-center gap-2 whitespace-nowrap font-num text-[13px] font-bold">
             <span className="text-win">{record.win}{L("승", "W")}</span>
             <span className="text-draw">{record.draw}{L("무", "D")}</span>
             <span className="text-loss">{record.loss}{L("패", "L")}</span>
           </div>
-          <div className="mt-1 font-num text-[11px] text-muted-foreground">
+          <div className="mt-1 truncate whitespace-nowrap font-num text-[11px] text-muted-foreground">
             {L("득", "GF")} {record.goalsFor} · {L("실", "GA")} {record.goalsAgainst} ·{" "}
             <span className={gd > 0 ? "text-win" : gd < 0 ? "text-loss" : ""}>{gd > 0 ? `+${gd}` : gd}</span>
           </div>
         </div>
 
         {/* floating 3D ball — rolls and lifts as the page scrolls */}
-        <div className="relative -my-4 -mr-3 shrink-0" style={{ transform: "translateZ(50px)" }}>
+        <div className="relative -my-4 -mr-3 shrink-0 max-[370px]:-mr-6 max-[370px]:scale-[0.8]" style={{ transform: "translateZ(50px)" }}>
           <motion.div style={{ rotate: ballRotate, y: ballY, scale: ballScale }}>
             <LazyBall3D size={96} spin={0.8} />
           </motion.div>

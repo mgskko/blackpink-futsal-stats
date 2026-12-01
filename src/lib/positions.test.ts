@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyShape, autoSlots, carrySlots, placePlayer, presetsFor, readSlotLineup, shapeOf, writeSlotLineup } from "./positions";
+import { applyShape, autoSlots, carrySlots, defaultShape, placePlayer, presetsFor, readSlotLineup, shapeOf, shapeSlotCodes, writeSlotLineup } from "./positions";
 
 describe("carrySlots", () => {
   it("keeps slots for players still in a matching role and drops the rest", () => {
@@ -71,5 +71,25 @@ describe("one-step slot lineup", () => {
     const s = applyShape(l, "futsal6", "1-2-1");
     expect(shapeOf(s.slots, "futsal6")).toBe("1-2-1");
     expect(s.slots["1"]).toBe("GK");
+  });
+});
+
+describe("4-2-3-1 default (11-a-side)", () => {
+  const unit = { GK: [1], DF: [2, 3, 4, 5], MF: [6, 7, 8], FW: [9, 10, 11] };
+  it("is the default and the first preset", () => {
+    expect(defaultShape("s11")).toBe("4-2-3-1");
+    expect(presetsFor("s11", 10)[0].name).toBe("4-2-3-1");
+    expect(defaultShape("futsal5")).toBeNull();
+  });
+  it("lays a 4/3/3 role split out as 4-2-3-1 and names it", () => {
+    const slots = autoSlots(unit, "s11");
+    expect(new Set(Object.values(slots)).size).toBe(11);
+    expect(Object.values(slots)).toEqual(expect.arrayContaining(["L-DM", "R-DM", "AM", "LW", "RW", "ST"]));
+    expect(shapeOf(slots, "s11")).toBe("4-2-3-1");
+  });
+  it("tells 4-3-3 apart from 4-2-3-1", () => {
+    const slots = autoSlots(unit, "s11", "4-3-3");
+    expect(shapeOf(slots, "s11")).toBe("4-3-3");
+    expect(shapeSlotCodes("s11", "4-3-3")).toContain("LCM");
   });
 });

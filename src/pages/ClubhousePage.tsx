@@ -65,7 +65,7 @@ const ClubhousePage = () => {
 
             {GUIDE_SECTIONS.map((section, si) => (
               <motion.div key={si} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: si * 0.03 }} className="mb-4">
-                <h2 className="font-display text-lg tracking-wider text-primary mb-2">{section.title}</h2>
+                <h2 className="text-[15px] font-bold text-foreground mb-2">{section.title}</h2>
                 <div className="surface rounded-2xl overflow-hidden">
                   <Accordion type="multiple">
                     {section.items.map((item, ii) => (
@@ -94,7 +94,7 @@ const ClubhousePage = () => {
             {/* Emblems */}
             {logos.length > 0 && (
               <div className="mb-8">
-                <h3 className="mb-3 flex items-center gap-2 font-display text-xl tracking-wider text-primary">
+                <h3 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground">
                   <Shield size={18} /> {L("엠블럼 변천사", "Emblem Evolution")}
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
@@ -121,7 +121,7 @@ const ClubhousePage = () => {
             {/* Uniforms */}
             {uniforms.length > 0 && (
               <div className="mb-8">
-                <h3 className="mb-3 flex items-center gap-2 font-display text-xl tracking-wider text-primary">
+                <h3 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground">
                   <Shirt size={18} /> {L("유니폼 컬렉션", "Kit Collection")}
                 </h3>
                 <div className="space-y-3">
@@ -148,7 +148,7 @@ const ClubhousePage = () => {
             {/* 보도자료 (formerly Milestones/Trophies) */}
             {milestones.length > 0 && (
               <div className="mb-8">
-                <h3 className="mb-3 flex items-center gap-2 font-display text-xl tracking-wider text-primary">
+                <h3 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground">
                   <Newspaper size={18} /> {L("보도자료", "Press")}
                 </h3>
                 <div className="space-y-3">

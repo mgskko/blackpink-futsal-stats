@@ -37,10 +37,10 @@ function ScoreStepper({ label, value, onChange }: { label: string; value: number
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
       <span className="max-w-full truncate text-[12px] font-bold text-muted-foreground">{label}</span>
-      <div className="flex items-center gap-2">
-        <button onClick={() => onChange(Math.max(0, value - 1))} className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-lg font-black active:scale-90" aria-label={`${label} -1`}>−</button>
-        <span className="w-10 text-center font-num text-4xl font-black tabular-nums">{value}</span>
-        <button onClick={() => onChange(value + 1)} className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-lg font-black active:scale-90" aria-label={`${label} +1`}>+</button>
+      <div className="flex items-center gap-1 min-[380px]:gap-2">
+        <button onClick={() => onChange(Math.max(0, value - 1))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary min-[380px]:h-10 min-[380px]:w-10 text-lg font-black active:scale-90" aria-label={`${label} -1`}>−</button>
+        <span className="w-8 text-center font-num text-3xl font-black tabular-nums min-[380px]:w-10 min-[380px]:text-4xl">{value}</span>
+        <button onClick={() => onChange(value + 1)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary min-[380px]:h-10 min-[380px]:w-10 text-lg font-black active:scale-90" aria-label={`${label} +1`}>+</button>
       </div>
     </div>
   );

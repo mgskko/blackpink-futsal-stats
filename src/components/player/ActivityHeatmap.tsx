@@ -133,7 +133,7 @@ export default function ActivityHeatmap({ playerId, matches, rosters, goalEvents
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mx-4 mt-4 surface rounded-2xl p-4">
-      <h3 className="mb-1 font-display text-lg text-primary">🌿 ACTIVITY</h3>
+      <h3 className="mb-1 text-[15px] font-bold text-foreground">활동 기록</h3>
       <p className="mb-3 text-[10px] text-muted-foreground">{displayYear}년 — {totalDays}일 활동 · 최대 {maxStreak}연속 출석</p>
       
       {/* Month labels */}

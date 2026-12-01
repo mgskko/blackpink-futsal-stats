@@ -93,7 +93,7 @@ export default function PlayerTrophies({ playerId, players, matches, rosters, go
 
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface rounded-2xl p-4">
-      <h3 className="mb-3 font-display text-lg text-primary">🏆 {L("트로피", "Trophies")}</h3>
+      <h3 className="mb-3 text-[15px] font-bold text-foreground">{L("트로피", "Trophies")}</h3>
 
       {mvpRows.length > 0 && (
         <div className="mb-3 overflow-hidden rounded-xl border border-amber-400/40">

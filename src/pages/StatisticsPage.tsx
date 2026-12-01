@@ -1,3 +1,4 @@
+import { StatsSkeleton } from "@/components/loading/Skeletons";
 import { useCallback, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
@@ -156,7 +157,7 @@ const StatisticsPage = () => {
     };
   }, [matches, fTeams, fResults, venues]);
 
-  if (isLoading) return <SplashScreen />;
+  if (isLoading) return <StatsSkeleton />;
 
   const S = (k: string, en: string) => L(k, en);
   const empty = L("기록이 없어요", "No data yet");

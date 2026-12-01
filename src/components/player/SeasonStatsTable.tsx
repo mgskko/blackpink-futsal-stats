@@ -146,7 +146,7 @@ export default function SeasonStatsTable({ isEn, playerId, players, matches, ros
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
       className="mt-4 overflow-hidden surface rounded-2xl">
       <div className="border-b border-border px-4 py-3">
-        <h3 className="font-display text-lg text-primary">📅 {L("시즌별 기록", "Season Stats")}</h3>
+        <h3 className="text-[15px] font-bold text-foreground">{L("시즌별 기록", "Season Stats")}</h3>
         <p className="mt-0.5 text-[10px] text-muted-foreground">
           {L("팀 내 순위는 해당 시즌 출전 선수 기준입니다.", "Ranks are calculated among all players who featured that season.")}
         </p>

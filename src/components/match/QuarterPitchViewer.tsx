@@ -137,6 +137,14 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
   const [idx, setIdx] = useState(0);
   const [sel, setSel] = useState<number | null>(null);
   const [full, setFull] = useState(false);
+  const [tilt, setTilt] = useState(() => {
+    try { return localStorage.getItem("pitch-3d") === "1"; } catch { return false; }
+  });
+  const toggleTilt = () => setTilt(t => {
+    try { localStorage.setItem("pitch-3d", t ? "0" : "1"); } catch { /* private mode */ }
+    return !t;
+  });
+
   useEffect(() => {
     if (!full) return;
     const prev = document.body.style.overflow;
@@ -252,21 +260,29 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
       <div className="mb-2.5 flex items-center justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-[17px] font-bold" style={{ fontFamily: "inherit" }}>{L("라인업", "Lineup")}</h2>
-          <p className="text-[11px] text-muted-foreground">{formatLabel(formatCode ?? DEFAULT_FORMAT, isEn)} · {L("좌우로 넘겨 쿼터 이동", "swipe to change quarter")}</p>
+          <p className="truncate text-[11px] text-muted-foreground">{formatLabel(formatCode ?? DEFAULT_FORMAT, isEn)} · {L("밀어서 쿼터 이동", "swipe for quarters")}</p>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           {isAdmin && matchId != null && (
             <button
               onClick={() => navigate(`/admin/match/${matchId}`)}
-              className="flex items-center gap-1 rounded-full border border-primary/50 px-3 py-1.5 text-[11px] font-bold text-primary"
+              className="flex h-8 items-center gap-1 rounded-full border border-primary/50 px-2.5 text-[11px] font-bold text-primary"
+              aria-label={L("라인업 편집", "Edit lineup")}
             >
-              <SlidersHorizontal size={12} /> {L("라인업 편집", "Edit lineup")}
+              <SlidersHorizontal size={12} /> {L("편집", "Edit")}
             </button>
           )}
-          <button onClick={() => setFull(true)} className="flex items-center gap-1 rounded-full bg-foreground px-3 py-1.5 text-[11px] font-bold text-background">
-            <Maximize2 size={12} /> {L("크게 보기", "Full screen")}
+          <button
+            onClick={toggleTilt}
+            aria-pressed={tilt}
+            className={`h-8 rounded-full px-2.5 font-num text-[11px] font-black transition-colors ${tilt ? "gradient-pink text-primary-foreground" : "border border-border text-muted-foreground"}`}
+          >
+            3D
+          </button>
+          <button onClick={() => setFull(true)} className="flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-background" aria-label={L("크게 보기", "Full screen")}>
+            <Maximize2 size={14} />
           </button>
         </div>
       </div>
@@ -283,7 +299,7 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
           className="mt-2.5"
           {...swipe}
         >
-          <FotmobPitch sport={sportKey} home={home} away={away} token={isSoccer ? (custom ? 30 : 36) : custom ? 40 : 54} onPlayer={setSel} />
+          <FotmobPitch sport={sportKey} home={home} away={away} token={isSoccer ? (custom ? 30 : 36) : custom ? 40 : 54} onPlayer={setSel} tilt={tilt} />
         </motion.div>
       </AnimatePresence>
 
@@ -342,7 +358,7 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
                   style={{ aspectRatio: isSoccer ? "68 / 105" : "25 / 42", maxWidth: "100%" }}
                   {...swipe}
                 >
-                  <FotmobPitch sport={sportKey} home={home} away={away} token={isSoccer ? (custom ? 34 : 44) : custom ? 46 : 64} onPlayer={id => { setFull(false); setSel(id); }} className="h-full" />
+                  <FotmobPitch sport={sportKey} home={home} away={away} token={isSoccer ? (custom ? 34 : 44) : custom ? 46 : 64} onPlayer={id => { setFull(false); setSel(id); }} className="h-full" tilt={tilt} />
                 </motion.div>
               </AnimatePresence>
             </div>
