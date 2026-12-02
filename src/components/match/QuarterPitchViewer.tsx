@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { getPlayerName } from "@/hooks/useFutsalData";
 import { ratingTone } from "@/lib/matchRating";
 import FotmobPitch, { type PitchTeam } from "@/components/match/FotmobPitch";
-import { DEFAULT_FORMAT, formatLabel, getFormat, getSlot, slotMapOf, slotLabel, autoSlots, shapeOf } from "@/lib/positions";
+import { DEFAULT_FORMAT, formatLabel, getFormat, getSlot, effectiveSlotMap, slotLabel, autoSlots, shapeOf } from "@/lib/positions";
 import type { Player, MatchQuarter, GoalEvent, Team } from "@/hooks/useFutsalData";
 
 interface Props {
@@ -35,7 +35,7 @@ function positionsOf(lineup: any, formatCode?: string | null, compact = false) {
   const out: { playerId: number; x: number; y: number; role: string; slot?: string }[] = [];
   if (!lineup) return out;
   // No stored slots → lay the quarter out as a real formation instead of stacking a line on one spot.
-  const stored = slotMapOf(lineup);
+  const stored = effectiveSlotMap(lineup, formatCode);
   const slotMap = Object.keys(stored).length ? stored : autoSlots(lineup, formatCode);
   const mapped = new Set<number>();
   Object.entries(slotMap).forEach(([pid, code]) => {
@@ -396,21 +396,21 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
               <div className="grid grid-cols-4 gap-2 text-center">
                 <div className="rounded-lg bg-secondary/40 p-2">
                   <div className="font-display text-lg text-primary">{selStats.played}</div>
-                  <div className="text-[9px] text-muted-foreground">{L("출전 쿼터", "Quarters")}</div>
+                  <div className="text-[10px] text-muted-foreground">{L("출전 쿼터", "Quarters")}</div>
                 </div>
                 <div className="rounded-lg bg-secondary/40 p-2">
                   <div className="font-display text-lg text-foreground">{selStats.goals}</div>
-                  <div className="text-[9px] text-muted-foreground">{L("골", "Goals")}</div>
+                  <div className="text-[10px] text-muted-foreground">{L("골", "Goals")}</div>
                 </div>
                 <div className="rounded-lg bg-secondary/40 p-2">
                   <div className="font-display text-lg text-foreground">{selStats.assists}</div>
-                  <div className="text-[9px] text-muted-foreground">{L("도움", "Assists")}</div>
+                  <div className="text-[10px] text-muted-foreground">{L("도움", "Assists")}</div>
                 </div>
                 <div className="rounded-lg bg-secondary/40 p-2">
                   <div className={`font-display text-lg ${selStats.margin != null && selStats.margin > 0 ? "text-green-400" : selStats.margin != null && selStats.margin < 0 ? "text-red-400" : "text-foreground"}`}>
                     {selStats.margin == null ? "-" : selStats.margin > 0 ? `+${selStats.margin}` : selStats.margin}
                   </div>
-                  <div className="text-[9px] text-muted-foreground">{L("팀 마진", "Team Margin")}</div>
+                  <div className="text-[10px] text-muted-foreground">{L("팀 마진", "Team Margin")}</div>
                 </div>
               </div>
 
@@ -423,7 +423,7 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
                       const units = isCustomLineup(l) ? [l.teamA, l.teamB] : [l];
                       for (const u of units) {
                         if (!u) continue;
-                        const code = slotMapOf(u)[String(sel)];
+                        const code = effectiveSlotMap(u, formatCode)[String(sel)];
                         if (code) return slotLabel(code, isEn, formatCode);
                         for (const r of ROLE_ORDER) if (idsOf(u[r] ?? u[r.toLowerCase()]).includes(sel)) return roleLabel(r);
                         if (benchOf(u).includes(sel)) return roleLabel("Bench");

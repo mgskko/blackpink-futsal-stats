@@ -103,7 +103,7 @@ export default function ChemistryTab({ players, quarters, goalEvents, rosters, i
       </div>
       <div className="text-right">
         <div className="font-num text-[15px] font-extrabold">{value}</div>
-        {valueSub && <div className="text-[9px] text-muted-foreground">{valueSub}</div>}
+        {valueSub && <div className="text-[10px] text-muted-foreground">{valueSub}</div>}
       </div>
     </div>
   );
@@ -159,7 +159,7 @@ export default function ChemistryTab({ players, quarters, goalEvents, rosters, i
             <div className="min-w-0 flex-1 truncate text-[12px] font-semibold">{data.death.playerIds.map(nameOf).join(" · ")}</div>
             <div className="text-right">
               <div className="font-num text-lg font-extrabold text-win">{pm(data.death.avgMargin)}</div>
-              <div className="text-[9px] text-muted-foreground">{data.death.quarters}Q</div>
+              <div className="text-[10px] text-muted-foreground">{data.death.quarters}Q</div>
             </div>
           </div>
         </Section>

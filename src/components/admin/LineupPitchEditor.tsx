@@ -53,6 +53,9 @@ export default function LineupPitchEditor({ lineup, pool, formatCode, onChange, 
   const activeShape = presets.some(p => p.name === shape) && placedCount >= target ? shape : hintShape;
   const hinted = useMemo(() => new Set(activeShape ? shapeSlotCodes(formatCode, activeShape) : []), [activeShape, formatCode]);
   const [showAll, setShowAll] = useState(false);
+  // the club's shape is fixed (4-2-3-1 in 11-a-side); other shapes stay one tap away
+  const [otherShapes, setOtherShapes] = useState(false);
+  const shownPresets = def && !otherShapes ? presets.filter(p => p.name === def || p.name === activeShape) : presets;
 
   const tray = pool.filter(p => !lineup.slots[String(p.id)]);
 
@@ -107,7 +110,7 @@ export default function LineupPitchEditor({ lineup, pool, formatCode, onChange, 
       {presets.length > 0 && (
         <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1">
           <span className="flex shrink-0 items-center gap-1 text-[11px] font-bold text-muted-foreground"><Wand2 size={12} /> 포메이션</span>
-          {presets.map(p => (
+          {shownPresets.map(p => (
             <button
               key={p.name}
               onClick={() => fillShape(p.name)}
@@ -118,6 +121,11 @@ export default function LineupPitchEditor({ lineup, pool, formatCode, onChange, 
               {p.name}
             </button>
           ))}
+          {def && presets.length > 1 && (
+            <button onClick={() => setOtherShapes(v => !v)} className="shrink-0 rounded-full px-2.5 py-1.5 text-[11px] font-bold text-muted-foreground">
+              {otherShapes ? "기본만" : "다른 포메이션"}
+            </button>
+          )}
         </div>
       )}
 

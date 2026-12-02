@@ -93,3 +93,27 @@ describe("4-2-3-1 default (11-a-side)", () => {
     expect(shapeSlotCodes("s11", "4-3-3")).toContain("LCM");
   });
 });
+
+describe("fixed 4-2-3-1", () => {
+  it("re-lays an old 11-a-side 4-3-3 layout onto 4-2-3-1", async () => {
+    const { normalizeToDefaultShape } = await import("./positions");
+    const old = { 1: "GK", 2: "LB", 3: "CB-L", 4: "CB-R", 5: "RB", 6: "L-DM", 7: "DM", 8: "R-DM", 9: "LW", 10: "ST", 11: "RW" };
+    const n = normalizeToDefaultShape(old, "s11");
+    expect(shapeOf(n, "s11")).toBe("4-2-3-1");
+    expect(n[6]).toBe("L-DM");
+    expect(n[7]).toBe("AM");
+    expect(n[8]).toBe("R-DM");
+    expect(n[10]).toBe("ST");
+  });
+  it("leaves other role splits and futsal alone", async () => {
+    const { normalizeToDefaultShape } = await import("./positions");
+    const threeBack = { 1: "GK", 2: "CB-L", 3: "CB", 4: "CB-R", 5: "L-DM", 6: "R-DM", 7: "LB", 8: "RB", 9: "LW", 10: "ST", 11: "RW" };
+    expect(normalizeToDefaultShape(threeBack, "s11")).toEqual(threeBack);
+    const fut = { 1: "GK", 2: "FIXO", 3: "L-ALA", 4: "R-ALA", 5: "PIVO" };
+    expect(normalizeToDefaultShape(fut, "futsal5")).toEqual(fut);
+  });
+  it("opens old lineups in the editor as 4-2-3-1", () => {
+    const unit = { GK: [1], DF: [2, 3, 4, 5], MF: [6, 7, 8], FW: [9, 10, 11], _slot: { 1: "GK", 2: "LB", 3: "CB-L", 4: "CB-R", 5: "RB", 6: "LCM", 7: "DM", 8: "RCM", 9: "LW", 10: "ST", 11: "RW" } };
+    expect(shapeOf(readSlotLineup(unit, "s11").slots, "s11")).toBe("4-2-3-1");
+  });
+});

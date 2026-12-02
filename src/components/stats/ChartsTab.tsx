@@ -368,7 +368,7 @@ export default function ChartsTab({ players, matches, teams, results, rosters, g
             delay={0.06}
             title={L("평점 분포", "Rating distribution")}
             subtitle={L(`정회원 경기 평점 ${d.ratings.n}개`, `${d.ratings.n} member match ratings`)}
-            kpi={<span className="text-right"><span className="block font-num text-lg font-extrabold leading-none">{d.ratings.mean.toFixed(2)}</span><span className="text-[9px] text-muted-foreground">{L("평균", "mean")}</span></span>}
+            kpi={<span className="text-right"><span className="block font-num text-lg font-extrabold leading-none">{d.ratings.mean.toFixed(2)}</span><span className="text-[10px] text-muted-foreground">{L("평균", "mean")}</span></span>}
             table={{ head: [L("구간", "Bin"), L("횟수", "Count")], rows: d.ratings.bins.map(b => [`${b.bin}–${(Number(b.bin) + 0.5).toFixed(1)}`, b.count]) }}
           >
             <ResponsiveContainer width="100%" height={170}>

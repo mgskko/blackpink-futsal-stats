@@ -95,7 +95,7 @@ export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="font-num text-2xl font-extrabold leading-none tracking-tight">{winRate}<span className="text-sm">%</span></span>
-            <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-widest text-muted-foreground">{L("승률", "Win")}</span>
+            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{L("승률", "Win")}</span>
           </div>
         </div>
 

@@ -83,19 +83,19 @@ export default function POTMCard({ players, matches, teams, results, rosters, go
               <div className="grid grid-cols-4 gap-2 mt-2">
                 <div className="text-center">
                   <div className="font-display text-lg text-yellow-300">{potm.goals}</div>
-                  <div className="text-[8px] text-yellow-500/60">{L("골", "G")}</div>
+                  <div className="text-[10px] text-yellow-500/60">{L("골", "G")}</div>
                 </div>
                 <div className="text-center">
                   <div className="font-display text-lg text-yellow-300">{potm.assists}</div>
-                  <div className="text-[8px] text-yellow-500/60">{L("도움", "A")}</div>
+                  <div className="text-[10px] text-yellow-500/60">{L("도움", "A")}</div>
                 </div>
                 <div className="text-center">
                   <div className="font-display text-lg text-yellow-300">{potm.appearances}</div>
-                  <div className="text-[8px] text-yellow-500/60">{L("출전", "GP")}</div>
+                  <div className="text-[10px] text-yellow-500/60">{L("출전", "GP")}</div>
                 </div>
                 <div className="text-center">
                   <div className="font-display text-lg text-yellow-300">{potm.momCount}</div>
-                  <div className="text-[8px] text-yellow-500/60">MOM</div>
+                  <div className="text-[10px] text-yellow-500/60">MOM</div>
                 </div>
               </div>
             </div>

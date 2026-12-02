@@ -25,7 +25,7 @@ export default function DetailHeader({ title, subtitle, right }: Props) {
   const latin = !/[^\x20-\x7E]/.test(title);
   return (
     <div
-      className="sticky z-30 -mt-[env(safe-area-inset-top)] border-b border-white/[0.06] bg-background/70 backdrop-blur-2xl backdrop-saturate-150"
+      className="glass-bar sticky z-30 -mt-[env(safe-area-inset-top)]"
       style={{ top: 0, paddingTop: "env(safe-area-inset-top)" }}
     >
       <div className="flex h-14 items-center gap-3 px-3">

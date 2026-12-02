@@ -68,7 +68,7 @@ export default function PlayerStatsTable({ rows, isEn, isAdmin, onOpen, onEditRa
               title={`${L("공격", "ATT")} ${r.detail.attack} · ${L("영향", "IMP")} ${r.detail.impact} · ${L("수비", "DEF")} ${r.detail.defense} · ${L("결과", "RES")} ${r.detail.teamMod}`}
             >
               <RatingBadge value={r.detail.rating} size="sm" />
-              {r.detail.isOverride && <span className="block text-[8px] text-primary">{L("보정", "adj.")}</span>}
+              {r.detail.isOverride && <span className="block text-[10px] text-primary">{L("보정", "adj.")}</span>}
             </button>
           </div>
         ))}

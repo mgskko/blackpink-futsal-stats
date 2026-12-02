@@ -96,7 +96,7 @@
     --secondary: 240 10% 13%;
     --secondary-foreground: 240 10% 96%;
     --muted: 240 8% 15%;
-    --muted-foreground: 240 6% 60%;
+    --muted-foreground: 240 6% 66%;
     --accent: 280 85% 68%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 62%;
@@ -151,6 +151,7 @@
 
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     color-scheme: dark;
   }
@@ -192,6 +193,15 @@
   ::-webkit-scrollbar-track { background: transparent; }
 
   button, a, [role="button"] { touch-action: manipulation; }
+
+  /* ── iOS ──────────────────────────────────────────────────────────
+   * Safari zooms the page when a focused field is under 16px — keep fields at 16px on touch.
+   * No long-press callout / text selection on controls, so taps feel native. */
+  @supports (-webkit-touch-callout: none) {
+    input, textarea, select { font-size: max(16px, 1em) !important; }
+    button, [role="button"], [role="tab"], nav a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    img { -webkit-touch-callout: none; }
+  }
 }
 
 @layer components {
@@ -285,6 +295,28 @@
       -webkit-backdrop-filter: blur(16px) saturate(160%);
     }
   }
+
+  /* iOS-style translucent chrome (nav bars, tab bars, sticky filters): thick material + hairline */
+  .glass-bar {
+    background: hsl(var(--background) / 0.72);
+    backdrop-filter: blur(24px) saturate(185%);
+    -webkit-backdrop-filter: blur(24px) saturate(185%);
+    border-bottom: 0.5px solid hsl(var(--glass-border) / calc(var(--glass-border-opacity) + 0.08));
+  }
+  /* iOS sheet / modal material */
+  .glass-sheet {
+    background:
+      radial-gradient(120% 60% at 50% 0%, hsl(0 0% 100% / 0.06), transparent 60%),
+      hsl(var(--background) / 0.82);
+    backdrop-filter: blur(32px) saturate(180%);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.12), 0 -20px 60px -20px hsl(0 0% 0% / 0.6);
+  }
+
+  /* iOS-like press: the row sinks slightly into the screen */
+  .press-3d { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 180ms; transform-origin: 50% 50%; }
+  .press-3d:active { transform: perspective(700px) translateZ(-10px) scale(0.985); }
+  @media (prefers-reduced-motion: reduce) { .press-3d:active { transform: none; } }
 
   .glass-glow {
     box-shadow:

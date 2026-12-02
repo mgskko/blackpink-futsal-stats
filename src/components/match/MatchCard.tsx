@@ -39,7 +39,7 @@ function Crest({ name, ours }: { name: string; ours?: boolean }) {
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360;
   return (
     <span
-      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-black text-white"
+      className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-black text-white"
       style={{ background: `linear-gradient(145deg, hsl(${h} 65% 52%), hsl(${(h + 40) % 360} 55% 30%))` }}
     >
       {name.trim().charAt(0)}
@@ -58,14 +58,14 @@ function MatchCard(p: Props) {
     <button
       type="button"
       onClick={p.onClick}
-      className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.03] active:bg-white/[0.06]"
+      className="press-3d flex w-full items-center gap-3 px-3.5 py-2.5 text-left hover:bg-white/[0.03] active:bg-white/[0.06]"
     >
       <div className="flex w-11 shrink-0 flex-col items-center border-r border-white/[0.06] pr-3 text-center">
         <span className="font-num text-[13px] font-bold leading-tight">
           {d.getMonth() + 1}.{d.getDate()}
         </span>
         <span className="text-[10px] font-medium text-muted-foreground">{(p.isEn ? DOW_EN : DOW_KO)[d.getDay()]}</span>
-        <span className={`mt-0.5 text-[9px] font-bold ${played ? "text-muted-foreground" : "text-primary"}`}>{played ? (p.isEn ? "FT" : "종료") : p.statusLabel}</span>
+        <span className={`mt-0.5 text-[10px] font-bold ${played ? "text-muted-foreground" : "text-primary"}`}>{played ? (p.isEn ? "FT" : "종료") : p.statusLabel}</span>
       </div>
 
       <div className="min-w-0 flex-1 space-y-1.5">

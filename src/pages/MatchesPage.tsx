@@ -155,7 +155,7 @@ const MatchesPage = () => {
 
       <SeasonHero record={record} next={next} isEn={isEn} onOpenMatch={id => navigate(`/match/${id}`)} />
 
-      <div className="sticky z-30 space-y-2 border-b border-white/[0.04] bg-background/85 px-4 pb-3 pt-4 backdrop-blur-xl" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
+      <div className="glass-bar sticky z-30 space-y-2 px-4 pb-3 pt-4" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
         <div className="segmented flex w-full" role="tablist">
           {([
             ["results", isEn ? `Results ${played.length}` : `결과 ${played.length}`],

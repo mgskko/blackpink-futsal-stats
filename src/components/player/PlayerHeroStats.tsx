@@ -40,7 +40,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
         </span>
         <span className={`rounded-xl px-2.5 py-1 font-num text-lg font-extrabold leading-none ring-1 ${ratingColor}`}>
           {rating.toFixed(2)}
-          <span className="ml-1 align-middle text-[9px] font-bold uppercase tracking-wider opacity-70">
+          <span className="ml-1 align-middle text-[10px] font-bold uppercase tracking-wider opacity-70">
             {L("평점", "Rating")}
           </span>
         </span>
@@ -59,7 +59,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
         {sub.map(s => (
           <div key={s.label} className="px-1 py-2.5 text-center">
             <div className="font-num text-[15px] font-bold text-foreground">{s.value}</div>
-            <div className="mt-0.5 text-[9px] leading-tight text-muted-foreground">{s.label}</div>
+            <div className="mt-0.5 text-[10px] leading-tight text-muted-foreground">{s.label}</div>
           </div>
         ))}
       </div>

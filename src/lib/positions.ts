@@ -513,7 +513,7 @@ export function readSlotLineup(unit: any, formatCode: string | null | undefined,
     });
   });
   const bench = idsIn(unit?.Bench ?? unit?.bench).filter(id => keep(id) && !slots[String(id)]);
-  return { slots, bench };
+  return { slots: normalizeToDefaultShape(slots, formatCode), bench };
 }
 
 /** Write slot assignments back as a stored unit (role arrays + `_slot`), keeping other keys (e.g. `formation`). */
@@ -582,3 +582,30 @@ export function shapeSlotCodes(formatCode: string | null | undefined, preset: st
 
 /** Players on the pitch for a format ("futsal5" → 5, "s11" → 11). */
 export const playersOnPitch = (formatCode?: string | null) => Number(getFormat(formatCode).code.replace(/\D/g, "")) || 5;
+
+/**
+ * The club plays a fixed shape per format (4-2-3-1 in 11-a-side). A stored layout with the same
+ * role split but other spots (e.g. an old 4-3-3: L-DM/DM/R-DM or LCM/DM/RCM) is re-laid onto the
+ * default shape, keeping each line's left-to-right order. Other layouts are returned unchanged.
+ */
+export function normalizeToDefaultShape(slotMap: Record<string, string>, formatCode?: string | null): Record<string, string> {
+  const def = defaultShape(formatCode);
+  const codes = def ? namedShape(formatCode, def) : null;
+  if (!def || !codes) return slotMap;
+  const entries = Object.entries(slotMap).map(([pid, code]) => ({ pid, code, sl: getSlot(code, formatCode) }));
+  if (entries.some(e => !e.sl)) return slotMap;
+  if (shapeOf(slotMap, formatCode) === def) return slotMap;
+  const want = countsOfSlots(codes, formatCode);
+  const have = countsOfSlots(entries.map(e => e.code), formatCode);
+  const gk = entries.filter(e => e.sl!.role === "GK");
+  if (gk.length !== 1 || want.DF !== have.DF || want.MF !== have.MF || want.FW !== have.FW) return slotMap;
+  const players = entries.filter(e => e.sl!.role !== "GK").sort((a, b) => ROLE_RANK[a.sl!.role] - ROLE_RANK[b.sl!.role] || a.sl!.x - b.sl!.x);
+  const targets = orderedOutfield(codes, formatCode);
+  const out: Record<string, string> = { [gk[0].pid]: codes[0] };
+  players.forEach((p, i) => { out[p.pid] = targets[i].code; });
+  return out;
+}
+
+/** A unit's stored slots as the app shows them (11-a-side layouts snapped to the club's 4-2-3-1). */
+export const effectiveSlotMap = (unit: any, formatCode?: string | null): Record<string, string> =>
+  normalizeToDefaultShape(slotMapOf(unit), formatCode);
