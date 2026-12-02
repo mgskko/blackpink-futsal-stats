@@ -19,7 +19,7 @@ const ThemeToggle = () => {
       type="button"
       onClick={toggle}
       aria-label={isDark ? t("theme.switchToLight") : t("theme.switchToDark")}
-      className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-secondary text-foreground backdrop-blur-xl transition-all hover:bg-secondary dark:border-border"
+      className="glass-btn flex h-8 w-8 items-center justify-center rounded-full text-foreground"
     >
       {mounted ? (
         isDark ? <Moon size={14} /> : <Sun size={14} />

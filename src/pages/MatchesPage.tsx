@@ -144,7 +144,7 @@ const MatchesPage = () => {
           isAdmin ? (
             <button
               onClick={() => navigate("/admin")}
-              className="liquid-glass pressable flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-primary"
+              className="glass-btn lg-refract flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-primary"
             >
               <PenSquare size={12} />
               {t("matches.manage")}

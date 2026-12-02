@@ -119,7 +119,7 @@ const PlayersPage = () => {
         title="PLAYERS"
         subtitle={L(`스쿼드 ${active.length}명`, `${active.length} in squad`)}
         rightSlot={
-          <button onClick={() => navigate("/compare")} className="liquid-glass pressable flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-primary">
+          <button onClick={() => navigate("/compare")} className="glass-btn lg-refract flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-primary">
             <Swords size={12} /> {L("1:1 비교", "Compare")}
           </button>
         }

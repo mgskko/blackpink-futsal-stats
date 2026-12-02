@@ -11,6 +11,7 @@ import PWAInstallPrompt from "@/components/PWAInstallPrompt";
 import AppErrorBoundary from "@/components/AppErrorBoundary";
 import RouteLoader from "@/components/RouteLoader";
 import FetchBar from "@/components/loading/FetchBar";
+import LiquidGlassDefs from "@/components/fx/LiquidGlassDefs";
 import ScrollToTop from "@/components/ScrollToTop";
 import MatchesPage from "@/pages/MatchesPage";
 
@@ -76,6 +77,7 @@ const App = () => (
       <AuthProvider>
         <TooltipProvider>
           <Toaster />
+          <LiquidGlassDefs />
           <Sonner />
           <BrowserRouter>
             <ScrollToTop />

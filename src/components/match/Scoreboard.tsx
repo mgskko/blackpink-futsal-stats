@@ -40,7 +40,7 @@ export default function Scoreboard(p: Props) {
   const glow = tone === "win" ? "hsl(var(--win))" : tone === "loss" ? "hsl(var(--loss))" : tone === "draw" ? "hsl(var(--draw))" : "hsl(var(--primary))";
 
   return (
-    <Tilt3D max={7} wrapperClassName="mx-4 mt-4" className="liquid-glass overflow-hidden rounded-[28px]">
+    <Tilt3D max={7} wrapperClassName="mx-4 mt-4" className="surface overflow-hidden rounded-3xl">
       <div className="relative px-5 pb-5 pt-6" style={{ transformStyle: "preserve-3d" }}>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           {/* our crest */}

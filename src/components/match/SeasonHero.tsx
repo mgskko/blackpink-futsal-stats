@@ -60,7 +60,7 @@ export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
   const gd = record.goalsFor - record.goalsAgainst;
 
   return (
-    <Tilt3D max={6} wrapperClassName="mx-4" className="liquid-glass overflow-hidden rounded-[28px]">
+    <Tilt3D max={6} wrapperClassName="mx-4" className="surface overflow-hidden rounded-3xl">
       {/* ambient glow */}
 
       <div className="relative flex items-center gap-4 p-5 pb-4" style={{ transformStyle: "preserve-3d" }}>

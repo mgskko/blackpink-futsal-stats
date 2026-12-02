@@ -32,7 +32,7 @@ export default function DetailHeader({ title, subtitle, right }: Props) {
         <button
           onClick={back}
           aria-label="Back"
-          className="liquid-glass pressable flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground"
+          className="glass-btn lg-refract flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground"
         >
           <ChevronLeft size={20} />
         </button>
