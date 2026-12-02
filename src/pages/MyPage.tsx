@@ -136,7 +136,7 @@ const MyPage = () => {
       <div className="px-4 space-y-4">
         {/* Profile card (3D tilt) */}
         <Tilt3D max={8} className="rounded-3xl">
-          <div className="liquid-glass relative overflow-hidden rounded-3xl p-5">
+          <div className="surface relative overflow-hidden rounded-3xl p-5">
             <div className="flex items-center gap-4">
               <PlayerAvatar player={linkedPlayer} size={68} ring />
               <div className="min-w-0 flex-1">

@@ -309,7 +309,7 @@ const PlayerDetailPage = () => {
       {/* Profile Header Card */}
       <Tilt3D max={9} wrapperClassName="mx-4 mt-4" className="rounded-3xl" holo={!inactive}>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-        className={`liquid-glass overflow-hidden rounded-3xl border border-border ${inactive ? "opacity-60 grayscale" : ""}`}
+        className={`surface overflow-hidden rounded-3xl ${inactive ? "opacity-60 grayscale" : ""}`}
       >
         <div className="relative p-5">
           {player.back_number !== null && player.back_number !== undefined && (

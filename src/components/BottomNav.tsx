@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Trophy, Users, BarChart3, UserCircle, Shield, Landmark, type LucideIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -11,9 +12,10 @@ interface Tab {
 }
 
 /**
- * Floating liquid-glass tab bar. Inactive tabs are icon-only so 7–8
- * destinations fit a 375 px phone; the active tab grows a glass capsule that
- * springs between positions and reveals its label.
+ * iOS 26 style floating Liquid Glass tab bar.
+ * Minimises on scroll down (labels fold away, the capsule shrinks — like
+ * `.tabBarMinimizeBehavior(.onScrollDown)`) and expands again on scroll up or near the top.
+ * Engines without backdrop blur get the solid fallback from `.liquid-glass`.
  */
 const BottomNav = () => {
   const location = useLocation();
@@ -42,33 +44,66 @@ const BottomNav = () => {
   const current = owner(location.pathname);
   const isActive = (path: string) => (path === "/" ? current === "/" : current.startsWith(path));
 
+  // minimise on scroll down, expand on scroll up / near the top
+  const [mini, setMini] = useState(false);
+  const lastY = useRef(0);
+  useEffect(() => {
+    setMini(false);
+    lastY.current = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const dy = y - lastY.current;
+      if (y < 80) setMini(false);
+      else if (dy > 8) setMini(true);
+      else if (dy < -8) setMini(false);
+      if (Math.abs(dy) > 8) lastY.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [location.pathname]);
+
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg border-t border-border bg-background/[0.97] backdrop-blur-md"
-      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      className="pointer-events-none fixed inset-x-0 z-50 mx-auto flex max-w-lg justify-center px-3"
+      style={{ bottom: "max(0.75rem, calc(env(safe-area-inset-bottom) + 0.25rem))" }}
     >
-      <div className="flex items-stretch">
+      <motion.div
+        layout
+        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+        className="liquid-glass lg-refract pointer-events-auto flex items-center rounded-full p-1"
+        style={{ width: mini ? "auto" : "100%" }}
+        onClick={() => mini && setMini(false)}
+      >
         {tabs.map(tab => {
           const active = isActive(tab.path);
           const Icon = tab.icon;
           return (
             <motion.button
+              layout
               key={tab.path}
-              onClick={() => navigate(tab.path)}
+              onClick={e => { if (mini) { e.stopPropagation(); setMini(false); } navigate(tab.path); }}
               aria-label={tab.label}
               aria-current={active ? "page" : undefined}
               whileTap={{ scale: 0.92 }}
-              className={`flex h-[56px] flex-1 flex-col items-center justify-center gap-1 transition-colors ${
-                active ? "text-primary" : "text-muted-foreground"
-              }`}
+              className={`relative flex flex-col items-center justify-center rounded-full transition-colors ${
+                mini ? "h-11 w-11" : "h-[54px] flex-1 gap-0.5"
+              } ${active ? "text-primary" : "text-foreground/70"}`}
             >
-              <Icon size={22} strokeWidth={active ? 2.3 : 1.8} />
-              <span className={`text-[11px] tracking-tight ${active ? "font-bold" : "font-medium"}`}>{tab.label}</span>
+              {active && (
+                <motion.span
+                  layoutId="nav-capsule"
+                  className="absolute inset-0.5 rounded-full bg-primary/10"
+                  style={{ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6), inset 0 0 0 1px hsl(var(--primary) / 0.18)" }}
+                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                />
+              )}
+              <Icon size={mini ? 20 : 21} strokeWidth={active ? 2.3 : 1.8} className="relative z-10" />
+              {!mini && <span className={`relative z-10 text-[10px] tracking-tight ${active ? "font-bold" : "font-medium"}`}>{tab.label}</span>}
             </motion.button>
           );
         })}
-      </div>
+      </motion.div>
     </nav>
   );
 };

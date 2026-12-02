@@ -55,6 +55,16 @@
     --card-shadow: 0 4px 48px rgba(0, 0, 0, 0.08);
     --surface-shadow: var(--card-shadow);
 
+    /* Liquid Glass (light) */
+    --lg-fill: rgba(255, 255, 255, 0.52);
+    --lg-bar: rgba(255, 255, 255, 0.68);
+    --lg-sheet: rgba(255, 255, 255, 0.78);
+    --lg-rim: rgba(255, 255, 255, 0.75);
+    --lg-hairline: rgba(0, 0, 0, 0.07);
+    --lg-sheen: rgba(255, 255, 255, 0.7);
+    --lg-blur: 22px;
+    --lg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 8px 28px rgba(0, 0, 0, 0.12);
+
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 12%;
     --sidebar-primary: 355 100% 66%;
@@ -136,6 +146,16 @@
     --glass-highlight: 0 0% 100% / 0.06;
     --card-shadow: 0 4px 32px rgba(0, 0, 0, 0.45);
     --surface-shadow: var(--card-shadow);
+
+    /* Liquid Glass (dark) */
+    --lg-fill: rgba(40, 40, 46, 0.5);
+    --lg-bar: rgba(18, 18, 22, 0.62);
+    --lg-sheet: rgba(24, 24, 28, 0.78);
+    --lg-rim: rgba(255, 255, 255, 0.14);
+    --lg-hairline: rgba(255, 255, 255, 0.08);
+    --lg-sheen: rgba(255, 255, 255, 0.12);
+    --lg-blur: 22px;
+    --lg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 32px rgba(0, 0, 0, 0.55);
 
     --sidebar-background: 240 18% 5%;
     --sidebar-foreground: 240 10% 96%;
@@ -237,30 +257,54 @@
 }
 
 @layer utilities {
-  /* The former glass/liquid materials render as the flat system: solid surfaces, hairlines,
-   * one soft shadow. Class names stay so every screen switches at once. */
-  .glass, .glass-strong {
-    background: hsl(var(--card));
-    border: 1px solid hsl(var(--border));
-  }
-  .liquid-glass {
+  /* ====== Liquid Glass (iOS 26 material) ======
+   * Content stays flat white; the *chrome* floats above it in glass: tab bar, navigation bar,
+   * buttons, alerts/sheets/toasts. Translucent fill + backdrop blur/saturation + specular rim.
+   * Chromium also refracts the backdrop through #lg-refract (<LiquidGlassDefs/>).
+   * Fallback (no backdrop-filter, or "reduce transparency") → solid surfaces, see bottom. */
+  .liquid-glass, .glass-btn, .glass, .glass-strong {
     position: relative;
-    background: hsl(var(--card));
-    border: 1px solid hsl(var(--border) / 0.7);
-    box-shadow: var(--card-shadow);
+    isolation: isolate;
+    background: var(--lg-fill);
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+    backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+    border: 1px solid var(--lg-rim);
+    box-shadow: var(--lg-shadow);
+  }
+  /* specular sheen along the top edge, like light caught in the glass */
+  .liquid-glass::before, .glass-btn::before, .glass-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, var(--lg-sheen) 0%, transparent 45%);
+    z-index: 0;
+  }
+  :where(.liquid-glass, .glass-btn, .glass-bar) > :where(*) { position: relative; z-index: 1; }
+  .lg-svg .liquid-glass.lg-refract {
+    -webkit-backdrop-filter: url(#lg-refract) blur(8px) saturate(190%);
+    backdrop-filter: url(#lg-refract) blur(8px) saturate(190%);
   }
 
-  /* top/bottom chrome: white bar with a hairline */
+  /* Glass button (≈ SwiftUI .thinMaterial + capsule, press scale 0.95 with a spring) */
+  .glass-btn { transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 150ms; }
+  .glass-btn:active { transform: scale(0.95); }
+
+  /* Navigation / sticky bars: content scrolls visibly underneath */
   .glass-bar {
-    background: hsl(var(--background) / 0.96);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid hsl(var(--border));
+    position: relative;
+    background: var(--lg-bar);
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+    backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+    border-bottom: 1px solid var(--lg-hairline);
   }
-  /* sheets / modals */
+  /* Alerts, sheets, toasts: translucent + blurred */
   .glass-sheet {
-    background: hsl(var(--background));
-    box-shadow: 0 -8px 48px rgba(0, 0, 0, 0.12);
+    background: var(--lg-sheet);
+    -webkit-backdrop-filter: blur(36px) saturate(180%);
+    backdrop-filter: blur(36px) saturate(180%);
+    box-shadow: inset 0 1px 0 var(--lg-sheen), 0 -10px 48px rgba(0, 0, 0, 0.14);
   }
 
   /* press: the row sinks slightly (3D) */
@@ -278,12 +322,16 @@
   .neon-line { height: 1px; background: hsl(var(--border)); }
   .holo-foil { display: none; }
 
-  /* Primary action: solid coral, darker on hover/press (#ff5160 → #db3b57) */
+  /* Primary action: tinted coral glass (iOS 26 prominent glass button). #ff5160 → #db3b57 on press */
   .gradient-pink, .gradient-pink-dark {
-    background: hsl(var(--primary));
-    transition: background-color 120ms ease;
+    background: hsl(var(--primary) / 0.9);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 6px 18px -8px hsl(var(--primary) / 0.55);
+    transition: background-color 120ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  .gradient-pink:hover, .gradient-pink:active, .gradient-pink-dark:hover { background: hsl(var(--primary-hover)); }
+  .gradient-pink:hover, .gradient-pink-dark:hover { background: hsl(var(--primary-hover) / 0.94); }
+  button.gradient-pink:active { transform: scale(0.97); }
 
   /* Skeleton shimmer */
   .shimmer {
@@ -298,6 +346,19 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
 
   .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 6.5rem); }
+
+  /* ── Fallback: no backdrop blur (older engines) or "reduce transparency" → solid chrome ── */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .liquid-glass, .glass-btn, .glass, .glass-strong { background: hsl(var(--card)); }
+    .glass-bar { background: hsl(var(--background)); }
+    .glass-sheet { background: hsl(var(--background)); }
+    .gradient-pink, .gradient-pink-dark { background: hsl(var(--primary)); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .liquid-glass, .glass-btn, .glass, .glass-strong { background: hsl(var(--card)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .glass-bar, .glass-sheet { background: hsl(var(--background)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .gradient-pink, .gradient-pink-dark { background: hsl(var(--primary)); }
+  }
 
   /* Semantic match result colors */
   .text-win { color: hsl(var(--win)); }

@@ -169,7 +169,7 @@ const StatisticsPage = () => {
         title="STATS"
         subtitle={L(`정회원 ${memberPlayers.length}명 · ${matches.length}경기 기준`, `${memberPlayers.length} members · ${matches.length} matches`)}
         rightSlot={
-          <button onClick={() => navigate("/compare")} className="liquid-glass pressable flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-primary">
+          <button onClick={() => navigate("/compare")} className="glass-btn lg-refract flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-primary">
             <Swords size={12} /> {L("1:1 비교", "Compare")}
           </button>
         }

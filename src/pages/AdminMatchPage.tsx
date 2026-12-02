@@ -21,7 +21,7 @@ export function AdminMatchScreen() {
           title="경기 기록"
           subtitle={match ? `${match.date} · ${match.is_custom ? "자체전" : `vs ${opp ?? "상대 미정"}`}` : undefined}
           right={
-            <button onClick={() => navigate(`/match/${matchId}`)} className="liquid-glass pressable flex h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-primary">
+            <button onClick={() => navigate(`/match/${matchId}`)} className="glass-btn lg-refract flex h-9 items-center gap-1 rounded-full px-3 text-xs font-bold text-primary">
               경기 화면 <ExternalLink size={12} />
             </button>
           }
