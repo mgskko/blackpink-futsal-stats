@@ -35,7 +35,6 @@ export default function PlayerOfTheMatch({ player, detail, name, teamLabel, isEn
       >
         {/* front */}
         <button onClick={() => setFlipped(true)} className={`${face} surface flex items-center gap-3 p-4 text-left`} aria-label={L("평점 구성 보기", "Show rating breakdown")}>
-          <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/25 blur-3xl" />
           <div className="relative">
             <PlayerAvatar player={player} size={56} ring />
             <span className="absolute -bottom-1 -right-1 text-lg">👑</span>

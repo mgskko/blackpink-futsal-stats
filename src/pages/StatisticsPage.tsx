@@ -37,7 +37,7 @@ function RecordList({ title, rows, isEn, limit = 8 }: { title: string; rows: Rec
         <h3 className="text-[14px] font-bold" style={{ fontFamily: "inherit" }}>{title}</h3>
         <span className="font-num text-[10px] text-muted-foreground">{isEn ? "GP  W-D-L  Win%" : "경기  승-무-패  승률"}</span>
       </div>
-      <div className="divide-y divide-white/[0.05]">
+      <div className="divide-y divide-border">
         {shown.map(r => (
           <div key={r.name} className="flex items-center gap-3 px-4 py-2">
             <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{r.name}</span>
@@ -55,7 +55,7 @@ function RecordList({ title, rows, isEn, limit = 8 }: { title: string; rows: Rec
         ))}
       </div>
       {rows.length > limit && (
-        <button onClick={() => setAll(v => !v)} className="w-full border-t border-white/[0.05] py-2.5 text-xs font-bold text-primary">
+        <button onClick={() => setAll(v => !v)} className="w-full border-t border-border py-2.5 text-xs font-bold text-primary">
           {all ? (isEn ? "Show less" : "접기") : isEn ? `Show all ${rows.length}` : `전체 ${rows.length}개 보기`}
         </button>
       )}
@@ -255,18 +255,18 @@ const StatisticsPage = () => {
                   { v: team.ga, l: L("실점", "Conceded") },
                   { v: team.cs, l: L("무실점", "Clean sheets") },
                 ].map(x => (
-                  <div key={x.l} className="rounded-xl bg-black/15 py-2.5">
+                  <div key={x.l} className="rounded-xl bg-secondary py-2.5">
                     <div className="font-num text-lg font-extrabold">{x.v}</div>
                     <div className="text-[10px] text-muted-foreground">{x.l}</div>
                   </div>
                 ))}
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2 text-center">
-                <div className="rounded-xl bg-black/15 py-2">
+                <div className="rounded-xl bg-secondary py-2">
                   <div className="font-num text-base font-bold">{(team.gf / Math.max(1, team.played)).toFixed(2)}</div>
                   <div className="text-[10px] text-muted-foreground">{L("경기당 득점", "Goals / match")}</div>
                 </div>
-                <div className="rounded-xl bg-black/15 py-2">
+                <div className="rounded-xl bg-secondary py-2">
                   <div className="font-num text-base font-bold">{(team.ga / Math.max(1, team.played)).toFixed(2)}</div>
                   <div className="text-[10px] text-muted-foreground">{L("경기당 실점", "Conceded / match")}</div>
                 </div>

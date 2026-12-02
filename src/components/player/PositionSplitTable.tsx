@@ -51,14 +51,14 @@ export default function PositionSplitTable({ playerId, quarters, goalEvents, isE
         <h3 className="text-[15px] font-bold" style={{ fontFamily: "inherit" }}>{L("세부 포지션별 기록", "By detailed position")}</h3>
         <p className="text-[11px] text-muted-foreground">{L("그 포지션으로 뛴 쿼터의 골·도움·득실", "Goals, assists and goal difference in quarters at each position")}</p>
       </div>
-      <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2 text-[10px] font-bold text-muted-foreground">
+      <div className="flex items-center gap-2 border-b border-border px-4 py-2 text-[10px] font-bold text-muted-foreground">
         <span className="flex-1">{L("포지션", "Position")}</span>
         <span className="w-8 text-center">Q</span>
         <span className="w-8 text-center">{L("골", "G")}</span>
         <span className="w-8 text-center">{L("도움", "A")}</span>
         <span className="w-12 text-center">{L("득실/Q", "+/- Q")}</span>
       </div>
-      <div className="divide-y divide-white/[0.05]">
+      <div className="divide-y divide-border">
         {rows.map(r => {
           const pm = (r.gf - r.ga) / r.q;
           return (

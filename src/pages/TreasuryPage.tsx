@@ -408,7 +408,7 @@ const TreasuryPage = () => {
         {tab === "rules" && (
           <div className="space-y-3">
             <section className="surface rounded-2xl p-4">
-              <h3 className="text-sm font-bold text-primary">
+              <h3 className="text-sm font-bold text-foreground">
                 {isEnglish ? "Late & no-show fines" : "지각 · 노쇼 벌금제"}
               </h3>
               <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
@@ -431,7 +431,7 @@ const TreasuryPage = () => {
             </section>
 
             <section className="surface rounded-2xl p-4">
-              <h3 className="text-sm font-bold text-primary">
+              <h3 className="text-sm font-bold text-foreground">
                 {isEnglish ? "Monthly dues & guest fees" : "회비 및 용병비 규칙"}
               </h3>
               <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
@@ -454,7 +454,7 @@ const TreasuryPage = () => {
             </section>
 
             <section className="surface rounded-2xl p-4">
-              <h3 className="text-sm font-bold text-primary">
+              <h3 className="text-sm font-bold text-foreground">
                 {isEnglish ? "Water & drinks settlement" : "물 · 음료 정산"}
               </h3>
               <p className="mt-2 text-xs text-muted-foreground">

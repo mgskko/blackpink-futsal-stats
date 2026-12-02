@@ -10,7 +10,7 @@ const LanguageToggle = () => {
 
   return (
     <div
-      className="flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1 backdrop-blur-xl dark:border-white/10"
+      className="flex items-center gap-1 rounded-full border border-border bg-secondary p-1 backdrop-blur-xl dark:border-border"
       role="group"
       aria-label="Language"
     >

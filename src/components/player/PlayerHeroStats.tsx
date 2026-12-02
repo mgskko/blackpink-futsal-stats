@@ -34,7 +34,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
       className="surface mx-4 mt-3 overflow-hidden rounded-3xl">
-      <div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <span className="eyebrow">
           {L("시즌 퍼포먼스", "Performance summary")}
         </span>
@@ -46,7 +46,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
         </span>
       </div>
 
-      <div className="grid grid-cols-3 divide-x divide-white/[0.06]">
+      <div className="grid grid-cols-3 divide-x divide-border">
         {main.map(s => (
           <div key={s.label} className="px-2 py-4 text-center">
             <div className="font-num text-[32px] font-black leading-none tracking-tight text-primary">{s.value}</div>
@@ -55,7 +55,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
         ))}
       </div>
 
-      <div className="grid grid-cols-5 divide-x divide-white/[0.06] border-t border-white/[0.06] bg-black/10">
+      <div className="grid grid-cols-5 divide-x divide-border border-t border-border bg-secondary">
         {sub.map(s => (
           <div key={s.label} className="px-1 py-2.5 text-center">
             <div className="font-num text-[15px] font-bold text-foreground">{s.value}</div>

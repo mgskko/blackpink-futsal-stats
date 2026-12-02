@@ -154,7 +154,7 @@ const ClubhousePage = () => {
                 <div className="space-y-3">
                   {milestones.map((item, i) => (
                     <motion.div key={item.id} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}
-                      className="rounded-xl border border-primary/20 bg-gradient-to-r from-primary/5 to-card p-4">
+                      className="rounded-xl border border-border bg-card p-4">
                       <div className="flex items-start gap-3">
                         {item.image_url ? (
                           <img src={item.image_url} alt={item.title}
@@ -193,7 +193,7 @@ const ClubhousePage = () => {
           >
             <button
               onClick={() => setLightboxUrl(null)}
-              className="absolute top-4 right-4 z-50 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition-colors"
+              className="absolute top-4 right-4 z-50 rounded-full bg-secondary p-2 text-white hover:bg-white/20 transition-colors"
             >
               <X size={24} />
             </button>

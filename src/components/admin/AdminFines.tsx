@@ -190,7 +190,7 @@ const AdminFines = () => {
       </div>
       <div className="space-y-2">
         {shown.length === 0 && (
-          <p className="rounded-2xl bg-black/10 py-8 text-center text-xs text-muted-foreground">{L("해당 내역이 없습니다", "Nothing here")}</p>
+          <p className="rounded-2xl bg-secondary py-8 text-center text-xs text-muted-foreground">{L("해당 내역이 없습니다", "Nothing here")}</p>
         )}
         {shown.map(f => (
           <div key={f.id} className="surface flex items-center justify-between gap-2 rounded-2xl py-2.5 pl-3.5 pr-1.5">

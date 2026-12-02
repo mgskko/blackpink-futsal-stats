@@ -213,7 +213,7 @@ const TacticsPage = () => {
                 <>
                   <div
                     onClick={() => setExpanded(expanded === tactic.id ? null : tactic.id)}
-                    className="cursor-pointer rounded-xl border border-border bg-gradient-to-br from-primary/10 via-card to-card p-5 transition-all hover:shadow-lg"
+                    className="surface press-3d cursor-pointer rounded-2xl p-5"
                   >
                     <div className="flex items-center justify-between">
                       <div>
@@ -242,7 +242,7 @@ const TacticsPage = () => {
                         <div className="mt-2 surface rounded-2xl p-5 space-y-5">
                           {tactic.roles.length > 0 && (
                             <div>
-                              <h4 className="text-xs font-bold text-primary mb-2">👥 역할 분담</h4>
+                              <h4 className="text-xs font-bold text-foreground mb-2">👥 역할 분담</h4>
                               <div className="space-y-1.5">
                                 {tactic.roles.map((r: any, ri: number) => (
                                   <div key={ri} className="flex items-center gap-2">
@@ -255,7 +255,7 @@ const TacticsPage = () => {
                           )}
                           {tactic.steps.length > 0 && (
                             <div>
-                              <h4 className="text-xs font-bold text-primary mb-2">📍 단계별 실행</h4>
+                              <h4 className="text-xs font-bold text-foreground mb-2">📍 단계별 실행</h4>
                               <div className="space-y-3">
                                 {tactic.steps.map((step: any, si: number) => (
                                   <div key={si} className="rounded-lg bg-secondary/30 border border-border/50 p-3">

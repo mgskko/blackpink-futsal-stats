@@ -62,9 +62,9 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
             <Value r={first} big />
           </button>
           </Tilt3D>
-          <div className="divide-y divide-white/[0.05] border-t border-white/[0.05]">
+          <div className="divide-y divide-border border-t border-border">
             {rest.slice(0, 2).map((r, i) => (
-              <button key={r.player.id} onClick={() => navigate(`/player/${r.player.id}`)} className="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-white/[0.03]">
+              <button key={r.player.id} onClick={() => navigate(`/player/${r.player.id}`)} className="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-secondary">
                 <span className="w-4 text-center font-num text-xs font-bold text-muted-foreground">{i + 2}</span>
                 <PlayerAvatar player={r.player} size={28} />
                 <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{r.name}</span>
@@ -73,7 +73,7 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
             ))}
           </div>
           {rows.length > 3 && (
-            <button onClick={() => setOpen(true)} className="flex w-full items-center justify-center gap-1 border-t border-white/[0.05] py-2.5 text-xs font-bold text-primary">
+            <button onClick={() => setOpen(true)} className="flex w-full items-center justify-center gap-1 border-t border-border py-2.5 text-xs font-bold text-primary">
               {allLabel} <ChevronRight size={13} />
             </button>
           )}

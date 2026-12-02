@@ -45,7 +45,7 @@ export function MatchListSkeleton() {
       </Card>
       <Bone className="mt-4 h-11 w-full rounded-full" />
       <Bone className="mb-2 mt-5 h-3 w-24" />
-      <div className="surface divide-y divide-white/[0.05] overflow-hidden rounded-2xl">
+      <div className="surface divide-y divide-border overflow-hidden rounded-2xl">
         {Array.from({ length: 5 }, (_, i) => (
           <div key={i} className="flex items-center gap-3 px-4 py-3.5">
             <div className="w-10 space-y-1.5"><Bone className="h-3 w-9" /><Bone className="h-2 w-6" /></div>
@@ -107,7 +107,7 @@ export function ListSkeleton({ rows = 8, tabs = true }: { rows?: number; tabs?: 
       <div className="px-4"><Bone className="mb-1 h-10 w-40" /><Bone className="h-3 w-24" /></div>
       {tabs && <Tabs n={3} />}
       <div className="px-4 pt-4">
-        <div className="surface divide-y divide-white/[0.05] overflow-hidden rounded-2xl">
+        <div className="surface divide-y divide-border overflow-hidden rounded-2xl">
           {Array.from({ length: rows }, (_, i) => (
             <div key={i} className="flex items-center gap-3 px-4 py-3">
               <Bone className="h-4 w-4" />

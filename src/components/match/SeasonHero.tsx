@@ -62,8 +62,6 @@ export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
   return (
     <Tilt3D max={6} wrapperClassName="mx-4" className="liquid-glass overflow-hidden rounded-[28px]">
       {/* ambient glow */}
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/30 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-accent/20 blur-3xl" />
 
       <div className="relative flex items-center gap-4 p-5 pb-4" style={{ transformStyle: "preserve-3d" }}>
         {/* Win-rate ring split into W / D / L arcs */}
@@ -125,7 +123,7 @@ export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
       </div>
 
       {record.form.length > 0 && (
-        <div className="relative flex items-center justify-between border-t border-white/10 px-5 py-3">
+        <div className="relative flex items-center justify-between border-t border-border px-5 py-3">
           <span className="eyebrow">{L("최근 폼", "Form")}</span>
           <div className="flex gap-1.5">
             {record.form.map((f, i) => (
@@ -146,7 +144,7 @@ export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
       {next && (
         <button
           onClick={() => onOpenMatch?.(next.id)}
-          className="relative flex w-full items-center gap-3 border-t border-white/10 bg-primary/[0.07] px-5 py-3 text-left transition-colors hover:bg-primary/[0.12]"
+          className="relative flex w-full items-center gap-3 border-t border-border bg-primary/[0.07] px-5 py-3 text-left transition-colors hover:bg-primary/[0.12]"
         >
           <span className="rounded-lg gradient-pink px-2 py-1 font-num text-[11px] font-extrabold text-primary-foreground">{dDay(next.date)}</span>
           <div className="min-w-0 flex-1">

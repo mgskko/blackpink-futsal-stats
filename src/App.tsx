@@ -8,8 +8,6 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/hooks/useAuth";
 import BottomNav from "@/components/BottomNav";
 import PWAInstallPrompt from "@/components/PWAInstallPrompt";
-import BloomBackground from "@/components/BloomBackground";
-import LiquidGlassDefs from "@/components/fx/LiquidGlassDefs";
 import AppErrorBoundary from "@/components/AppErrorBoundary";
 import RouteLoader from "@/components/RouteLoader";
 import FetchBar from "@/components/loading/FetchBar";
@@ -74,17 +72,15 @@ function AppRoutes() {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="bunnies-theme">
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="bunnies-theme-v2">
       <AuthProvider>
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <LiquidGlassDefs />
           <BrowserRouter>
             <ScrollToTop />
             <FetchBar />
             <div className="relative mx-auto min-h-screen max-w-lg overflow-x-clip bg-background safe-bottom">
-              <BloomBackground />
               <AppRoutes />
               <BottomNav />
               <PWAInstallPrompt />

@@ -29,7 +29,7 @@ export default function TraitChips({ traits, isEn, className }: { traits: Trait[
             initial={{ opacity: 0, height: 0, y: -4 }}
             animate={{ opacity: 1, height: "auto", y: 0 }}
             exit={{ opacity: 0, height: 0 }}
-            className="mt-2 overflow-hidden rounded-xl bg-black/20 px-3 py-2 text-[11px] leading-relaxed text-foreground/85"
+            className="mt-2 overflow-hidden rounded-xl bg-secondary px-3 py-2 text-[11px] leading-relaxed text-foreground/85"
           >
             {sel.emoji} <b>{isEn ? sel.label_en : sel.label}</b> — {isEn ? sel.desc_en : sel.desc}
           </motion.p>

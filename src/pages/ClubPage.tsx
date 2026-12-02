@@ -32,9 +32,9 @@ export default function ClubPage() {
             transition={{ delay: i * 0.05 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => navigate(it.to)}
-            className={`surface flex w-full items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-br ${it.hue} to-transparent p-5 text-left`}
+            className="surface press-3d flex w-full items-center gap-4 overflow-hidden rounded-2xl p-4 text-left"
           >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/15">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-primary">
               <it.icon size={22} />
             </span>
             <span className="min-w-0 flex-1">

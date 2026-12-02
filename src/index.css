@@ -1,5 +1,4 @@
 @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter+Tight:wght@500;600;700;800;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -11,56 +10,59 @@
  * ========================================================================== */
 @layer base {
   :root {
-    --background: 228 30% 97%;
-    --foreground: 230 25% 10%;
+    /* Flat coral system: white canvas, #1f1f1f text, one coral accent (#ff5160) */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 230 25% 10%;
+    --card-foreground: 0 0% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 230 25% 10%;
+    --popover-foreground: 0 0% 12%;
 
-    --primary: 330 95% 58%;
+    --primary: 355 100% 66%;          /* #ff5160 */
+    --primary-hover: 349 69% 55%;     /* #db3b57 */
     --primary-foreground: 0 0% 100%;
-    --secondary: 228 22% 93%;
-    --secondary-foreground: 230 25% 12%;
-    --muted: 228 18% 91%;
-    --muted-foreground: 230 10% 42%;
-    --accent: 280 80% 60%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 80% 56%;
+    --secondary: 0 0% 96%;            /* #f5f5f5 chip / input fill */
+    --secondary-foreground: 0 0% 12%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 46%;     /* #757575 — 4.6:1 on white */
+    --accent: 23 100% 96%;            /* #fff2ea soft action surface */
+    --accent-foreground: 355 100% 66%;
+    --destructive: 355 85% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 228 18% 86%;
-    --input: 228 18% 86%;
-    --ring: 330 95% 58%;
-    --radius: 1rem;
+    --border: 220 13% 91%;            /* #e5e7eb */
+    --input: 0 0% 87%;                /* #dddddd */
+    --ring: 355 100% 66%;
+    --radius: 0.75rem;                /* 12px controls and cards */
 
-    --pink-glow: 330 95% 58%;
-    --pink-soft: 345 80% 78%;
-    --pink-deep: 330 80% 42%;
+    --pink-glow: 355 100% 66%;
+    --pink-soft: 355 100% 80%;
+    --pink-deep: 349 69% 45%;
 
     /* Match semantics */
-    --win: 217 91% 55%;
-    --draw: 40 96% 50%;
-    --loss: 350 89% 58%;
+    --win: 217 91% 52%;
+    --draw: 38 92% 48%;
+    --loss: 355 85% 52%;
     --pitch: 145 55% 22%;
 
-    /* Glass */
+    /* (legacy glass tokens — the flat system renders them as solid white) */
     --glass-bg: 0 0% 100%;
-    --glass-bg-opacity: 0.6;
-    --glass-border: 230 20% 70%;
-    --glass-border-opacity: 0.35;
-    --glass-highlight: 0 0% 100% / 0.9;
-    --surface-shadow: 0 1px 2px hsl(230 30% 20% / 0.06), 0 12px 32px -16px hsl(230 30% 20% / 0.18);
+    --glass-bg-opacity: 1;
+    --glass-border: 220 13% 91%;
+    --glass-border-opacity: 1;
+    --glass-highlight: 0 0% 100% / 0;
+    --card-shadow: 0 4px 48px rgba(0, 0, 0, 0.08);
+    --surface-shadow: var(--card-shadow);
 
-    --sidebar-background: 228 30% 97%;
-    --sidebar-foreground: 230 25% 10%;
-    --sidebar-primary: 330 95% 58%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 0 0% 12%;
+    --sidebar-primary: 355 100% 66%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 228 22% 93%;
-    --sidebar-accent-foreground: 230 25% 12%;
-    --sidebar-border: 228 18% 86%;
-    --sidebar-ring: 330 95% 58%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 0 0% 12%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 355 100% 66%;
 
     /* Data-viz tokens — validated (dataviz validate_palette.js, light surface #fff) */
     --viz-1: #257de0;
@@ -69,8 +71,8 @@
     --viz-win: #2474f5;
     --viz-draw: #f2a600;
     --viz-loss: #f33554;
-    --viz-grid: #e8e8ec;
-    --viz-axis: #6b6b76;
+    --viz-grid: #ececec;
+    --viz-axis: #757575;
     --viz-surface: #ffffff;
     --viz-seq-0: #eef5fe;
     --viz-seq-1: #b6d5f8;
@@ -91,20 +93,21 @@
     --popover: 240 14% 8%;
     --popover-foreground: 240 10% 96%;
 
-    --primary: 330 100% 68%;
-    --primary-foreground: 330 60% 8%;
+    --primary: 355 100% 66%;
+    --primary-hover: 349 69% 55%;
+    --primary-foreground: 0 0% 100%;
     --secondary: 240 10% 13%;
     --secondary-foreground: 240 10% 96%;
     --muted: 240 8% 15%;
     --muted-foreground: 240 6% 66%;
-    --accent: 280 85% 68%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 355 40% 14%;
+    --accent-foreground: 355 100% 70%;
     --destructive: 0 84% 62%;
     --destructive-foreground: 0 0% 98%;
 
     --border: 240 8% 16%;
     --input: 240 8% 18%;
-    --ring: 330 100% 68%;
+    --ring: 355 100% 66%;
 
     --win: 213 94% 64%;
     --draw: 42 96% 58%;
@@ -130,17 +133,18 @@
     --glass-bg-opacity: 0.055;
     --glass-border: 0 0% 100%;
     --glass-border-opacity: 0.1;
-    --glass-highlight: 0 0% 100% / 0.14;
-    --surface-shadow: 0 1px 0 hsl(0 0% 100% / 0.04) inset, 0 18px 40px -22px hsl(0 0% 0% / 0.9);
+    --glass-highlight: 0 0% 100% / 0.06;
+    --card-shadow: 0 4px 32px rgba(0, 0, 0, 0.45);
+    --surface-shadow: var(--card-shadow);
 
     --sidebar-background: 240 18% 5%;
     --sidebar-foreground: 240 10% 96%;
-    --sidebar-primary: 330 100% 68%;
+    --sidebar-primary: 355 100% 66%;
     --sidebar-primary-foreground: 0 0% 0%;
     --sidebar-accent: 240 10% 13%;
     --sidebar-accent-foreground: 240 10% 96%;
     --sidebar-border: 240 8% 16%;
-    --sidebar-ring: 330 100% 68%;
+    --sidebar-ring: 355 100% 66%;
   }
 }
 
@@ -153,14 +157,14 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    color-scheme: dark;
+    color-scheme: light;
   }
-  html:not(.dark) { color-scheme: light; }
+  html.dark { color-scheme: dark; }
 
   body {
     @apply bg-background text-foreground;
     font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Segoe UI', Roboto, 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-    letter-spacing: -0.011em;
+    letter-spacing: -0.3px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     /* iPhone safe area: Dynamic Island + home indicator */
@@ -171,8 +175,9 @@
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'Bebas Neue', 'Pretendard Variable', Pretendard, sans-serif;
-    letter-spacing: 0.02em;
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.3px;
   }
 
   /* numerals line up in tables / scoreboards */
@@ -205,201 +210,88 @@
 }
 
 @layer components {
-  /* ==== Surface: the default card. Translucent "liquid" plate — no
-   * backdrop-filter so long scrolling lists stay 60fps on phones. ==== */
+  /* ==== Card: flat white plate, 12px corners, one soft shadow ==== */
   .surface {
     position: relative;
-    background:
-      linear-gradient(180deg, hsl(var(--glass-bg) / calc(var(--glass-bg-opacity) + 0.025)) 0%, hsl(var(--glass-bg) / var(--glass-bg-opacity)) 100%),
-      hsl(var(--card) / 0.72);
-    border: 1px solid hsl(var(--glass-border) / var(--glass-border-opacity));
-    box-shadow: inset 0 1px 0 0 hsl(var(--glass-highlight)), var(--surface-shadow);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border) / 0.7);
+    box-shadow: var(--card-shadow);
   }
 
   /* Section title used across pages */
   .section-title {
-    @apply font-display text-lg tracking-wider text-primary;
+    @apply text-[17px] font-bold text-foreground;
   }
 
-  /* Small uppercase eyebrow label */
+  /* Small eyebrow label */
   .eyebrow {
-    @apply text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground;
+    @apply text-[11px] font-semibold text-muted-foreground;
   }
 
-  /* Segmented control (glass track + gradient thumb) */
+  /* Segmented control: flat grey track, solid coral thumb */
   .segmented {
     @apply relative inline-flex rounded-full p-1;
-    background: hsl(var(--glass-bg) / calc(var(--glass-bg-opacity) + 0.02));
-    border: 1px solid hsl(var(--glass-border) / var(--glass-border-opacity));
-    box-shadow: inset 0 1px 2px hsl(0 0% 0% / 0.25);
+    background: hsl(var(--secondary));
+    border: 1px solid hsl(var(--border));
   }
 }
 
 @layer utilities {
-  /* ====== Glass ====== */
-  .glass {
-    background: hsl(var(--glass-bg) / var(--glass-bg-opacity));
-    border: 1px solid hsl(var(--glass-border) / var(--glass-border-opacity));
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  /* The former glass/liquid materials render as the flat system: solid surfaces, hairlines,
+   * one soft shadow. Class names stay so every screen switches at once. */
+  .glass, .glass-strong {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
   }
-
-  /* ====== Liquid Glass ======
-   * Layered specular rims + heavy backdrop blur. On Chromium the backdrop is
-   * additionally refracted through an SVG displacement filter (#lg-refract,
-   * mounted once by <LiquidGlassDefs/>), giving the true "liquid lens" edge. */
-  :where(.liquid-glass) { position: relative; isolation: isolate; }
   .liquid-glass {
-    background:
-      radial-gradient(120% 140% at 50% -20%, hsl(0 0% 100% / 0.10) 0%, transparent 55%),
-      hsl(var(--glass-bg) / calc(var(--glass-bg-opacity) + 0.02));
-    border: 1px solid hsl(var(--glass-border) / calc(var(--glass-border-opacity) + 0.06));
-    backdrop-filter: blur(22px) saturate(170%) brightness(1.04);
-    -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.04);
-    box-shadow:
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.45),
-      inset 0 -1px 0 0 hsl(0 0% 100% / 0.10),
-      inset 1px 0 0 0 hsl(0 0% 100% / 0.14),
-      inset -1px 0 0 0 hsl(0 0% 100% / 0.08),
-      0 10px 40px -12px hsl(0 0% 0% / 0.35),
-      0 2px 8px -2px hsl(0 0% 0% / 0.15);
-  }
-  .dark .liquid-glass {
-    box-shadow:
-      inset 0 1px 0 0 hsl(0 0% 100% / 0.20),
-      inset 0 -1px 0 0 hsl(0 0% 100% / 0.05),
-      inset 1px 0 0 0 hsl(0 0% 100% / 0.07),
-      inset -1px 0 0 0 hsl(0 0% 100% / 0.04),
-      0 18px 50px -14px hsl(0 0% 0% / 0.75),
-      0 2px 10px -2px hsl(0 0% 0% / 0.35);
-  }
-  .lg-svg .liquid-glass.lg-refract {
-    backdrop-filter: url(#lg-refract) blur(6px) saturate(180%) brightness(1.06);
-  }
-  /* Top-edge specular sheen */
-  .liquid-glass::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background: linear-gradient(180deg, hsl(0 0% 100% / 0.16) 0%, transparent 38%, transparent 82%, hsl(0 0% 100% / 0.05) 100%);
-    mix-blend-mode: overlay;
-    z-index: 0;
-  }
-  :where(.liquid-glass) > :where(*) { position: relative; z-index: 1; }
-
-  @media (max-width: 768px) {
-    .liquid-glass {
-      backdrop-filter: blur(16px) saturate(160%);
-      -webkit-backdrop-filter: blur(16px) saturate(160%);
-    }
+    position: relative;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border) / 0.7);
+    box-shadow: var(--card-shadow);
   }
 
-  /* iOS-style translucent chrome (nav bars, tab bars, sticky filters): thick material + hairline */
+  /* top/bottom chrome: white bar with a hairline */
   .glass-bar {
-    background: hsl(var(--background) / 0.72);
-    backdrop-filter: blur(24px) saturate(185%);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
-    border-bottom: 0.5px solid hsl(var(--glass-border) / calc(var(--glass-border-opacity) + 0.08));
+    background: hsl(var(--background) / 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid hsl(var(--border));
   }
-  /* iOS sheet / modal material */
+  /* sheets / modals */
   .glass-sheet {
-    background:
-      radial-gradient(120% 60% at 50% 0%, hsl(0 0% 100% / 0.06), transparent 60%),
-      hsl(var(--background) / 0.82);
-    backdrop-filter: blur(32px) saturate(180%);
-    -webkit-backdrop-filter: blur(32px) saturate(180%);
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.12), 0 -20px 60px -20px hsl(0 0% 0% / 0.6);
+    background: hsl(var(--background));
+    box-shadow: 0 -8px 48px rgba(0, 0, 0, 0.12);
   }
 
-  /* iOS-like press: the row sinks slightly into the screen */
+  /* press: the row sinks slightly (3D) */
   .press-3d { transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 180ms; transform-origin: 50% 50%; }
   .press-3d:active { transform: perspective(700px) translateZ(-10px) scale(0.985); }
   @media (prefers-reduced-motion: reduce) { .press-3d:active { transform: none; } }
 
-  .glass-glow {
-    box-shadow:
-      0 0 60px 20px hsl(var(--primary) / 0.25),
-      0 0 120px 40px hsl(var(--primary) / 0.12);
-  }
-
-  .glass-strong {
-    background: hsl(var(--glass-bg) / calc(var(--glass-bg-opacity) + 0.05));
-    border: 1px solid hsl(var(--glass-border) / calc(var(--glass-border-opacity) + 0.1));
-    backdrop-filter: blur(40px) saturate(180%);
-    -webkit-backdrop-filter: blur(40px) saturate(180%);
-    box-shadow:
-      0 1px 0 0 hsl(0 0% 100% / 0.08) inset,
-      0 20px 60px -20px hsl(0 0% 0% / 0.4);
-  }
-  .glass-hover {
-    transition: background 200ms ease, border-color 200ms ease, transform 200ms var(--ease-out-expo);
-  }
-  .glass-hover:hover {
-    background: hsl(var(--glass-bg) / calc(var(--glass-bg-opacity) + 0.04));
-    border-color: hsl(var(--glass-border) / calc(var(--glass-border-opacity) + 0.1));
-  }
-
-  /* Pressable: tactile scale on tap */
   .pressable { transition: transform 180ms var(--ease-out-expo), opacity 180ms; }
   .pressable:active { transform: scale(0.97); }
 
-  /* ====== Accent utilities ====== */
-  .text-glow {
-    text-shadow: 0 0 12px hsl(var(--primary) / 0.55), 0 0 32px hsl(var(--primary) / 0.25);
-  }
-  html:not(.dark) .text-glow { text-shadow: none; }
-
-  .text-gradient {
-    background: linear-gradient(100deg, hsl(var(--foreground)) 0%, hsl(var(--primary)) 55%, hsl(var(--accent)) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .box-glow {
-    box-shadow: 0 0 15px hsl(var(--primary) / 0.25), 0 0 40px hsl(var(--primary) / 0.08);
-  }
-  .box-glow-strong {
-    box-shadow: 0 0 20px hsl(var(--primary) / 0.45), 0 0 60px hsl(var(--primary) / 0.18);
-  }
+  /* retired effects kept as no-ops so stray class names do nothing */
+  .glass-glow, .text-glow, .box-glow, .box-glow-strong, .glass-hover { box-shadow: none; text-shadow: none; }
   .border-glow { border-color: hsl(var(--primary) / 0.4); }
+  .text-gradient { color: hsl(var(--primary)); }
+  .neon-line { height: 1px; background: hsl(var(--border)); }
+  .holo-foil { display: none; }
 
-  .gradient-pink {
-    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(338 95% 70%) 60%, hsl(var(--pink-soft)) 100%);
-    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.35), 0 6px 18px -8px hsl(var(--primary) / 0.7);
+  /* Primary action: solid coral, darker on hover/press (#ff5160 → #db3b57) */
+  .gradient-pink, .gradient-pink-dark {
+    background: hsl(var(--primary));
+    transition: background-color 120ms ease;
   }
-  .gradient-pink-dark {
-    background: linear-gradient(135deg, hsl(var(--pink-deep)), hsl(var(--primary)));
-  }
+  .gradient-pink:hover, .gradient-pink:active, .gradient-pink-dark:hover { background: hsl(var(--primary-hover)); }
 
-  .neon-line {
-    height: 1px;
-    background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.9), hsl(var(--accent) / 0.6), transparent);
-  }
-
-  /* Holographic foil — used on 3D tilt cards (driven by --mx/--my) */
-  .holo-foil {
-    background:
-      radial-gradient(farthest-corner circle at var(--mx, 50%) var(--my, 50%), hsl(0 0% 100% / 0.22) 0%, hsl(0 0% 100% / 0.06) 25%, transparent 55%),
-      repeating-linear-gradient(115deg,
-        hsl(330 100% 70% / 0.0) 0%, hsl(330 100% 70% / 0.12) 8%,
-        hsl(200 100% 70% / 0.12) 16%, hsl(140 100% 70% / 0.10) 24%,
-        hsl(50 100% 70% / 0.10) 32%, hsl(280 100% 75% / 0.0) 40%);
-    background-size: 100% 100%, 300% 300%;
-    background-position: center, var(--mx, 50%) var(--my, 50%);
-    mix-blend-mode: color-dodge;
-    opacity: var(--holo-o, 0);
-    transition: opacity 300ms ease;
-  }
-
-  /* Animated shimmer for skeletons */
+  /* Skeleton shimmer */
   .shimmer {
-    background: linear-gradient(90deg, hsl(var(--muted) / 0.5) 0%, hsl(var(--muted)) 50%, hsl(var(--muted) / 0.5) 100%);
+    background: linear-gradient(90deg, hsl(var(--muted)) 0%, hsl(0 0% 92%) 50%, hsl(var(--muted)) 100%);
     background-size: 200% 100%;
     animation: shimmer 1.4s linear infinite;
   }
+  .dark .shimmer { background-image: linear-gradient(90deg, hsl(var(--muted)) 0%, hsl(var(--secondary)) 50%, hsl(var(--muted)) 100%); }
   @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
   .no-scrollbar { scrollbar-width: none; }
@@ -411,255 +303,6 @@
   .text-win { color: hsl(var(--win)); }
   .text-draw { color: hsl(var(--draw)); }
   .text-loss { color: hsl(var(--loss)); }
-
-  /* === FIRE TIER: BLUE (3+ streak) === */
-  @keyframes blue-fire-ring {
-    0%, 100% { box-shadow: 0 0 8px 2px hsl(210 100% 60% / 0.5), 0 0 16px 4px hsl(200 100% 50% / 0.2); }
-    50% { box-shadow: 0 0 12px 3px hsl(220 100% 65% / 0.6), 0 0 20px 5px hsl(200 100% 55% / 0.3); }
-  }
-  .blue-fire-ring {
-    animation: blue-fire-ring 2s ease-in-out infinite;
-    border-color: hsl(210 100% 60% / 0.7) !important;
-  }
-  .blue-fire-card {
-    position: relative;
-    background: linear-gradient(135deg, hsl(0 0% 7%) 0%, hsl(210 40% 12%) 40%, hsl(220 50% 10%) 100%) !important;
-    overflow: visible;
-    box-shadow: 0 0 12px hsl(210 100% 60% / 0.2), 0 0 24px hsl(200 100% 50% / 0.1);
-  }
-  .blue-fire-card::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border-radius: inherit;
-    padding: 2px;
-    background: linear-gradient(90deg, hsl(200 100% 50%), hsl(220 100% 65%), hsl(200 100% 50%));
-    background-size: 200% 100%;
-    animation: fire-border-rotate 4s linear infinite;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .blue-fire-card > * { position: relative; z-index: 1; }
-
-  /* === FIRE TIER: RED (5+ streak) === */
-  @keyframes fire-ring {
-    0%, 100% { box-shadow: 0 0 8px 2px hsl(25 100% 50% / 0.6), 0 0 16px 4px hsl(40 100% 50% / 0.3), 0 0 24px 6px hsl(15 100% 45% / 0.15); }
-    33% { box-shadow: 0 0 10px 3px hsl(35 100% 55% / 0.7), 0 0 20px 5px hsl(20 100% 50% / 0.35), 0 0 28px 7px hsl(10 100% 40% / 0.2); }
-    66% { box-shadow: 0 0 6px 2px hsl(15 100% 45% / 0.5), 0 0 14px 4px hsl(30 100% 55% / 0.3), 0 0 22px 6px hsl(45 100% 50% / 0.15); }
-  }
-  .on-fire-ring {
-    animation: fire-ring 1.5s ease-in-out infinite;
-    border-color: hsl(25 100% 50% / 0.8) !important;
-  }
-
-  @keyframes sparkle-float {
-    0%, 100% { opacity: 1; transform: translateY(0) scale(1); }
-    50% { opacity: 0.6; transform: translateY(-4px) scale(1.2); }
-  }
-  .sparkle-anim { animation: sparkle-float 1.2s ease-in-out infinite; }
-
-  @keyframes fire-border-rotate {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  @keyframes fire-particle-1 {
-    0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.5); }
-    20% { opacity: 1; transform: translate(8px, -12px) scale(1); }
-    80% { opacity: 0.3; transform: translate(-4px, -28px) scale(0.7); }
-  }
-  @keyframes fire-particle-2 {
-    0%, 100% { opacity: 0; transform: translate(0, 0) scale(0.6); }
-    30% { opacity: 1; transform: translate(-6px, -16px) scale(1.1); }
-    90% { opacity: 0.2; transform: translate(6px, -32px) scale(0.5); }
-  }
-  @keyframes fire-shimmer {
-    0% { opacity: 0.3; } 50% { opacity: 0.6; } 100% { opacity: 0.3; }
-  }
-
-  .on-fire-card {
-    position: relative;
-    background: linear-gradient(135deg, hsl(0 0% 7%) 0%, hsl(25 60% 12%) 30%, hsl(15 80% 10%) 60%, hsl(35 50% 8%) 100%) !important;
-    overflow: visible;
-    box-shadow: 0 0 15px hsl(25 100% 50% / 0.25), 0 0 30px hsl(15 100% 45% / 0.15), 0 0 60px hsl(35 100% 50% / 0.08), inset 0 1px 0 hsl(40 100% 60% / 0.1);
-  }
-  .on-fire-card::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border-radius: inherit;
-    padding: 2px;
-    background: linear-gradient(90deg, hsl(25 100% 50%), hsl(40 100% 55%), hsl(15 100% 45%), hsl(35 100% 50%), hsl(25 100% 50%));
-    background-size: 300% 100%;
-    animation: fire-border-rotate 3s linear infinite;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .on-fire-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(180deg, transparent 40%, hsl(25 100% 50% / 0.05) 70%, hsl(15 100% 45% / 0.1) 100%);
-    animation: fire-shimmer 2s ease-in-out infinite;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .on-fire-card > * { position: relative; z-index: 1; }
-
-  /* === FIRE TIER: GOLDEN (10+ streak) === */
-  @keyframes golden-pulse {
-    0%, 100% { box-shadow: 0 0 15px 4px hsl(45 100% 55% / 0.6), 0 0 30px 8px hsl(40 100% 50% / 0.3), 0 0 50px 12px hsl(50 100% 60% / 0.15); }
-    50% { box-shadow: 0 0 20px 6px hsl(50 100% 60% / 0.8), 0 0 40px 10px hsl(45 100% 55% / 0.4), 0 0 60px 15px hsl(40 100% 50% / 0.2); }
-  }
-  .golden-fire-ring {
-    animation: golden-pulse 1.5s ease-in-out infinite;
-    border-color: hsl(45 100% 55% / 0.9) !important;
-  }
-  @keyframes golden-shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
-  }
-  .golden-fire-card {
-    position: relative;
-    background: linear-gradient(135deg, hsl(0 0% 7%) 0%, hsl(45 50% 12%) 30%, hsl(40 60% 10%) 60%, hsl(50 40% 8%) 100%) !important;
-    overflow: visible;
-    box-shadow: 0 0 20px hsl(45 100% 55% / 0.3), 0 0 40px hsl(40 100% 50% / 0.2), 0 0 80px hsl(50 100% 60% / 0.1);
-  }
-  .golden-fire-card::before {
-    content: '';
-    position: absolute;
-    inset: -3px;
-    border-radius: inherit;
-    padding: 3px;
-    background: linear-gradient(90deg, hsl(45 100% 55%), hsl(50 100% 70%), hsl(40 100% 50%), hsl(45 100% 60%), hsl(50 100% 70%), hsl(45 100% 55%));
-    background-size: 400% 100%;
-    animation: fire-border-rotate 2s linear infinite;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .golden-fire-card::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(90deg, transparent 30%, hsl(45 100% 70% / 0.08) 50%, transparent 70%);
-    background-size: 200% 100%;
-    animation: golden-shimmer 3s linear infinite;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .golden-fire-card > * { position: relative; z-index: 1; }
-
-  .fire-particle {
-    position: absolute;
-    pointer-events: none;
-    z-index: 2;
-    font-size: 10px;
-  }
-  .fire-particle-1 { animation: fire-particle-1 2.5s ease-in-out infinite; }
-  .fire-particle-2 { animation: fire-particle-2 3s ease-in-out infinite 0.5s; }
-
-  /* === FIRE TIER: WARMING (3+ streak) === */
-  @keyframes warming-ring {
-    0%, 100% { box-shadow: 0 0 6px 2px hsl(45 100% 55% / 0.4), 0 0 12px 3px hsl(50 100% 50% / 0.2); }
-    50% { box-shadow: 0 0 10px 3px hsl(45 100% 60% / 0.5), 0 0 16px 4px hsl(50 100% 55% / 0.25); }
-  }
-  .warming-fire-ring {
-    animation: warming-ring 2.5s ease-in-out infinite;
-    border-color: hsl(45 100% 55% / 0.6) !important;
-  }
-  .warming-fire-card {
-    position: relative;
-    background: linear-gradient(135deg, hsl(0 0% 7%) 0%, hsl(45 30% 10%) 50%, hsl(50 20% 8%) 100%) !important;
-    box-shadow: 0 0 8px hsl(45 100% 55% / 0.15);
-  }
-  .warming-fire-card > * { position: relative; z-index: 1; }
-
-  /* === FIRE TIER: LEGENDARY (10+ streak) === */
-  @keyframes legendary-pulse {
-    0%, 100% { box-shadow: 0 0 12px 4px hsl(270 80% 60% / 0.5), 0 0 24px 8px hsl(280 70% 50% / 0.3); }
-    50% { box-shadow: 0 0 18px 6px hsl(270 80% 65% / 0.7), 0 0 36px 10px hsl(280 70% 55% / 0.4); }
-  }
-  .legendary-fire-ring {
-    animation: legendary-pulse 1.5s ease-in-out infinite;
-    border-color: hsl(270 80% 60% / 0.8) !important;
-  }
-  .legendary-fire-card {
-    position: relative;
-    background: linear-gradient(135deg, hsl(0 0% 7%) 0%, hsl(270 40% 12%) 30%, hsl(280 50% 10%) 60%, hsl(260 30% 8%) 100%) !important;
-    overflow: visible;
-    box-shadow: 0 0 20px hsl(270 80% 60% / 0.25), 0 0 40px hsl(280 70% 50% / 0.15);
-  }
-  .legendary-fire-card::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-    border-radius: inherit;
-    padding: 2px;
-    background: linear-gradient(90deg, hsl(270 80% 60%), hsl(300 70% 65%), hsl(250 80% 55%), hsl(270 80% 60%));
-    background-size: 300% 100%;
-    animation: fire-border-rotate 3s linear infinite;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .legendary-fire-card > * { position: relative; z-index: 1; }
-
-  /* === FIRE TIER: GOD MODE (30+ streak) === */
-  @keyframes godmode-pulse {
-    0% { box-shadow: 0 0 15px 5px hsl(180 80% 60% / 0.6), 0 0 30px 10px hsl(200 80% 50% / 0.3), 0 0 60px 15px hsl(160 80% 60% / 0.15); }
-    33% { box-shadow: 0 0 20px 7px hsl(260 80% 65% / 0.6), 0 0 40px 12px hsl(280 70% 55% / 0.3), 0 0 70px 18px hsl(300 80% 60% / 0.15); }
-    66% { box-shadow: 0 0 18px 6px hsl(45 100% 60% / 0.6), 0 0 35px 10px hsl(30 100% 55% / 0.3), 0 0 65px 16px hsl(60 100% 60% / 0.15); }
-    100% { box-shadow: 0 0 15px 5px hsl(180 80% 60% / 0.6), 0 0 30px 10px hsl(200 80% 50% / 0.3), 0 0 60px 15px hsl(160 80% 60% / 0.15); }
-  }
-  .godmode-fire-ring {
-    animation: godmode-pulse 3s ease-in-out infinite;
-    border-color: hsl(180 80% 60% / 0.9) !important;
-  }
-  @keyframes aurora-shimmer {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  .godmode-fire-card {
-    position: relative;
-    background: linear-gradient(135deg, hsl(0 0% 5%) 0%, hsl(220 40% 10%) 25%, hsl(280 30% 8%) 50%, hsl(180 30% 10%) 75%, hsl(0 0% 5%) 100%) !important;
-    overflow: visible;
-    box-shadow: 0 0 25px hsl(180 80% 60% / 0.2), 0 0 50px hsl(260 80% 60% / 0.15), 0 0 80px hsl(45 100% 60% / 0.1);
-  }
-  .godmode-fire-card::before {
-    content: '';
-    position: absolute;
-    inset: -3px;
-    border-radius: inherit;
-    padding: 3px;
-    background: linear-gradient(90deg, hsl(180 80% 60%), hsl(260 80% 65%), hsl(45 100% 60%), hsl(330 100% 71%), hsl(180 80% 60%));
-    background-size: 500% 100%;
-    animation: aurora-shimmer 4s linear infinite;
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .godmode-fire-card > * { position: relative; z-index: 1; }
-
-  /* CONCACAF Mode background */
-  .concacaf-bg {
-    background: linear-gradient(180deg, hsl(160 30% 8%) 0%, hsl(210 30% 6%) 50%, hsl(0 0% 5%) 100%) !important;
-  }
 }
 
 /* Respect reduced-motion: kill decorative loops, keep layout transitions instant */

@@ -137,7 +137,6 @@ const MyPage = () => {
         {/* Profile card (3D tilt) */}
         <Tilt3D max={8} className="rounded-3xl">
           <div className="liquid-glass relative overflow-hidden rounded-3xl p-5">
-            <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/30 blur-3xl" />
             <div className="flex items-center gap-4">
               <PlayerAvatar player={linkedPlayer} size={68} ring />
               <div className="min-w-0 flex-1">
@@ -189,7 +188,7 @@ const MyPage = () => {
             onClick={() => navigate(`/match/${bestMatch.matchId}`)}
             className="surface cursor-pointer rounded-2xl p-4 transition-transform active:scale-[0.98]"
           >
-            <p className="text-xs text-primary font-bold mb-2">🏆 BEST MATCH</p>
+            <p className="mb-2 text-[15px] font-bold">베스트 매치</p>
             <p className="text-sm text-foreground">{bestMatch.date} {bestMatchResult ? `(${isEn ? (bestMatchResult.result === "승" ? "W" : bestMatchResult.result === "패" ? "L" : bestMatchResult.result === "무" ? "D" : bestMatchResult.result) : bestMatchResult.result})` : ""}</p>
             <p className="text-lg font-bold text-primary">{isEn ? `${bestMatch.goals}G ${bestMatch.assists}A (${bestMatch.ap} AP)` : `${bestMatch.goals}골 ${bestMatch.assists}어시 (${bestMatch.ap} AP)`}</p>
           </motion.div>

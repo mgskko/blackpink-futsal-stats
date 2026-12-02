@@ -67,7 +67,7 @@ export default function AwardRankingSheet({ open, onOpenChange, title, subtitle,
 
   return (
     <Sheet open={open} onOpenChange={v => { onOpenChange(v); if (!v) setExpanded(null); }}>
-      <SheetContent side="bottom" className="mx-auto flex max-h-[88vh] max-w-lg flex-col rounded-t-3xl border-white/10 p-0 [&>button]:hidden">
+      <SheetContent side="bottom" className="mx-auto flex max-h-[88vh] max-w-lg flex-col rounded-t-3xl border-border p-0 [&>button]:hidden">
         <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-muted" aria-hidden />
         <SheetHeader className="flex-row items-start justify-between space-y-0 px-5 pb-3 pt-3 text-left">
           <div className="min-w-0">
@@ -80,7 +80,7 @@ export default function AwardRankingSheet({ open, onOpenChange, title, subtitle,
         </SheetHeader>
 
         {/* legend */}
-        <div className="no-scrollbar flex shrink-0 gap-2.5 overflow-x-auto border-y border-white/[0.06] px-5 py-2">
+        <div className="no-scrollbar flex shrink-0 gap-2.5 overflow-x-auto border-y border-border px-5 py-2">
           {PARTS.filter(p => rows.some(r => (r.breakdown[p.key] ?? 0) !== 0)).map(p => (
             <span key={p.key} className="flex shrink-0 items-center gap-1 text-[10px] font-semibold text-muted-foreground">
               <span className="h-2 w-2 rounded-sm" style={{ background: p.color }} /> {L(p.ko, p.en)}
@@ -94,7 +94,7 @@ export default function AwardRankingSheet({ open, onOpenChange, title, subtitle,
             const isOpen = expanded === r.playerId;
             const first = r.eligible && r.rank === 1;
             return (
-              <div key={r.playerId} className={`border-b border-white/[0.05] ${r.eligible ? "" : "opacity-55"} ${first ? "bg-gradient-to-r from-primary/10 to-transparent" : ""}`}>
+              <div key={r.playerId} className={`border-b border-border ${r.eligible ? "" : "opacity-55"} ${first ? "bg-accent" : ""}`}>
                 <button onClick={() => setExpanded(isOpen ? null : r.playerId)} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left">
                   <span className={`w-6 shrink-0 text-center font-num text-[13px] font-black ${first ? "text-primary" : "text-muted-foreground"}`}>
                     {r.eligible ? (first ? "🏆" : r.rank) : "–"}
@@ -123,7 +123,7 @@ export default function AwardRankingSheet({ open, onOpenChange, title, subtitle,
                 <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                      <div className="mx-4 mb-3 rounded-2xl bg-black/20 p-3">
+                      <div className="mx-4 mb-3 rounded-2xl bg-secondary p-3">
                         {r.note && <p className="mb-2 text-[11px] font-semibold text-primary">{r.note}</p>}
                         <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                           {PARTS.filter(part => r.breakdown[part.key] != null).map(part => {
@@ -138,7 +138,7 @@ export default function AwardRankingSheet({ open, onOpenChange, title, subtitle,
                             );
                           })}
                         </div>
-                        <div className="mt-2 flex items-center justify-between border-t border-white/[0.06] pt-2 font-num text-[11px] text-muted-foreground">
+                        <div className="mt-2 flex items-center justify-between border-t border-border pt-2 font-num text-[11px] text-muted-foreground">
                           <span>{r.quarters}{L("쿼터", "Q")} · {L("무실점", "clean")} {r.cleanQuarters}{L("쿼터", "Q")}</span>
                           <button onClick={() => navigate(`/player/${r.playerId}`)} className="font-bold text-primary">{L("선수 보기 →", "Profile →")}</button>
                         </div>
