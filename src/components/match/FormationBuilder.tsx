@@ -124,15 +124,15 @@ export default function FormationBuilder({ matchId, players, roster, matchTeams,
         onTouchEnd={handleTouchEnd}
       >
         {/* Field lines */}
-        <div className="absolute inset-2 rounded-md border-2 border-white/20" />
+        <div className="absolute inset-2 rounded-md border-2 border-border" />
         <div className="absolute left-2 right-2 top-1/2 h-px bg-white/20" />
-        <div className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/20" />
+        <div className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-border" />
         {/* Penalty areas */}
-        <div className="absolute bottom-2 left-1/2 h-[22%] w-[60%] -translate-x-1/2 border-2 border-b-0 border-white/15 rounded-t-md" />
-        <div className="absolute top-2 left-1/2 h-[22%] w-[60%] -translate-x-1/2 border-2 border-t-0 border-white/15 rounded-b-md" />
+        <div className="absolute bottom-2 left-1/2 h-[22%] w-[60%] -translate-x-1/2 border-2 border-b-0 border-border rounded-t-md" />
+        <div className="absolute top-2 left-1/2 h-[22%] w-[60%] -translate-x-1/2 border-2 border-t-0 border-border rounded-b-md" />
         {/* Goal areas */}
-        <div className="absolute bottom-2 left-1/2 h-[10%] w-[30%] -translate-x-1/2 border-2 border-b-0 border-white/10 rounded-t-sm" />
-        <div className="absolute top-2 left-1/2 h-[10%] w-[30%] -translate-x-1/2 border-2 border-t-0 border-white/10 rounded-b-sm" />
+        <div className="absolute bottom-2 left-1/2 h-[10%] w-[30%] -translate-x-1/2 border-2 border-b-0 border-border rounded-t-sm" />
+        <div className="absolute top-2 left-1/2 h-[10%] w-[30%] -translate-x-1/2 border-2 border-t-0 border-border rounded-b-sm" />
 
         {/* Zone labels */}
         {ZONES.map(z => (

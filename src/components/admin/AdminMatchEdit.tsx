@@ -29,7 +29,7 @@ const AGE_CATEGORIES = [
 /** Card inside a step: small muted heading, soft inset surface. */
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl bg-black/15 p-3.5 ring-1 ring-white/[0.05]">
+    <section className="rounded-2xl bg-secondary p-3.5 ring-1 ring-border">
       <h3 className="mb-2.5 text-[12px] font-bold text-muted-foreground">{title}</h3>
       {children}
     </section>
@@ -688,7 +688,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
           <AdminStep step={2} title="출전 명단" done={matchRoster.length > 0} defaultOpen={matchRoster.length === 0}
             summary={matchRoster.length ? `${matchRoster.length}명 · ${rosterPlayers.slice(0, 4).map(p => p.name).join(", ")}${rosterPlayers.length > 4 ? " 외" : ""}` : "출전 선수를 등록하세요"}>
           {/* Roster with add/remove */}
-          <div className="rounded-2xl bg-black/15 p-3.5 ring-1 ring-white/[0.05]">
+          <div className="rounded-2xl bg-secondary p-3.5 ring-1 ring-border">
             <div className="flex items-center justify-between mb-2">
               <h3 className="text-[12px] font-bold text-muted-foreground">출전 선수 {matchRoster.length}명</h3>
               <Button size="sm" variant="outline" onClick={() => setShowAddRoster(!showAddRoster)} className="h-7 text-xs border-primary/30 text-primary">
@@ -838,7 +838,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
             )}
 
             {quarterCheck.length > 0 && (
-              <div className="mb-3 rounded-2xl bg-black/15 p-3 ring-1 ring-white/[0.05]">
+              <div className="mb-3 rounded-2xl bg-secondary p-3 ring-1 ring-border">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-[12px] font-bold text-muted-foreground">쿼터별 골 기록 확인</span>
                   <span className="text-[10px] text-muted-foreground">기록 / 쿼터 득점</span>
@@ -885,7 +885,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                       saving={saving}
                     />
                   ) : (
-                    <div className="flex items-center justify-between gap-2 rounded-2xl bg-secondary/40 py-1.5 pl-3 pr-1 ring-1 ring-white/[0.04]">
+                    <div className="flex items-center justify-between gap-2 rounded-2xl bg-secondary/40 py-1.5 pl-3 pr-1 ring-1 ring-border">
                       <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13px]">
                         <span className="rounded-md bg-primary/15 px-1.5 py-0.5 font-num text-[11px] font-black text-primary">{g.quarter}Q</span>
                         {g.video_timestamp && parseTimestamp(g.video_timestamp) != null && (
@@ -917,7 +917,7 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
                   )}
                 </div>
               ))}
-              {matchGoals.length === 0 && <p className="rounded-2xl bg-black/10 py-6 text-center text-xs text-muted-foreground">아직 기록된 골이 없어요</p>}
+              {matchGoals.length === 0 && <p className="rounded-2xl bg-secondary py-6 text-center text-xs text-muted-foreground">아직 기록된 골이 없어요</p>}
             </div>
           </div>
 

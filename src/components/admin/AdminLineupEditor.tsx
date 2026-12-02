@@ -230,7 +230,7 @@ export default function AdminLineupEditor({ matchId, formatCode, players, teams 
       )}
 
       {cur && (
-        <div className="space-y-3 rounded-2xl bg-black/15 p-3 ring-1 ring-white/[0.05]">
+        <div className="space-y-3 rounded-2xl bg-secondary p-3 ring-1 ring-border">
           <div className="flex items-start gap-1">
             <Stepper label={labelFor} value={cur.score_for} onChange={v => patchCur(q => ({ ...q, score_for: v }))} />
             <span className="pt-7 font-num text-xl font-black text-muted-foreground">:</span>

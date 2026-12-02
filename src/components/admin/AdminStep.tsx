@@ -44,7 +44,7 @@ export default function AdminStep({ step, title, summary, done, optional, defaul
             transition={{ duration: 0.22 }}
             className="overflow-hidden"
           >
-            <div className="space-y-3 border-t border-white/[0.06] px-4 pb-4 pt-3">{children}</div>
+            <div className="space-y-3 border-t border-border px-4 pb-4 pt-3">{children}</div>
           </motion.div>
         )}
       </AnimatePresence>

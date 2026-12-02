@@ -31,7 +31,7 @@ export default function PlayerStatsTable({ rows, isEn, isAdmin, onOpen, onEditRa
 
   return (
     <section className="surface overflow-hidden rounded-2xl">
-      <div className="flex items-center gap-2 border-b border-white/[0.06] px-3 py-2.5">
+      <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
         <span className="flex-1 text-[10px] font-bold text-muted-foreground">{L("선수", "Player")}</span>
         <H k="goals">{L("골", "G")}</H>
         <H k="assists">{L("도움", "A")}</H>
@@ -41,7 +41,7 @@ export default function PlayerStatsTable({ rows, isEn, isAdmin, onOpen, onEditRa
           {L("평점", "Rating")}{sort === "rating" ? "↓" : ""}
         </button>
       </div>
-      <div className="divide-y divide-white/[0.05]">
+      <div className="divide-y divide-border">
         {sorted.map((r, i) => (
           <div key={r.player.id} className="flex items-center gap-2 px-3 py-2">
             <button onClick={() => onOpen(r.player.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
@@ -73,7 +73,7 @@ export default function PlayerStatsTable({ rows, isEn, isAdmin, onOpen, onEditRa
           </div>
         ))}
       </div>
-      <p className="border-t border-white/[0.05] px-3 py-2 text-[10px] text-muted-foreground">
+      <p className="border-t border-border px-3 py-2 text-[10px] text-muted-foreground">
         {L("평점: 골·도움, 출전 중 득실(+/-), 쿼터당 실점률, 팀 결과를 반영 (클럽 > 가이드 참고)", "Rating reflects goals/assists, on-pitch +/-, conceded per quarter and the result (see Club › Guide)")}
         {isAdmin ? L(" · 관리자는 평점을 눌러 보정", " · admins tap a rating to adjust") : ""}
       </p>

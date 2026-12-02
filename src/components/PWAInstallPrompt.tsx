@@ -126,7 +126,7 @@ const PWAInstallPrompt = () => {
             />
 
             <div>
-              <h2 className="font-display text-xl text-primary tracking-wide mb-2">
+              <h2 className="text-xl font-bold text-foreground mb-2">
                 ⚠️ Safari로 열기가 필요합니다
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -219,7 +219,7 @@ const PWAInstallPrompt = () => {
               className="h-12 w-12 rounded-xl"
             />
             <div>
-              <h3 className="font-display text-lg text-primary tracking-wide">
+              <h3 className="text-lg font-bold text-foreground">
                 BUNNIES FC
               </h3>
               <p className="text-[11px] text-muted-foreground">공식 풋살 앱</p>
@@ -300,7 +300,7 @@ const PWAInstallPrompt = () => {
             className="h-12 w-12 rounded-xl"
           />
           <div>
-            <h3 className="font-display text-lg text-primary tracking-wide">
+            <h3 className="text-lg font-bold text-foreground">
               BUNNIES FC
             </h3>
             <p className="text-[11px] text-muted-foreground">공식 풋살 앱</p>

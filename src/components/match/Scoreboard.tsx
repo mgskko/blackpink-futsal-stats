@@ -41,13 +41,11 @@ export default function Scoreboard(p: Props) {
 
   return (
     <Tilt3D max={7} wrapperClassName="mx-4 mt-4" className="liquid-glass overflow-hidden rounded-[28px]">
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-64 rounded-full opacity-40 blur-3xl" style={{ background: glow }} />
       <div className="relative px-5 pb-5 pt-6" style={{ transformStyle: "preserve-3d" }}>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           {/* our crest */}
           <Float3D z={30} className="flex flex-col items-center gap-2">
             <div className="relative">
-              <div className="absolute -inset-1.5 rounded-full bg-primary/40 blur-md" aria-hidden />
               <img src={burneesLogo} alt="" className="relative h-14 w-14 rounded-full ring-2 ring-white/25" />
             </div>
             <span className="max-w-[7rem] truncate text-center text-[13px] font-bold">{p.ourName}</span>
@@ -70,7 +68,7 @@ export default function Scoreboard(p: Props) {
               </motion.div>
             )}
             {p.resultLabel ? (
-              <span className={`mt-2 rounded-full px-3 py-0.5 text-[11px] font-black uppercase tracking-widest ring-1 ring-white/10 ${toneText}`} style={{ backgroundColor: `color-mix(in srgb, ${glow} 14%, transparent)` }}>
+              <span className={`mt-2 rounded-full px-3 py-0.5 text-[11px] font-black uppercase tracking-widest ring-1 ring-border ${toneText}`} style={{ backgroundColor: `color-mix(in srgb, ${glow} 14%, transparent)` }}>
                 {tone === "win" ? L("승리", "WIN") : tone === "loss" ? L("패배", "LOSS") : tone === "draw" ? L("무승부", "DRAW") : p.resultLabel}
               </span>
             ) : p.scheduled ? (
@@ -98,7 +96,7 @@ export default function Scoreboard(p: Props) {
           </div>
         ) : null}
 
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-white/10 pt-3 text-[11px] text-muted-foreground">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border pt-3 text-[11px] text-muted-foreground">
           <span className="flex items-center gap-1"><CalendarDays size={11} />{p.date}</span>
           {p.venue && <span className="flex items-center gap-1"><MapPin size={11} />{p.venue}</span>}
           <span className="rounded-md bg-secondary/70 px-1.5 py-px font-semibold text-foreground/80">{p.matchType}</span>

@@ -45,10 +45,10 @@ const BottomNav = () => {
   return (
     <nav
       aria-label="Primary"
-      className="fixed left-1/2 z-50 w-[calc(100%-1.25rem)] max-w-[30rem] -translate-x-1/2"
-      style={{ bottom: "max(0.75rem, calc(env(safe-area-inset-bottom) + 0.25rem))" }}
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg border-t border-border bg-background/[0.97] backdrop-blur-md"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="liquid-glass lg-refract flex items-center gap-0.5 rounded-full p-1">
+      <div className="flex items-stretch">
         {tabs.map(tab => {
           const active = isActive(tab.path);
           const Icon = tab.icon;
@@ -58,24 +58,13 @@ const BottomNav = () => {
               onClick={() => navigate(tab.path)}
               aria-label={tab.label}
               aria-current={active ? "page" : undefined}
-              whileTap={{ scale: 0.9 }}
-              className={`relative flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full transition-colors ${
-                active ? "text-primary" : "text-muted-foreground hover:text-foreground"
+              whileTap={{ scale: 0.92 }}
+              className={`flex h-[56px] flex-1 flex-col items-center justify-center gap-1 transition-colors ${
+                active ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              {active && (
-                <motion.span
-                  layoutId="nav-capsule"
-                  className="absolute inset-0 rounded-full bg-primary/15 shadow-[inset_0_1px_0_hsl(0_0%_100%/0.35),inset_0_0_0_1px_hsl(var(--primary)/0.35),0_6px_20px_-6px_hsl(var(--primary)/0.6)]"
-                  transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                />
-              )}
-              <Icon
-                size={20}
-                strokeWidth={active ? 2.4 : 1.9}
-                className={`relative z-10 ${active ? "drop-shadow-[0_0_8px_hsl(var(--primary)/0.7)]" : ""}`}
-              />
-              <span className="relative z-10 text-[10px] font-bold tracking-tight">{tab.label}</span>
+              <Icon size={22} strokeWidth={active ? 2.3 : 1.8} />
+              <span className={`text-[11px] tracking-tight ${active ? "font-bold" : "font-medium"}`}>{tab.label}</span>
             </motion.button>
           );
         })}

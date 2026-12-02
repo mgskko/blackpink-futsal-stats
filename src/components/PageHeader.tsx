@@ -51,8 +51,7 @@ const PageHeader = ({ title, subtitle, rightSlot }: PageHeaderProps) => {
         <div className="mb-5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div className="relative">
-              <div className="absolute -inset-1 rounded-full bg-primary/40 blur-md" aria-hidden />
-              <img src={burneesLogo} alt="Bunnies FC" className="relative h-9 w-9 rounded-full ring-1 ring-white/20" />
+              <img src={burneesLogo} alt="Bunnies FC" className="relative h-9 w-9 rounded-full ring-1 ring-border" />
             </div>
             <span className="eyebrow">Bunnies FC</span>
           </div>
@@ -63,12 +62,11 @@ const PageHeader = ({ title, subtitle, rightSlot }: PageHeaderProps) => {
         </div>
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="font-display text-[2.6rem] leading-[0.95] tracking-wide text-gradient">{title}</h1>
+            <h1 className="text-[28px] font-bold leading-tight tracking-[-0.3px] text-foreground">{title}</h1>
             {subtitle && <p className="mt-1.5 text-[13px] font-medium text-muted-foreground">{subtitle}</p>}
           </div>
           {rightSlot && <div className="flex shrink-0 items-center gap-2 pb-1">{rightSlot}</div>}
         </div>
-        <div className="neon-line mt-4 opacity-70" />
       </motion.header>
     </>
   );

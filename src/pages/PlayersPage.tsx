@@ -163,7 +163,7 @@ const PlayersPage = () => {
               </span>
               <span className="font-num text-[10px]">{g.rows.length}</span>
             </h2>
-            <div className={`surface divide-y divide-white/[0.05] overflow-hidden rounded-2xl ${g.key === "inactive" ? "opacity-60" : ""}`}>
+            <div className={`surface divide-y divide-border overflow-hidden rounded-2xl ${g.key === "inactive" ? "opacity-60" : ""}`}>
               {g.rows.map((r, i) => {
                 const fire = fireMap.get(r.player.id);
                 const stat = statOf(r);
@@ -174,7 +174,7 @@ const PlayersPage = () => {
                     animate={{ opacity: 1 }}
                     transition={{ delay: Math.min(i, 8) * 0.02 }}
                     onClick={() => navigate(`/player/${r.player.id}`)}
-                    className="press-3d flex w-full items-center gap-3 px-3.5 py-2.5 text-left hover:bg-white/[0.03] active:bg-white/[0.06]"
+                    className="press-3d flex w-full items-center gap-3 px-3.5 py-2.5 text-left hover:bg-secondary active:bg-secondary"
                   >
                     <PlayerAvatar player={r.player} size={42} />
                     <div className="min-w-0 flex-1">

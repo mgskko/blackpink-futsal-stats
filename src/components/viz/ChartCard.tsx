@@ -58,7 +58,7 @@ export default function ChartCard({ title, subtitle, kpi, legend, table, isEn, c
                     {table.head.map(h => <th key={h} className="py-1.5 pr-2 font-semibold">{h}</th>)}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/[0.05]">
+                <tbody className="divide-y divide-border">
                   {table.rows.map((r, i) => (
                     <tr key={i}>{r.map((c, j) => <td key={j} className="py-1.5 pr-2 font-num">{c}</td>)}</tr>
                   ))}

@@ -15,9 +15,9 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"Bebas Neue"', '"Pretendard Variable"', "Pretendard", "sans-serif"],
+        display: ['"Pretendard Variable"', "Pretendard", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         sans: ['"Pretendard Variable"', "Pretendard", "-apple-system", "BlinkMacSystemFont", '"Apple SD Gothic Neo"', '"Segoe UI"', "Roboto", '"Noto Sans KR"', "sans-serif"],
-        num: ['"Inter Tight"', '"Pretendard Variable"', "sans-serif"],
+        num: ['"Pretendard Variable"', "Pretendard", "-apple-system", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -77,6 +77,9 @@ export default {
         "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
       },
       borderRadius: {
+        /* flat system: 12px cards/controls, 16px sheets */
+        "2xl": "12px",
+        "3xl": "16px",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",

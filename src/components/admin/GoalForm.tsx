@@ -183,7 +183,7 @@ export default function GoalForm({ draft, onChange, quarters, players, onPitchBy
         </div>
       )}
 
-      <details className="group rounded-xl bg-black/15 px-3 py-2.5">
+      <details className="group rounded-xl bg-secondary px-3 py-2.5">
         <summary className="flex cursor-pointer list-none items-center justify-between text-[12px] font-bold text-muted-foreground">
           <span>상세 (선택) · 영상 시간 · 골 유형</span>
           <span className="truncate pl-2 text-[11px] font-semibold text-primary">{extras.join(" · ")}</span>

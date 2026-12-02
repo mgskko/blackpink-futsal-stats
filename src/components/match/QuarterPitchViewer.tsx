@@ -307,7 +307,7 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
       {benchIds.length > 0 && (
         <section className="surface mt-3 overflow-hidden rounded-2xl">
           <h3 className="px-4 pb-1 pt-3 text-[13px] font-bold" style={{ fontFamily: "inherit" }}>{L(`${current.quarter}쿼터 벤치`, `Bench · Q${current.quarter}`)}</h3>
-          <div className="divide-y divide-white/[0.05]">
+          <div className="divide-y divide-border">
             {benchIds.map((id, i) => {
               const r = ratings?.get(id)?.rating;
               return (

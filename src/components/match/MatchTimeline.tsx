@@ -73,7 +73,7 @@ export default function MatchTimeline({ quarters, goals, leftTeamId, isCustom, l
         <span className="truncate text-right">{rightName}</span>
       </div>
       <div className="relative px-3 pb-4">
-        <div className="absolute bottom-4 left-1/2 top-2 w-px -translate-x-1/2 bg-white/10" aria-hidden />
+        <div className="absolute bottom-4 left-1/2 top-2 w-px -translate-x-1/2 bg-secondary" aria-hidden />
         {qNums.map(qn => {
           const q = quarters.find(x => x.quarter === qn);
           const qGoals = goals.filter(g => g.quarter === qn);

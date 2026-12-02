@@ -58,9 +58,9 @@ function MatchCard(p: Props) {
     <button
       type="button"
       onClick={p.onClick}
-      className="press-3d flex w-full items-center gap-3 px-3.5 py-2.5 text-left hover:bg-white/[0.03] active:bg-white/[0.06]"
+      className="press-3d flex w-full items-center gap-3 px-3.5 py-2.5 text-left hover:bg-secondary active:bg-secondary"
     >
-      <div className="flex w-11 shrink-0 flex-col items-center border-r border-white/[0.06] pr-3 text-center">
+      <div className="flex w-11 shrink-0 flex-col items-center border-r border-border pr-3 text-center">
         <span className="font-num text-[13px] font-bold leading-tight">
           {d.getMonth() + 1}.{d.getDate()}
         </span>

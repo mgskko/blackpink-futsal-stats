@@ -422,7 +422,7 @@ const MatchDetailPage = () => {
                     const p = players.find(x => x.id === r.player_id);
                     return (
                       <button key={r.id} onClick={() => navigate(`/player/${r.player_id}`)}
-                        className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-white/[0.04] active:bg-white/[0.06]">
+                        className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-secondary active:bg-secondary">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-num text-[11px] font-black">
                           {p?.profile_image_url ? <img src={p.profile_image_url} alt="" className="h-full w-full object-cover" loading="lazy" /> : p?.back_number ?? pn(r.player_id).charAt(0)}
                         </span>

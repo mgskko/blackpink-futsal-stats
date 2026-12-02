@@ -34,7 +34,7 @@ function MatchRow({ match, title, sub, badge, tone, onClick, chips }: { match: M
   const d = parseLocalDate(match.date);
   const toneCls = tone === "warn" ? "bg-primary/15 text-primary ring-primary/30" : tone === "info" ? "bg-win/15 text-win ring-win/30" : "bg-win/15 text-win ring-win/30";
   return (
-    <button onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.03] active:bg-white/[0.05]">
+    <button onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary active:bg-secondary">
       <div className="flex w-10 shrink-0 flex-col items-center">
         <span className="text-[10px] font-bold text-muted-foreground">{d.getMonth() + 1}월</span>
         <span className="font-num text-xl font-extrabold leading-none">{d.getDate()}</span>
@@ -62,7 +62,7 @@ function Group({ icon, title, count, children }: { icon: ReactNode; title: strin
         {title}
         {count != null && <span className="font-num text-[11px]">{count}</span>}
       </h2>
-      <div className="surface divide-y divide-white/[0.05] overflow-hidden rounded-2xl">{children}</div>
+      <div className="surface divide-y divide-border overflow-hidden rounded-2xl">{children}</div>
     </section>
   );
 }

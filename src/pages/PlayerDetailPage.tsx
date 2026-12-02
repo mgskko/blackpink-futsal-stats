@@ -309,9 +309,9 @@ const PlayerDetailPage = () => {
       {/* Profile Header Card */}
       <Tilt3D max={9} wrapperClassName="mx-4 mt-4" className="rounded-3xl" holo={!inactive}>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-        className={`liquid-glass overflow-hidden rounded-3xl border border-white/10 ${inactive ? "opacity-60 grayscale" : ""}`}
+        className={`liquid-glass overflow-hidden rounded-3xl border border-border ${inactive ? "opacity-60 grayscale" : ""}`}
       >
-        <div className="relative bg-gradient-to-br from-primary/15 via-transparent to-transparent p-5">
+        <div className="relative p-5">
           {player.back_number !== null && player.back_number !== undefined && (
             <div className="absolute top-2 right-4 font-display text-[80px] leading-none text-primary/10 select-none pointer-events-none">{player.back_number}</div>
           )}
@@ -356,7 +356,7 @@ const PlayerDetailPage = () => {
               { k: L("가입", "Joined"), v: player.join_date ? player.join_date.slice(2, 7).replace("-", ".") : "-" },
             ];
             return (
-              <div className="relative z-10 mt-4 grid grid-cols-3 divide-x divide-white/10 rounded-2xl bg-black/20 py-2.5">
+              <div className="relative z-10 mt-4 grid grid-cols-3 divide-x divide-white/10 rounded-2xl bg-secondary py-2.5">
                 {cells.map(c => (
                   <div key={c.k} className="px-2 text-center">
                     <div className="font-num text-[15px] font-black">{c.v}</div>
@@ -394,7 +394,7 @@ const PlayerDetailPage = () => {
 
       {((player as any).pref_positions || (player as any).sub_positions || (player as any).note) && (
         <div className="mx-4 mt-3 space-y-2 rounded-2xl border border-primary/25 bg-primary/5 p-4 backdrop-blur-sm">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-primary">
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-foreground">
             {L("선호 포지션 & 특이사항", "Preferred position & notes")}
           </h3>
           {(player as any).pref_positions && (
@@ -504,16 +504,16 @@ const PlayerDetailPage = () => {
                   <p className="text-[11px] text-muted-foreground">{L("함께 만든 골 · 내 도움 → 골 / 받은 도움", "Goals created together · my assists / their assists")}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 border-y border-white/[0.06] px-4 py-1.5 text-[10px] font-bold text-muted-foreground">
+              <div className="flex items-center gap-2 border-y border-border px-4 py-1.5 text-[10px] font-bold text-muted-foreground">
                 <span className="flex-1">{L("파트너", "Partner")}</span>
                 <span className="w-12 text-center">{L("내 도움", "I set")}</span>
                 <span className="w-12 text-center">{L("받은 도움", "Set me")}</span>
                 <span className="w-10 text-right">{L("합작", "Total")}</span>
               </div>
-              <div className="divide-y divide-white/[0.05]">
+              <div className="divide-y divide-border">
                 {topDuos.slice(0, showAllDuos ? 10 : 5).map((d, i) => (
                   <button key={d.partnerId} onClick={() => navigate(`/player/${d.partnerId}`)}
-                    className="flex w-full items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.03]">
+                    className="flex w-full items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-secondary">
                     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-num text-[10px] font-bold ${i === 0 ? "gradient-pink text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{i + 1}</span>
                     <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{getPlayerName(players, d.partnerId, lang)}</span>
                     <span className="w-12 text-center font-num text-[13px] font-bold text-win">{d.given || "-"}</span>
@@ -523,7 +523,7 @@ const PlayerDetailPage = () => {
                 ))}
               </div>
               {topDuos.length > 5 && (
-                <button onClick={() => setShowAllDuos(v => !v)} className="w-full border-t border-white/[0.05] py-2.5 text-xs font-bold text-primary">
+                <button onClick={() => setShowAllDuos(v => !v)} className="w-full border-t border-border py-2.5 text-xs font-bold text-primary">
                   {showAllDuos ? L("접기", "Show less") : L(`TOP 10 전체 보기`, "Show top 10")}
                 </button>
               )}
