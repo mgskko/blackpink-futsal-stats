@@ -262,8 +262,9 @@
    * buttons, alerts/sheets/toasts. Translucent fill + backdrop blur/saturation + specular rim.
    * Chromium also refracts the backdrop through #lg-refract (<LiquidGlassDefs/>).
    * Fallback (no backdrop-filter, or "reduce transparency") → solid surfaces, see bottom. */
+  /* positioning at zero specificity: sticky / fixed / absolute utilities must always win */
+  :where(.liquid-glass, .glass-btn, .glass, .glass-strong, .glass-bar) { position: relative; }
   .liquid-glass, .glass-btn, .glass, .glass-strong {
-    position: relative;
     isolation: isolate;
     background: var(--lg-fill);
     -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%);
@@ -293,7 +294,6 @@
 
   /* Navigation / sticky bars: content scrolls visibly underneath */
   .glass-bar {
-    position: relative;
     background: var(--lg-bar);
     -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%);
     backdrop-filter: blur(var(--lg-blur)) saturate(180%);
