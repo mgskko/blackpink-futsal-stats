@@ -46,7 +46,7 @@ const PlayerFinesCard = ({ playerId }: { playerId: number }) => {
       </div>
 
       {s.waivedCount > 0 && (
-        <p className="mt-2 text-[10px] text-emerald-400">
+        <p className="mt-2 text-[10px] text-win">
           {isEn ? `${s.waivedCount} waived (annual exemption)` : `면제 ${s.waivedCount}건 (연간 1회 면제)`}
         </p>
       )}

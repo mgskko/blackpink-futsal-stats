@@ -32,7 +32,7 @@ const TOOLS: { key: ToolKey; label: string; desc: string; icon: typeof Wallet; r
 
 function MatchRow({ match, title, sub, badge, tone, onClick, chips }: { match: Match; title: string; sub: string; badge: string; tone: "warn" | "info" | "ok"; onClick: () => void; chips?: string[] }) {
   const d = parseLocalDate(match.date);
-  const toneCls = tone === "warn" ? "bg-amber-400/15 text-amber-400 ring-amber-400/30" : tone === "info" ? "bg-sky-400/15 text-sky-400 ring-sky-400/30" : "bg-emerald-400/15 text-emerald-400 ring-emerald-400/30";
+  const toneCls = tone === "warn" ? "bg-primary/15 text-primary ring-primary/30" : tone === "info" ? "bg-win/15 text-win ring-win/30" : "bg-win/15 text-win ring-win/30";
   return (
     <button onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-white/[0.03] active:bg-white/[0.05]">
       <div className="flex w-10 shrink-0 flex-col items-center">
@@ -44,7 +44,7 @@ function MatchRow({ match, title, sub, badge, tone, onClick, chips }: { match: M
         <div className="truncate text-[11px] text-muted-foreground">{sub}</div>
         {chips && chips.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1">
-            {chips.map(c => <span key={c} className="rounded-md bg-amber-400/15 px-1.5 py-px text-[10px] font-bold text-amber-400">{c}</span>)}
+            {chips.map(c => <span key={c} className="rounded-md bg-primary/15 px-1.5 py-px text-[10px] font-bold text-primary">{c}</span>)}
           </div>
         )}
       </div>
@@ -146,7 +146,7 @@ const AdminHome = () => {
         </motion.button>
 
         {todo.length > 0 && (
-          <Group icon={<AlertCircle size={14} className="text-amber-400" />} title="기록 정리가 필요한 경기" count={todo.length}>
+          <Group icon={<AlertCircle size={14} className="text-primary" />} title="기록 정리가 필요한 경기" count={todo.length}>
             {todo.slice(0, 8).map(r => (
               <MatchRow key={r.m.id} match={r.m} title={r.title} sub={r.sub} badge={`${r.missing.length}개 필요`} chips={r.missing} tone="warn" onClick={() => open(r.m.id)} />
             ))}
@@ -154,14 +154,14 @@ const AdminHome = () => {
         )}
 
         {upcoming.length > 0 && (
-          <Group icon={<CalendarClock size={14} className="text-sky-400" />} title="다가오는 경기" count={upcoming.length}>
+          <Group icon={<CalendarClock size={14} className="text-win" />} title="다가오는 경기" count={upcoming.length}>
             {upcoming.map(r => (
               <MatchRow key={r.m.id} match={r.m} title={r.title} sub={r.sub} badge="예정" tone="info" onClick={() => open(r.m.id)} />
             ))}
           </Group>
         )}
 
-        <Group icon={<CheckCircle2 size={14} className="text-emerald-400" />} title="기록 완료" count={done.length}>
+        <Group icon={<CheckCircle2 size={14} className="text-win" />} title="기록 완료" count={done.length}>
           {(showAllDone ? done : done.slice(0, 5)).map(r => (
             <MatchRow key={r.m.id} match={r.m} title={r.title} sub={r.sub} badge="완료" tone="ok" onClick={() => open(r.m.id)} />
           ))}

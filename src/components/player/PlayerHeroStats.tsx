@@ -49,7 +49,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
       <div className="grid grid-cols-3 divide-x divide-white/[0.06]">
         {main.map(s => (
           <div key={s.label} className="px-2 py-4 text-center">
-            <div className="font-num text-[32px] font-black leading-none tracking-tight text-primary text-glow">{s.value}</div>
+            <div className="font-num text-[32px] font-black leading-none tracking-tight text-primary">{s.value}</div>
             <div className="mt-1.5 text-[10px] font-semibold text-muted-foreground">{s.label}</div>
           </div>
         ))}

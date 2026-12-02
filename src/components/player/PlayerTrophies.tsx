@@ -98,14 +98,14 @@ export default function PlayerTrophies({ playerId, players, matches, rosters, go
       <h3 className="mb-3 text-[15px] font-bold text-foreground">{L("트로피", "Trophies")}</h3>
 
       {mvpRows.length > 0 && (
-        <div className="mb-3 overflow-hidden rounded-xl border border-amber-400/40">
+        <div className="mb-3 overflow-hidden rounded-xl border border-primary/40">
           {sectionHead(L(`발롱도르 · ${mvpRows.length}회`, `Ballon d'Or · ${mvpRows.length}`))}
           {list(mvpRows)}
         </div>
       )}
 
       {potmWins.length > 0 && (
-        <div className="mb-3 overflow-hidden rounded-xl border border-yellow-500/30">
+        <div className="mb-3 overflow-hidden rounded-xl border border-primary/30">
           {sectionHead(L(`이달의 선수 (POTM) · ${potmWins.length}회`, `Player of the Month · ${potmWins.length}`))}
           <div>
             {potmWins.map(w => (

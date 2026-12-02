@@ -7,9 +7,8 @@ const GRAIN =
 
 const BloomBackground = () => (
   <div aria-hidden className="pointer-events-none fixed inset-0 z-0 mx-auto max-w-lg overflow-hidden">
-    <div className="absolute -left-40 -top-40 h-[30rem] w-[30rem] animate-[bloom-a_22s_ease-in-out_infinite] rounded-full bg-pink-500/25 blur-[120px] dark:bg-pink-600/25" />
-    <div className="absolute -right-40 top-1/3 h-96 w-96 animate-[bloom-b_26s_ease-in-out_infinite] rounded-full bg-violet-500/20 blur-[110px] dark:bg-violet-600/20" />
-    <div className="absolute -bottom-40 left-1/4 h-80 w-[70%] animate-[bloom-a_30s_ease-in-out_infinite_reverse] rounded-full bg-sky-500/10 blur-[130px] dark:bg-blue-600/15" />
+    {/* one quiet accent glow — a single brand colour keeps the app calm */}
+    <div className="absolute -left-40 -top-48 h-[28rem] w-[28rem] animate-[bloom-a_26s_ease-in-out_infinite] rounded-full bg-primary/15 blur-[130px]" />
     {/* centre circle motif */}
     <svg className="absolute left-1/2 top-[18%] h-[34rem] w-[34rem] -translate-x-1/2 text-foreground opacity-[0.035]" viewBox="0 0 200 200" fill="none" stroke="currentColor" strokeWidth="0.6">
       <circle cx="100" cy="100" r="60" />

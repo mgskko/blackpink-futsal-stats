@@ -14,10 +14,10 @@ export default function ClubPage() {
   const L = (ko: string, en: string) => (isEn ? en : ko);
 
   const items = [
-    { to: "/tactics", icon: ClipboardList, title: L("전술 · 스쿼드 뎁스", "Tactics & depth"), desc: L("포지션별 순번과 작전판", "Depth chart and boards"), hue: "from-emerald-500/25" },
-    { to: "/treasury", icon: Wallet, title: L("회비 장부", "Treasury"), desc: L("월 회비 납부 현황 · 잔액", "Monthly dues and balance"), hue: "from-amber-500/25" },
-    { to: "/guide", icon: BookOpen, title: L("클럽하우스", "Clubhouse"), desc: L("가이드 · 구단 역사 · 유니폼", "Guide, history, kits"), hue: "from-sky-500/25" },
-    ...(isAdmin ? [{ to: "/admin", icon: Shield, title: L("관리자", "Admin"), desc: L("경기 등록 · 기록 정리", "Fixtures and match records"), hue: "from-pink-500/30" }] : []),
+    { to: "/tactics", icon: ClipboardList, title: L("전술 · 스쿼드 뎁스", "Tactics & depth"), desc: L("포지션별 순번과 작전판", "Depth chart and boards"), hue: "from-win/25" },
+    { to: "/treasury", icon: Wallet, title: L("회비 장부", "Treasury"), desc: L("월 회비 납부 현황 · 잔액", "Monthly dues and balance"), hue: "from-primary/25" },
+    { to: "/guide", icon: BookOpen, title: L("클럽하우스", "Clubhouse"), desc: L("가이드 · 구단 역사 · 유니폼", "Guide, history, kits"), hue: "from-win/25" },
+    ...(isAdmin ? [{ to: "/admin", icon: Shield, title: L("관리자", "Admin"), desc: L("경기 등록 · 기록 정리", "Fixtures and match records"), hue: "from-primary/30" }] : []),
   ];
 
   return (

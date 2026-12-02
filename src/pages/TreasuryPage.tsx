@@ -158,13 +158,13 @@ const TreasuryPage = () => {
             </p>
           )}
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-xl bg-emerald-500/10 p-3">
+            <div className="rounded-xl bg-win/10 p-3">
               <p className="text-[10px] text-muted-foreground">{isEnglish ? "Income" : "총 입금"}</p>
-              <p className="text-sm font-bold text-emerald-400">{formatKRW(totalIn)}</p>
+              <p className="text-sm font-bold text-win">{formatKRW(totalIn)}</p>
             </div>
-            <div className="rounded-xl bg-rose-500/10 p-3">
+            <div className="rounded-xl bg-loss/10 p-3">
               <p className="text-[10px] text-muted-foreground">{isEnglish ? "Expense" : "총 출금"}</p>
-              <p className="text-sm font-bold text-rose-400">{formatKRW(totalOut)}</p>
+              <p className="text-sm font-bold text-loss">{formatKRW(totalOut)}</p>
             </div>
           </div>
         </motion.div>
@@ -260,7 +260,7 @@ const TreasuryPage = () => {
                       ) : d.status === "exempt" ? (
                         <MinusCircle size={14} className="shrink-0 text-muted-foreground" />
                       ) : (
-                        <X size={14} className="shrink-0 text-rose-400" />
+                        <X size={14} className="shrink-0 text-loss" />
                       )}
                     </button>
                   );
@@ -297,8 +297,8 @@ const TreasuryPage = () => {
                         <div
                           className={`flex h-9 w-9 items-center justify-center rounded-full ${
                             e.direction === "in"
-                              ? "bg-emerald-500/15 text-emerald-400"
-                              : "bg-rose-500/15 text-rose-400"
+                              ? "bg-win/15 text-win"
+                              : "bg-loss/15 text-loss"
                           }`}
                         >
                           {e.direction === "in" ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
@@ -311,7 +311,7 @@ const TreasuryPage = () => {
                         </div>
                         <span
                           className={`shrink-0 text-sm font-bold ${
-                            e.direction === "in" ? "text-emerald-400" : "text-foreground"
+                            e.direction === "in" ? "text-win" : "text-foreground"
                           }`}
                         >
                           {e.direction === "in" ? "+" : "-"}
@@ -394,7 +394,7 @@ const TreasuryPage = () => {
                         ) : d.status === "exempt" ? (
                           <MinusCircle size={15} className="text-muted-foreground" />
                         ) : (
-                          <X size={15} className="text-rose-400" />
+                          <X size={15} className="text-loss" />
                         )}
                       </span>
                     </button>

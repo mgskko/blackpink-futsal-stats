@@ -71,9 +71,9 @@ export default function HeadToHead({ matches, teams, results, currentMatchId, op
         </div>
         <div className="mt-3 grid grid-cols-3 gap-2 text-center">
           {[
-            [tally.w, L("승", "Wins"), "bg-blue-500/20 text-blue-400 border-blue-500/30"],
+            [tally.w, L("승", "Wins"), "bg-win/20 text-win border-win/30"],
             [tally.d, L("무", "Draws"), "bg-muted text-muted-foreground border-border"],
-            [tally.l, L("패", "Losses"), "bg-red-500/20 text-red-400 border-red-500/30"],
+            [tally.l, L("패", "Losses"), "bg-loss/20 text-loss border-loss/30"],
           ].map(([v, label, cls], i) => (
             <div key={i}>
               <div className={`mx-auto flex h-11 w-11 items-center justify-center rounded-full border font-display text-lg ${cls}`}>{v as number}</div>
@@ -82,9 +82,9 @@ export default function HeadToHead({ matches, teams, results, currentMatchId, op
           ))}
         </div>
         <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-muted">
-          <div className="bg-blue-500" style={{ width: `${pct(tally.w)}%` }} />
+          <div className="bg-win" style={{ width: `${pct(tally.w)}%` }} />
           <div className="bg-muted-foreground/50" style={{ width: `${pct(tally.d)}%` }} />
-          <div className="bg-red-500" style={{ width: `${pct(tally.l)}%` }} />
+          <div className="bg-loss" style={{ width: `${pct(tally.l)}%` }} />
         </div>
       </div>
 
@@ -106,7 +106,7 @@ export default function HeadToHead({ matches, teams, results, currentMatchId, op
               <span className="font-display text-base text-foreground">{h.scoreFor ?? "-"} : {h.scoreAgainst ?? "-"}</span>
               {h.result && (
                 <span className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${
-                  h.result === "승" ? "bg-blue-500/20 text-blue-400" : h.result === "패" ? "bg-red-500/20 text-red-400" : "bg-muted text-muted-foreground"
+                  h.result === "승" ? "bg-win/20 text-win" : h.result === "패" ? "bg-loss/20 text-loss" : "bg-muted text-muted-foreground"
                 }`}>
                   {h.result === "승" ? L("승", "W") : h.result === "패" ? L("패", "L") : L("무", "D")}
                 </span>

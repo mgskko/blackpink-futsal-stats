@@ -67,8 +67,8 @@ const AdminSquadDepth = () => {
       </p>
 
       {legacy.length > 0 && (
-        <div className="rounded-2xl bg-amber-400/10 p-3 ring-1 ring-amber-400/40">
-          <p className="text-[12px] font-semibold text-amber-200">
+        <div className="rounded-2xl bg-primary/10 p-3 ring-1 ring-primary/40">
+          <p className="text-[12px] font-semibold text-primary">
             {isEnglish
               ? `${legacy.length} entries still use 4-3-3 slots (DM/LCM/RCM). They're shown as the 4-2-3-1 double pivot; the attacking-mid slot is empty.`
               : `4-3-3 자리(DM·LCM·RCM)로 저장된 ${legacy.length}명은 4-2-3-1 수비형 미드필더(L-DM·R-DM)로 보여요. 공격형 미드필더(AM)는 비어 있어요.`}

@@ -16,15 +16,16 @@ export interface TierInfo {
   score: number;
 }
 
+/** One accent for the top tiers, neutral below — tiers read by label/emoji, not by a rainbow. */
 export const TIER_CONFIG: Record<TierLevel, Omit<TierInfo, "score" | "level">> = {
-  worldclass:  { label: "월드클래스",       emoji: "🏆", colorClass: "text-yellow-400", bgClass: "bg-yellow-500/20", borderClass: "border-yellow-500/50" },
-  nationalAce: { label: "국대급 에이스",    emoji: "🌟", colorClass: "text-amber-400",  bgClass: "bg-amber-500/20",  borderClass: "border-amber-500/50" },
-  semipro:     { label: "세미프로",          emoji: "💎", colorClass: "text-blue-400",   bgClass: "bg-blue-500/20",   borderClass: "border-blue-500/50" },
-  k5:          { label: "K5 리거",           emoji: "🥇", colorClass: "text-primary",    bgClass: "bg-primary/20",    borderClass: "border-primary/50" },
-  amateur1:    { label: "아마추어 1부",      emoji: "🥈", colorClass: "text-cyan-400",   bgClass: "bg-cyan-500/20",   borderClass: "border-cyan-500/50" },
-  amateur3:    { label: "아마추어 3부",      emoji: "🥉", colorClass: "text-muted-foreground", bgClass: "bg-secondary",     borderClass: "border-border" },
-  morning:     { label: "조기축구",          emoji: "☀️", colorClass: "text-muted-foreground", bgClass: "bg-secondary/50",  borderClass: "border-border" },
-  casual:      { label: "동네축구",          emoji: "⚽", colorClass: "text-muted-foreground", bgClass: "bg-secondary/30",  borderClass: "border-border" },
+  worldclass:  { label: "월드클래스",    emoji: "🏆", colorClass: "text-primary", bgClass: "bg-primary/15", borderClass: "border-primary/40" },
+  nationalAce: { label: "국대급 에이스", emoji: "🌟", colorClass: "text-primary", bgClass: "bg-primary/15", borderClass: "border-primary/40" },
+  semipro:     { label: "세미프로",       emoji: "💎", colorClass: "text-primary", bgClass: "bg-primary/15", borderClass: "border-primary/40" },
+  k5:          { label: "K5 리거",        emoji: "🥇", colorClass: "text-foreground", bgClass: "bg-secondary", borderClass: "border-border" },
+  amateur1:    { label: "아마추어 1부",   emoji: "🥈", colorClass: "text-foreground", bgClass: "bg-secondary", borderClass: "border-border" },
+  amateur3:    { label: "아마추어 3부",   emoji: "🥉", colorClass: "text-foreground", bgClass: "bg-secondary", borderClass: "border-border" },
+  morning:     { label: "조기축구",       emoji: "☀️", colorClass: "text-muted-foreground", bgClass: "bg-secondary/50", borderClass: "border-border" },
+  casual:      { label: "동네축구",       emoji: "⚽", colorClass: "text-muted-foreground", bgClass: "bg-secondary/50", borderClass: "border-border" },
 };
 
 const TIER_DEFS = TIER_CONFIG;

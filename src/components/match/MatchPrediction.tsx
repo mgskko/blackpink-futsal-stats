@@ -76,9 +76,9 @@ const MatchPrediction = ({ matchId }: MatchPredictionProps) => {
   };
 
   const options: { key: Prediction; label: string; emoji: string; color: string; barColor: string }[] = [
-    { key: "win", label: L("승리", "Win"), emoji: "🏆", color: "text-blue-400", barColor: "bg-blue-500" },
+    { key: "win", label: L("승리", "Win"), emoji: "🏆", color: "text-win", barColor: "bg-win" },
     { key: "draw", label: L("무승부", "Draw"), emoji: "🤝", color: "text-muted-foreground", barColor: "bg-muted-foreground" },
-    { key: "loss", label: L("패배", "Loss"), emoji: "💀", color: "text-red-400", barColor: "bg-red-500" },
+    { key: "loss", label: L("패배", "Loss"), emoji: "💀", color: "text-loss", barColor: "bg-loss" },
   ];
 
   const counts = { win: winCount, draw: drawCount, loss: lossCount };
@@ -107,7 +107,7 @@ const MatchPrediction = ({ matchId }: MatchPredictionProps) => {
               disabled={saving}
               className={`w-full rounded-lg border p-3 text-left transition-all ${
                 isSelected
-                  ? "border-primary/60 bg-primary/10 box-glow"
+                  ? "border-primary/60 bg-primary/10"
                   : "border-border bg-secondary/30 hover:border-primary/30"
               }`}
             >

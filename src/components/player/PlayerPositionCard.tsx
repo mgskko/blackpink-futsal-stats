@@ -89,7 +89,7 @@ export default function PlayerPositionCard({
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-3">
           <div>
-            <div className="text-[11px] font-bold text-yellow-500">{L("기본", "Primary")}</div>
+            <div className="text-[11px] font-bold text-primary">{L("기본", "Primary")}</div>
             <div className="text-base font-bold leading-tight text-foreground">{main.label}</div>
             <div className="text-[11px] text-muted-foreground">{pct(main.count)}% · {main.count}Q</div>
           </div>
@@ -119,7 +119,7 @@ export default function PlayerPositionCard({
             <span
               key={n.key}
               className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                n.key === main.key ? "bg-yellow-500 text-black" : "bg-muted text-muted-foreground"
+                n.key === main.key ? "bg-primary text-black" : "bg-muted text-muted-foreground"
               }`}
               style={{ left: `${n.x}%`, top: `${n.y}%` }}
             >
@@ -143,7 +143,7 @@ export default function PlayerPositionCard({
       )}
 
       {sport !== "all" && !!dist.crossSportExcluded && (
-        <p className="mt-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[10px] leading-relaxed text-amber-300">
+        <p className="mt-2 rounded-lg border border-primary/30 bg-primary/10 px-2.5 py-1.5 text-[10px] leading-relaxed text-primary">
           ⚠️ {isEn
             ? `${dist.crossSportExcluded} quarter(s) are tagged with ${sport === "futsal" ? "football" : "futsal"} positions and are excluded until an admin re-maps them.`
             : `${dist.crossSportExcluded}개 쿼터가 ${sport === "futsal" ? "축구" : "풋살"} 포지션으로 잘못 입력되어 집계에서 제외되었습니다. (관리자 수정 필요)`}

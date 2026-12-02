@@ -1,3 +1,4 @@
+import MoreSection from "@/components/MoreSection";
 import { topCombos } from "@/lib/combos";
 import { useMemo, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
@@ -48,7 +49,6 @@ function Section({ emoji, title, desc, children, tone = "default" }: { emoji: st
     <section className={`surface overflow-hidden rounded-2xl ${tone === "bad" ? "opacity-90" : ""}`}>
       <div className="px-4 pb-2 pt-3.5">
         <h3 className={`flex items-center gap-1.5 text-[15px] font-bold ${tone === "bad" ? "text-loss" : ""}`} style={{ fontFamily: "inherit" }}>
-          <span>{emoji}</span>
           {title}
         </h3>
         <p className="mt-0.5 text-[11px] text-muted-foreground">{desc}</p>
@@ -134,9 +134,9 @@ export default function ChemistryTab({ players, quarters, goalEvents, rosters, i
         )) : <Empty />}
       </Section>
 
-      <Section emoji="⚔️" title={L("최강 투톱", "Strike partnerships")} desc={L("공격수로 함께 뛴 쿼터 승률과 합작 골", "Quarter win rate and combined goals as a FW pair")}>
-        {data.fwDuo.length ? data.fwDuo.map((x, i) => (
-          <Row key={i} rank={i + 1} ids={[x.p1, x.p2]} title={`${nameOf(x.p1)} · ${nameOf(x.p2)}`} sub={`${q(x.quarters)} · ${L("합작", "combined")} ${x.combinedGoals}${L("골", "G")}`} value={`${Math.round(x.winRate)}%`} valueSub={`${pm(x.marginPerQ)}/Q`} />
+      <Section emoji="🫥" title={L("없으면 안 되는 선수", "Can't play without")} desc={L("출전 중 마진 − 벤치에 있을 때 마진", "Margin on the pitch minus margin while on the bench")}>
+        {data.without.length ? data.without.map((x, i) => (
+          <Row key={i} rank={i + 1} ids={[x.playerId]} title={nameOf(x.playerId)} sub={`${L("출전", "on")} ${pm(x.onFieldMarginPerQ)} · ${L("벤치", "off")} ${pm(x.benchMarginPerQ)}`} value={pm(x.impact)} valueSub={`${x.onFieldQ}Q`} />
         )) : <Empty />}
       </Section>
 
@@ -146,42 +146,46 @@ export default function ChemistryTab({ players, quarters, goalEvents, rosters, i
         )) : <Empty />}
       </Section>
 
+      <MoreSection label={L("케미 더 보기", "More chemistry")} hint={L("투톱 · 삼각편대 · 베스트 5인 · 시너지 · 파멸의 듀오", "Strike pairs · trios · best five · synergy · toxic duos")}>
+        <div className="space-y-3 pt-3">
+        <Section emoji="⚔️" title={L("최강 투톱", "Strike partnerships")} desc={L("공격수로 함께 뛴 쿼터 승률과 합작 골", "Quarter win rate and combined goals as a FW pair")}>
+          {data.fwDuo.length ? data.fwDuo.map((x, i) => (
+            <Row key={i} rank={i + 1} ids={[x.p1, x.p2]} title={`${nameOf(x.p1)} · ${nameOf(x.p2)}`} sub={`${q(x.quarters)} · ${L("합작", "combined")} ${x.combinedGoals}${L("골", "G")}`} value={`${Math.round(x.winRate)}%`} valueSub={`${pm(x.marginPerQ)}/Q`} />
+          )) : <Empty />}
+        </Section>
+
       <Section emoji="✨" title={L("황금 삼각편대", "Golden trios")} desc={L("셋이 함께 뛴 쿼터 승률이 가장 높은 조합", "Three players with the best quarter win rate together")}>
-        {data.trio.length ? data.trio.map((x, i) => (
-          <Row key={i} rank={i + 1} ids={x.ids} title={x.ids.map(nameOf).join(" · ")} sub={`${q(x.quarters)} · ${x.totalScored}:${x.totalConceded}`} value={`${Math.round(x.winRate)}%`} valueSub={L("승률", "win")} />
-        )) : <Empty />}
-      </Section>
+          {data.trio.length ? data.trio.map((x, i) => (
+            <Row key={i} rank={i + 1} ids={x.ids} title={x.ids.map(nameOf).join(" · ")} sub={`${q(x.quarters)} · ${x.totalScored}:${x.totalConceded}`} value={`${Math.round(x.winRate)}%`} valueSub={L("승률", "win")} />
+          )) : <Empty />}
+        </Section>
 
       {data.death && (
-        <Section emoji="💀" title="THE DEATH LINEUP" desc={L("쿼터당 득실 마진이 가장 압도적인 5인 조합", "The five-player unit with the best margin per quarter")}>
-          <div className="flex items-center gap-3 px-4 py-3">
-            <Faces ids={data.death.playerIds} />
-            <div className="min-w-0 flex-1 truncate text-[12px] font-semibold">{data.death.playerIds.map(nameOf).join(" · ")}</div>
-            <div className="text-right">
-              <div className="font-num text-lg font-extrabold text-win">{pm(data.death.avgMargin)}</div>
-              <div className="text-[10px] text-muted-foreground">{data.death.quarters}Q</div>
+          <Section emoji="💀" title={L("베스트 5인 조합", "Best five")} desc={L("쿼터당 득실 마진이 가장 압도적인 5인 조합", "The five-player unit with the best margin per quarter")}>
+            <div className="flex items-center gap-3 px-4 py-3">
+              <Faces ids={data.death.playerIds} />
+              <div className="min-w-0 flex-1 truncate text-[12px] font-semibold">{data.death.playerIds.map(nameOf).join(" · ")}</div>
+              <div className="text-right">
+                <div className="font-num text-lg font-extrabold text-win">{pm(data.death.avgMargin)}</div>
+                <div className="text-[10px] text-muted-foreground">{data.death.quarters}Q</div>
+              </div>
             </div>
-          </div>
-        </Section>
-      )}
+          </Section>
+        )}
 
       <Section emoji="⚡" title={L("시너지", "Synergy")} desc={L("같이 뛸 때와 따로 뛸 때 쿼터당 마진 차이", "Margin per quarter together minus apart")}>
-        {data.synergy.length ? data.synergy.map((x, i) => (
-          <Row key={i} rank={i + 1} ids={[x.p1, x.p2]} title={`${nameOf(x.p1)} · ${nameOf(x.p2)}`} sub={`${L("함께", "together")} ${pm(x.togetherMarginPerQ)} · ${L("따로", "apart")} ${pm(x.apartMarginPerQ)}`} value={pm(x.synergy)} valueSub={q(x.togetherQ)} />
-        )) : <Empty />}
-      </Section>
-
-      <Section emoji="🫥" title={L("없으면 안 되는 선수", "Can't play without")} desc={L("출전 중 마진 − 벤치에 있을 때 마진", "Margin on the pitch minus margin while on the bench")}>
-        {data.without.length ? data.without.map((x, i) => (
-          <Row key={i} rank={i + 1} ids={[x.playerId]} title={nameOf(x.playerId)} sub={`${L("출전", "on")} ${pm(x.onFieldMarginPerQ)} · ${L("벤치", "off")} ${pm(x.benchMarginPerQ)}`} value={pm(x.impact)} valueSub={`${x.onFieldQ}Q`} />
-        )) : <Empty />}
-      </Section>
+          {data.synergy.length ? data.synergy.map((x, i) => (
+            <Row key={i} rank={i + 1} ids={[x.p1, x.p2]} title={`${nameOf(x.p1)} · ${nameOf(x.p2)}`} sub={`${L("함께", "together")} ${pm(x.togetherMarginPerQ)} · ${L("따로", "apart")} ${pm(x.apartMarginPerQ)}`} value={pm(x.synergy)} valueSub={q(x.togetherQ)} />
+          )) : <Empty />}
+        </Section>
 
       <Section emoji="☠️" title={L("파멸의 듀오", "Toxic duos")} desc={L("둘이 함께 뛰면 쿼터당 실점이 치솟는 조합", "Pairs that concede the most per quarter together")} tone="bad">
-        {data.toxic.length ? data.toxic.map((x, i) => (
-          <Row key={i} rank={i + 1} ids={[x.p1, x.p2]} title={`${nameOf(x.p1)} · ${nameOf(x.p2)}`} sub={q(x.quarters)} value={x.concededPerQ.toFixed(2)} valueSub={L("실점/쿼터", "GA/Q")} />
-        )) : <Empty />}
-      </Section>
+          {data.toxic.length ? data.toxic.map((x, i) => (
+            <Row key={i} rank={i + 1} ids={[x.p1, x.p2]} title={`${nameOf(x.p1)} · ${nameOf(x.p2)}`} sub={q(x.quarters)} value={x.concededPerQ.toFixed(2)} valueSub={L("실점/쿼터", "GA/Q")} />
+          )) : <Empty />}
+        </Section>
+        </div>
+      </MoreSection>
     </div>
   );
 }

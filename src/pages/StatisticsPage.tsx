@@ -1,3 +1,4 @@
+import MoreSection from "@/components/MoreSection";
 import { isGuestPlayer } from "@/lib/guests";
 import { StatsSkeleton } from "@/components/loading/Skeletons";
 import { useCallback, useMemo, useState } from "react";
@@ -12,7 +13,6 @@ import { useSquadTable } from "@/hooks/useSquadTable";
 import PageHeader from "@/components/PageHeader";
 import SplashScreen from "@/components/SplashScreen";
 import SportToggle from "@/components/SportToggle";
-import POTMCard from "@/components/stats/POTMCard";
 import RecentFormBoard from "@/components/stats/RecentFormBoard";
 import Leaderboard, { type LeaderRow } from "@/components/stats/Leaderboard";
 import ChemistryTab from "@/components/stats/ChemistryTab";
@@ -208,18 +208,21 @@ const StatisticsPage = () => {
           <ChemistryTab players={memberPlayers} quarters={fQuarters} goalEvents={fGoals} rosters={fRosters} isEn={isEn} nameOf={nameOf} />
         ) : tab === "players" ? (
           <>
-            <POTMCard players={memberPlayers} matches={matches} teams={fTeams} results={fResults} rosters={fRosters} goalEvents={fGoals} allQuarters={fQuarters} />
             <Leaderboard title={`${S("평점", "Rating")} · ${L(`${boards.minApps}경기 이상`, `min. ${boards.minApps} apps`)}`} rows={boards.rating} rating emptyText={empty} allLabel={allLabel} />
             <div className="grid gap-3">
               <Leaderboard title={S("득점", "Goals")} rows={boards.goals} emptyText={empty} allLabel={allLabel} />
               <Leaderboard title={S("도움", "Assists")} rows={boards.assists} emptyText={empty} allLabel={allLabel} />
               <Leaderboard title={S("공격포인트", "Goals + Assists")} rows={boards.ap} emptyText={empty} allLabel={allLabel} />
-              <Leaderboard title={S("MOM", "Man of the Match")} rows={boards.mom} emptyText={empty} allLabel={allLabel} />
-              <Leaderboard title={S("출전", "Appearances")} rows={boards.apps} emptyText={empty} allLabel={allLabel} />
-              <Leaderboard title={`${S("승률", "Win rate")} · ${L(`${boards.minApps}경기 이상`, `min. ${boards.minApps} apps`)}`} rows={boards.winRate} suffix="%" emptyText={empty} allLabel={allLabel} />
-              <Leaderboard title={S("무실점 쿼터 (수비·GK)", "Clean-sheet quarters (DF/GK)")} rows={boards.cleanSheets} emptyText={empty} allLabel={allLabel} />
             </div>
             <RecentFormBoard players={memberPlayers} matches={matches} rosters={fRosters} goalEvents={fGoals} />
+            <MoreSection label={L("순위 더 보기", "More rankings")} hint={L("MOM · 출전 · 승률 · 무실점 쿼터", "MOM · apps · win rate · clean quarters")}>
+              <div className="grid gap-3 pt-3">
+                <Leaderboard title={S("MOM", "Man of the Match")} rows={boards.mom} emptyText={empty} allLabel={allLabel} />
+                <Leaderboard title={S("출전", "Appearances")} rows={boards.apps} emptyText={empty} allLabel={allLabel} />
+                <Leaderboard title={`${S("승률", "Win rate")} · ${L(`${boards.minApps}경기 이상`, `min. ${boards.minApps} apps`)}`} rows={boards.winRate} suffix="%" emptyText={empty} allLabel={allLabel} />
+                <Leaderboard title={S("무실점 쿼터 (수비·GK)", "Clean-sheet quarters (DF/GK)")} rows={boards.cleanSheets} emptyText={empty} allLabel={allLabel} />
+              </div>
+            </MoreSection>
           </>
         ) : (
           <>

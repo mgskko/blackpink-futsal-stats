@@ -95,7 +95,7 @@ export default function GoalForm({ draft, onChange, quarters, players, onPitchBy
             <span className="basis-full text-[10px] font-semibold text-muted-foreground">{draft.quarter}Q 벤치 · 미기록</span>
           )}
           <Chip tone={tone} active={value === String(p.id)} onClick={() => onPick(p.id)}>
-            {pitch?.has(p.id) && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 align-middle" />}
+            {pitch?.has(p.id) && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-win align-middle" />}
             {p.name}
             {!players.some(x => x.id === p.id) && <span className="ml-1 text-[10px] opacity-70">명단 외</span>}
           </Chip>
@@ -124,7 +124,7 @@ export default function GoalForm({ draft, onChange, quarters, players, onPitchBy
             <button onClick={() => { setQCount(c => c - 1); if (draft.quarter >= qCount) set({ quarter: qCount - 1 }); }} className="min-h-9 rounded-xl px-2 text-[12px] font-bold text-muted-foreground">−</button>
           )}
         </div>
-        {pitch && pitch.size > 0 && <p className="mt-1 text-[10px] text-muted-foreground"><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 align-middle" />{draft.quarter}Q에 뛴 선수가 먼저 나와요</p>}
+        {pitch && pitch.size > 0 && <p className="mt-1 text-[10px] text-muted-foreground"><span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-win align-middle" />{draft.quarter}Q에 뛴 선수가 먼저 나와요</p>}
       </div>
 
       <div>

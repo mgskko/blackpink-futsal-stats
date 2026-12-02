@@ -92,7 +92,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
         note: e.reliability < 1 ? L(`신뢰도 ${Math.round(e.reliability * 100)}% — 시즌 경기의 40% 미만 출전이라 평점 점수가 줄었어요`, `Reliability ${Math.round(e.reliability * 100)}% — under 40% of the season's matches, rating points scaled down`) : undefined,
       }));
       return {
-        title: L(`🏆 ${season.year} 발롱도르`, `🏆 ${season.year} Ballon d'Or`),
+        title: L(`${season.year} 발롱도르`, `${season.year} Ballon d'Or`),
         subtitle: L(`${season.matches}경기 · ${rows.length}명 · 선수를 누르면 점수 구성이 보여요`, `${season.matches} matches · ${rows.length} players · tap a player for the breakdown`),
         rows, accent: "amber" as const,
       };
@@ -105,7 +105,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
       note: e.eligible ? undefined : L(`출전 부족 — ${m.minApps}경기 이상 뛰어야 후보가 돼요`, `Not enough apps — needs ${m.minApps}+`),
     }));
     return {
-      title: L(`📅 ${m.year}년 ${m.month}월 이달의 선수`, `📅 ${m.year}.${String(m.month).padStart(2, "0")} Player of the Month`),
+      title: L(`${m.year}년 ${m.month}월 이달의 선수`, `${m.year}.${String(m.month).padStart(2, "0")} Player of the Month`),
       subtitle: L(`${m.matchCount}경기 · ${m.minApps}경기 이상 출전 시 후보 · 선수를 누르면 점수 구성`, `${m.matchCount} matches · ${m.minApps}+ apps to qualify · tap for breakdown`),
       rows, accent: "pink" as const,
     };
@@ -118,11 +118,11 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
   return (
     <div className="space-y-3">
       {cur && (
-        <Section title={L(`🏆 ${cur.year} 발롱도르 레이스`, `🏆 ${cur.year} Ballon d'Or race`)} sub={L(`${cur.matches}경기 기준 · 평점 · 포지션별 공격포인트·마진·무실점 · MOM · 이달의 선수`, `${cur.matches} matches · rating, position-weighted G/A, margin, clean quarters, awards`)}>
+        <Section title={L(`${cur.year} 발롱도르 레이스`, `${cur.year} Ballon d'Or race`)} sub={L(`${cur.matches}경기 기준 · 평점 · 포지션별 공격포인트·마진·무실점 · MOM · 이달의 선수`, `${cur.matches} matches · rating, position-weighted G/A, margin, clean quarters, awards`)}>
           {top[0] && (
             <Tilt3D max={8} wrapperClassName="px-3" className="rounded-2xl">
-              <div role="button" tabIndex={0} onClick={() => setSheet({ kind: "ballon", year: cur.year })} onKeyDown={e => e.key === "Enter" && setSheet({ kind: "ballon", year: cur.year })} className="relative cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-amber-400/25 via-amber-500/10 to-transparent p-4 ring-1 ring-amber-400/40">
-                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-amber-300">{L("현재 1위", "Leader")}</div>
+              <div role="button" tabIndex={0} onClick={() => setSheet({ kind: "ballon", year: cur.year })} onKeyDown={e => e.key === "Enter" && setSheet({ kind: "ballon", year: cur.year })} className="relative cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-primary/25 via-primary/10 to-transparent p-4 ring-1 ring-primary/40">
+                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-primary">{L("현재 1위", "Leader")}</div>
                 <div className="mt-1 flex items-center gap-3">
                   {byId.get(top[0].playerId) && <PlayerAvatar player={byId.get(top[0].playerId)!} size={56} ring />}
                   <div className="min-w-0 flex-1">
@@ -132,7 +132,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-num text-2xl font-black text-amber-300">{top[0].score.toFixed(1)}</div>
+                    <div className="font-num text-2xl font-black text-primary">{top[0].score.toFixed(1)}</div>
                     {top[0].rating > 0 && <RatingBadge value={top[0].rating} size="sm" />}
                   </div>
                 </div>
@@ -148,13 +148,13 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
                   <div className="truncate pl-0.5 font-num text-[10px] text-muted-foreground">{POS[e.group][isEn ? 1 : 0]} · ⚽{e.goals} 🅰{e.assists} · ±{signed(e.margin)}</div>
                 </div>
                 <div className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-muted min-[380px]:block">
-                  <motion.div className="h-full rounded-full bg-amber-400" initial={{ width: 0 }} whileInView={{ width: `${(e.score / maxScore) * 100}%` }} viewport={{ once: true }} />
+                  <motion.div className="h-full rounded-full bg-primary" initial={{ width: 0 }} whileInView={{ width: `${(e.score / maxScore) * 100}%` }} viewport={{ once: true }} />
                 </div>
                 <span className="w-10 text-right font-num text-[13px] font-extrabold">{e.score.toFixed(1)}</span>
               </div>
             ))}
           </div>
-          <button onClick={() => setSheet({ kind: "ballon", year: cur.year })} className="flex w-full items-center justify-center gap-1 border-t border-white/[0.05] py-2.5 text-xs font-bold text-amber-300">
+          <button onClick={() => setSheet({ kind: "ballon", year: cur.year })} className="flex w-full items-center justify-center gap-1 border-t border-white/[0.05] py-2.5 text-xs font-bold text-primary">
             {L(`전체 순위 · 점수 구성 보기 (${cur.entries.length}명)`, `Full table & breakdown (${cur.entries.length})`)} <ChevronRight size={13} />
           </button>
           {past.length > 0 && (
@@ -163,7 +163,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
               <div className="space-y-2">
                 {past.map(s => (
                   <button key={s.year} onClick={() => setSheet({ kind: "ballon", year: s.year })} className="flex w-full items-center gap-3 rounded-xl py-1 text-left transition-colors hover:bg-white/[0.03]">
-                    <span className="w-10 font-num text-[13px] font-extrabold text-amber-300">{s.year}</span>
+                    <span className="w-10 font-num text-[13px] font-extrabold text-primary">{s.year}</span>
                     <div className="flex min-w-0 flex-1 items-center gap-2">
                       {byId.get(s.entries[0].playerId) && <PlayerAvatar player={byId.get(s.entries[0].playerId)!} size={24} />}
                       <span className="truncate text-[13px] font-bold">{nameOf(s.entries[0].playerId)}</span>
@@ -179,7 +179,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
       )}
 
       {data.potm.length > 0 && (
-        <Section title={L("📅 이달의 선수", "📅 Player of the Month")} sub={L("월 2경기 이상 · 절반 이상 출전 · 달을 누르면 전체 순위", "Months with 2+ matches · played at least half · tap a month for the full table")}>
+        <Section title={L("이달의 선수", "Player of the Month")} sub={L("월 2경기 이상 · 절반 이상 출전 · 달을 누르면 전체 순위", "Months with 2+ matches · played at least half · tap a month for the full table")}>
           <div className="divide-y divide-white/[0.05]">
             {(allPotm ? data.potm : data.potm.slice(0, 6)).map((w, i) => (
               <div key={w.prefix} onClick={() => setSheet({ kind: "potm", prefix: w.prefix })} className="flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/[0.03]">
@@ -207,13 +207,13 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
       )}
 
       {data.titles.length > 0 && (
-        <Section title={L("👑 시즌 타이틀", "👑 Season titles")} sub={L("정회원 기준 · 동률은 공동 수상 · 자체전 제외", "Members only · ties share · intrasquad excluded")}>
+        <Section title={L("시즌 타이틀", "Season titles")} sub={L("정회원 기준 · 동률은 공동 수상 · 자체전 제외", "Members only · ties share · intrasquad excluded")}>
           {[{ key: "career", label: L("종합 (전체 기간)", "All-time"), year: undefined as number | undefined }, ...data.years.map(y => ({ key: String(y), label: L(`${y} 시즌`, `${y} season`), year: y }))].map(row => {
             const ts = data.titles.filter(t => (row.year ? t.scope === "year" && t.year === row.year : t.scope === "career"));
             if (!ts.length) return null;
             return (
               <div key={row.key} className="border-t border-white/[0.05] px-4 py-3">
-                <div className={`mb-2 text-[12px] font-black ${row.year ? "text-muted-foreground" : "text-amber-300"}`}>{row.label}</div>
+                <div className={`mb-2 text-[12px] font-black ${row.year ? "text-muted-foreground" : "text-primary"}`}>{row.label}</div>
                 <div className="grid grid-cols-2 gap-2">
                   {(["goals", "assists", "ap", "apps"] as TitleKind[]).map(kind => {
                     const winners = ts.filter(t => t.kind === kind);
