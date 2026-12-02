@@ -2,14 +2,13 @@ import { MatchListSkeleton } from "@/components/loading/Skeletons";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { PenSquare } from "lucide-react";
+import { LogIn, PenSquare } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAllFutsalData, getMatchResult, getMatchSides } from "@/hooks/useFutsalData";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import PageHeader from "@/components/PageHeader";
 import SplashScreen from "@/components/SplashScreen";
-import SignInHero from "@/components/SignInHero";
 import SportToggle from "@/components/SportToggle";
 import SeasonHero, { type ResultKind, type SeasonRecord } from "@/components/match/SeasonHero";
 import MatchCard, { type MatchStatus } from "@/components/match/MatchCard";
@@ -128,8 +127,7 @@ const MatchesPage = () => {
   }, [visible, isEn]);
 
   if (authLoading) return <SplashScreen />;
-  if (user && isLoading) return <MatchListSkeleton />;
-  if (!user) return <SignInHero />;
+  if (isLoading) return <MatchListSkeleton />;
 
   const statusLabel = (s: MatchStatus) =>
     s === "win" ? t("matches.win") : s === "loss" ? t("matches.loss") : s === "draw" ? t("matches.draw") : t("matches.scheduled");
@@ -149,9 +147,23 @@ const MatchesPage = () => {
               <PenSquare size={12} />
               {t("matches.manage")}
             </button>
+          ) : !user ? (
+            <button
+              onClick={() => navigate("/my")}
+              className="glass-btn lg-refract flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-primary"
+            >
+              <LogIn size={12} />
+              {t("nav.login", "로그인")}
+            </button>
           ) : null
         }
       />
+
+      {!user && (
+        <p className="px-5 pb-1 text-center text-[11px] font-medium text-muted-foreground">
+          {isEn ? "Guest mode · Browse freely, sign in to vote and join in" : "게스트 모드 · 자유롭게 둘러보고, 투표와 참여는 로그인 후 이용하세요"}
+        </p>
+      )}
 
       <SeasonHero record={record} next={next} isEn={isEn} onOpenMatch={id => navigate(`/match/${id}`)} />
 

@@ -1,10 +1,12 @@
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { lovable } from "@/integrations/lovable/index";
 import LazyBall3D from "@/components/fx/LazyBall3D";
 
-/** Signed-out hero: club records are members-only, so invite a sign-in. */
+/** Optional sign-in: guests can browse public club records without an account. */
 export default function SignInHero({ compact = false }: { compact?: boolean }) {
+  const navigate = useNavigate();
   const { i18n } = useTranslation();
   const isEn = (i18n.language ?? "ko").startsWith("en");
   const L = (ko: string, en: string) => (isEn ? en : ko);
@@ -25,8 +27,8 @@ export default function SignInHero({ compact = false }: { compact?: boolean }) {
       <div className="-mt-1 h-3 w-28 rounded-[50%] bg-black/50 blur-md" aria-hidden />
       <h1 className="mt-6 font-display text-5xl tracking-[0.12em] text-gradient">BUNNIES FC</h1>
       <p className="mt-2 max-w-[18rem] text-sm leading-relaxed text-muted-foreground">
-        {L("경기 기록 · 선수 스탯 · 전술 분석은 멤버 전용이에요. 로그인하고 우리 팀의 모든 순간을 확인하세요.",
-          "Match logs, player stats and tactics are members-only. Sign in to follow every moment of the club.")}
+        {L("경기·선수·회비 기록은 로그인 없이 볼 수 있어요. 로그인하면 작성·투표와 내 선수 연동도 이용할 수 있어요.",
+          "Browse match, player and treasury records without signing in. Sign in to post, vote and link your player profile.")}
       </p>
       <motion.button
         whileTap={{ scale: 0.97 }}
@@ -40,6 +42,13 @@ export default function SignInHero({ compact = false }: { compact?: boolean }) {
           <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
         </svg>
         {L("Google로 계속하기", "Continue with Google")}
+      </motion.button>
+      <motion.button
+        whileTap={{ scale: 0.97 }}
+        onClick={() => navigate("/")}
+        className="glass-btn mt-3 flex w-full max-w-xs items-center justify-center rounded-full py-3 text-sm font-semibold text-foreground"
+      >
+        {L("로그인 없이 둘러보기", "Continue as guest")}
       </motion.button>
     </motion.section>
   );

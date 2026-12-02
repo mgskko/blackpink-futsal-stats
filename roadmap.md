@@ -1,3 +1,5 @@
-# Statistics enrichment
-- [x] Add recent-form rankings with existing sport/season filters and player exclusions.
-- [x] Test calculations and verify signed-in statistics on desktop and mobile.
+# Guest browsing
+- [x] Let signed-out guests browse matches, players and statistics without a sign-in wall.
+- [x] Make player records publicly readable while keeping all writes admin-only.
+- [x] Make dues, fines, votes and the remaining club records publicly readable; keep guest access read-only.
+- [x] Verify guest matches, players, statistics and member records on a phone-sized screen.
