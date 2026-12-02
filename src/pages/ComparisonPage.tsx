@@ -128,7 +128,7 @@ const ComparisonPage = () => {
               <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-primary/50 bg-secondary"><User size={32} className="text-primary" /></div>
               <span className="mt-2 font-bold text-foreground">{p1.name}</span>
             </div>
-            <div className="flex flex-col items-center"><Swords size={28} className="text-primary text-glow" /><span className="font-display text-sm text-primary mt-1">VS</span></div>
+            <div className="flex flex-col items-center"><Swords size={28} className="text-primary" /><span className="font-display text-sm text-primary mt-1">VS</span></div>
             <div className="flex flex-col items-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent/50 bg-secondary"><User size={32} className="text-accent" /></div>
               <span className="mt-2 font-bold text-foreground">{p2.name}</span>

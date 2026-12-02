@@ -21,7 +21,7 @@ export default function AdminStep({ step, title, summary, done, optional, defaul
       <button onClick={() => setOpen(o => !o)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left" aria-expanded={open}>
         <span
           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${
-            done ? "bg-emerald-500 text-white" : "bg-muted text-muted-foreground ring-1 ring-border"
+            done ? "bg-win text-white" : "bg-muted text-muted-foreground ring-1 ring-border"
           }`}
         >
           {done ? <Check size={14} strokeWidth={3} /> : step}

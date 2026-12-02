@@ -185,15 +185,12 @@ const TacticsPage = () => {
 
   return (
     <div className="relative z-10">
-      <DetailHeader title="TACTICS" subtitle="감독의 작전판" />
+      <DetailHeader title="전술" subtitle="스쿼드 뎁스 · 작전판" />
 
       <div className="px-4 space-y-4">
-        <SquadDepthBoard playerNames={playerNames} onPlayerClick={(id) => navigate(`/player/${id}`)} />
+        <SquadDepthBoard playerNames={playerNames} players={players} onPlayerClick={(id) => navigate(`/player/${id}`)} />
 
-        <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-          <p className="text-xs text-primary font-bold mb-1">📋 전술 보드</p>
-          <p className="text-xs text-muted-foreground">각 전술 카드를 탭하면 상세 내용을 확인할 수 있습니다.</p>
-        </div>
+        <h2 className="pt-2 text-[17px] font-bold" style={{ fontFamily: "inherit" }}>전술 보드</h2>
 
         {isAdmin && !creating && !editing && (
           <Button size="sm" variant="outline" onClick={() => { setCreating(true); resetForm(); }} className="w-full h-8 text-xs border-primary/30 text-primary">

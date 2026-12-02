@@ -181,8 +181,8 @@ export function getPlayerTraits(pid: number, ctx: TraitCtx): Trait[] {
 }
 
 export const TRAIT_TONE_CLASS: Record<TraitTone, string> = {
-  honor: "border-amber-400/40 bg-amber-400/10 text-amber-300",
-  good: "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
-  fun: "border-primary/40 bg-primary/10 text-primary",
-  bad: "border-border bg-muted/50 text-muted-foreground",
+  honor: "border-primary/40 bg-primary/10 text-primary",
+  good: "border-border bg-secondary/70 text-foreground",
+  fun: "border-border bg-secondary/70 text-foreground",
+  bad: "border-border bg-muted/40 text-muted-foreground",
 };

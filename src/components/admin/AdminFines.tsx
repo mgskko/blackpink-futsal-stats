@@ -160,13 +160,13 @@ const AdminFines = () => {
         {fineType === "late_cancel" && (
           <button
             onClick={() => setIsWaived(w => !w)}
-            className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold ring-1 transition-colors ${isWaived ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/40" : "bg-secondary/40 ring-border"}`}
+            className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold ring-1 transition-colors ${isWaived ? "bg-win/15 text-win ring-win/40" : "bg-secondary/40 ring-border"}`}
           >
             <span>
               {L("연간 1회 면제 적용", "Apply annual one-time waiver")}
               {waiverUsed && <span className="ml-1 text-[11px] text-destructive">{L("(올해 이미 사용)", "(already used this year)")}</span>}
             </span>
-            <span className={`h-5 w-9 rounded-full p-0.5 transition-colors ${isWaived ? "bg-emerald-500" : "bg-muted"}`}>
+            <span className={`h-5 w-9 rounded-full p-0.5 transition-colors ${isWaived ? "bg-win" : "bg-muted"}`}>
               <span className={`block h-4 w-4 rounded-full bg-white transition-transform ${isWaived ? "translate-x-4" : ""}`} />
             </span>
           </button>
@@ -198,7 +198,7 @@ const AdminFines = () => {
               <div className="flex items-center gap-1.5 text-[14px] font-bold">
                 {playerName(f.player_id)}
                 <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">{fineLabel(f.fine_type, isEn)}</span>
-                {f.is_waived && <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-400">{L("면제", "Waived")}</span>}
+                {f.is_waived && <span className="rounded-md bg-win/15 px-1.5 py-0.5 text-[10px] font-bold text-win">{L("면제", "Waived")}</span>}
               </div>
               <div className="mt-0.5 truncate font-num text-[11px] text-muted-foreground">
                 {f.match_date ?? f.created_at.slice(0, 10)} · {formatKRW(f.is_waived ? 0 : f.amount, isEn)}
@@ -209,7 +209,7 @@ const AdminFines = () => {
               {!f.is_waived && (
                 <button
                   onClick={() => togglePaid(f.id, !f.is_paid)}
-                  className={`h-8 rounded-full px-3 text-[11px] font-black transition-colors active:scale-95 ${f.is_paid ? "bg-emerald-500/15 text-emerald-400" : "bg-destructive/15 text-destructive"}`}
+                  className={`h-8 rounded-full px-3 text-[11px] font-black transition-colors active:scale-95 ${f.is_paid ? "bg-win/15 text-win" : "bg-destructive/15 text-destructive"}`}
                 >
                   {f.is_paid ? L("✓ 납부", "✓ Paid") : L("미납", "Unpaid")}
                 </button>

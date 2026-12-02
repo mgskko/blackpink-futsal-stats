@@ -68,7 +68,7 @@ const MOMVoting = ({ matchId }: MOMVotingProps) => {
   if (!user) return null;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-primary/30 bg-card p-4 box-glow">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-primary/30 bg-card p-4">
       <h3 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground">
         <Star size={18} /> {L("MOM 투표", "MOM Vote")} <span className="text-xs text-muted-foreground font-normal ml-auto">{totalVotes}{L("표", " votes")}</span>
       </h3>
@@ -101,7 +101,7 @@ const MOMVoting = ({ matchId }: MOMVotingProps) => {
             onClick={() => setSelectedPlayer(p.id)}
             className={`rounded-md border p-2 text-xs font-medium transition-all ${
               selectedPlayer === p.id
-                ? "border-primary bg-primary/20 text-primary box-glow"
+                ? "border-primary bg-primary/20 text-primary"
                 : "border-border bg-secondary text-muted-foreground hover:border-primary/40"
             }`}
           >

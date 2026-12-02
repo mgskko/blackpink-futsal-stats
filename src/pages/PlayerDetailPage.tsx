@@ -1,3 +1,4 @@
+import MoreSection from "@/components/MoreSection";
 import { partnerCombos } from "@/lib/combos";
 import { isGuestPlayer } from "@/lib/guests";
 import { PlayerSkeleton } from "@/components/loading/Skeletons";
@@ -81,6 +82,7 @@ const PlayerDetailPage = () => {
   const [activeTab, setActiveTab] = useState<"overview" | "matches" | "career">("overview");
   const [avatarOpen, setAvatarOpen] = useState(false);
   const [openConcacaf, setOpenConcacaf] = useState<ConcacafBadge | null>(null);
+  const [showAllDuos, setShowAllDuos] = useState(false);
   const displayName = useDisplayName();
   const { i18n } = useTranslation();
   const lang = i18n.language ?? i18n.resolvedLanguage ?? "ko";
@@ -277,7 +279,6 @@ const PlayerDetailPage = () => {
   const bestAPResult = bestAP ? getMatchResult(teams, results, bestAP.matchId) : null;
 
   const concacafBadges = getConcacafBadges(playerId, { matches, rosters, goalEvents, quarters: allQuarters, teams, results, players, overrideKeyed }).slice(0, 2);
-  const isConcacaf = concacafBadges.some(b => !b.negative);
   const inactive = isPlayerInactive(playerId, matches, rosters);
 
   // top-10 goal partners (guests excluded): my assists → their goals and theirs → mine
@@ -300,7 +301,7 @@ const PlayerDetailPage = () => {
 
 
   return (
-    <div className={`relative z-10 ${isConcacaf ? "concacaf-bg" : ""}`}>
+    <div className="relative z-10">
       <AvatarModal imageUrl={player.profile_image_url} name={player.name} open={avatarOpen} onClose={() => setAvatarOpen(false)} />
 
       <DetailHeader title={displayName(player)} subtitle={`${L("선수 프로필", "Player profile")}${player.back_number != null ? ` · #${player.back_number}` : ""}`} />
@@ -308,22 +309,11 @@ const PlayerDetailPage = () => {
       {/* Profile Header Card */}
       <Tilt3D max={9} wrapperClassName="mx-4 mt-4" className="rounded-3xl" holo={!inactive}>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-        className={`rounded-3xl border overflow-hidden ${inactive ? "opacity-60 grayscale" : ""} ${
-          isConcacaf ? "border-emerald-500/50 bg-gradient-to-br from-emerald-900/30 via-card to-blue-900/20"
-          : fireTier !== "none" ? `${FIRE_TIER_CONFIG[fireTier].cardClass} ${FIRE_TIER_CONFIG[fireTier].borderClass}`
-          : "liquid-glass border-primary/30"
-        }`}
+        className={`liquid-glass overflow-hidden rounded-3xl border border-white/10 ${inactive ? "opacity-60 grayscale" : ""}`}
       >
-        <div className={`relative p-5 ${
-          isConcacaf ? "" : "bg-gradient-to-br from-primary/20 via-card to-card"
-        }`}>
+        <div className="relative bg-gradient-to-br from-primary/15 via-transparent to-transparent p-5">
           {player.back_number !== null && player.back_number !== undefined && (
             <div className="absolute top-2 right-4 font-display text-[80px] leading-none text-primary/10 select-none pointer-events-none">{player.back_number}</div>
-          )}
-          {fireTier !== "none" && (
-            <>
-              <span className="fire-particle fire-particle-1" style={{ top: '10px', right: '20px' }}>{FIRE_TIER_CONFIG[fireTier].emoji}</span>
-            </>
           )}
           <div className="relative z-10 flex items-center gap-4">
             <div className="relative shrink-0 cursor-pointer" onClick={() => player.profile_image_url && setAvatarOpen(true)}>
@@ -347,7 +337,7 @@ const PlayerDetailPage = () => {
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 <PlayerTierBadge tier={tier} size="md" />
-                {player.is_active && <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-black text-emerald-400">ACTIVE</span>}
+                {player.is_active && <span className="rounded-full bg-win/15 px-2 py-0.5 text-[10px] font-black text-win">ACTIVE</span>}
               </div>
               {fireTier !== "none" && (
                 <div className={`mt-1.5 inline-flex max-w-full items-center gap-1 truncate rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${FIRE_TIER_CONFIG[fireTier].bgClass} ${FIRE_TIER_CONFIG[fireTier].textClass}`}>
@@ -384,7 +374,7 @@ const PlayerDetailPage = () => {
                   key={i}
                   type="button"
                   onClick={() => setOpenConcacaf(b)}
-                  className={`inline-flex max-w-full items-center gap-1 truncate rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${b.negative ? "border-border bg-muted/50 text-muted-foreground" : "border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"}`}
+                  className={`inline-flex max-w-full items-center gap-1 truncate rounded-full border px-2.5 py-1 text-[11px] font-bold transition ${b.negative ? "border-border bg-muted/50 text-muted-foreground" : "border-win/40 bg-win/10 text-win hover:bg-win/20"}`}
                 >
                   🌎 {L("북중미모드", "Concacaf")} · {isEn ? b.country_en : b.country}
                 </button>
@@ -415,7 +405,7 @@ const PlayerDetailPage = () => {
                 if (!c) return null;
                 const isUtil = c === UTIL_CODE || c === "땜빵";
                 return (
-                  <span key={i} className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${isUtil ? "border-amber-400/40 bg-amber-400/10 text-amber-300" : "border-primary/40 bg-primary/10 text-primary"}`}>
+                  <span key={i} className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${isUtil ? "border-primary/40 bg-primary/10 text-primary" : "border-primary/40 bg-primary/10 text-primary"}`}>
                     {isUtil ? (isEn ? "Utility (any position)" : "땜빵 (전 포지션)") : prefLabel(c, isEn)}
                   </span>
                 );
@@ -503,43 +493,14 @@ const PlayerDetailPage = () => {
 
           {/* Pitch heatmap */}
           <PitchHeatmap dist={positionDist} isEn={isEn} />
-          <PositionSplitTable playerId={playerId} quarters={filtered.quarters} goalEvents={filtered.goalEvents} isEn={isEn} />
 
-          {/* W/D/L */}
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface rounded-2xl p-4">
-            <h3 className="mb-3 text-[15px] font-bold text-foreground">{L("통산 전적", "Overall record")}</h3>
-            <div className="flex justify-around">
-              <div className="text-center"><div className="font-display text-2xl text-primary text-glow">{stats.wins}</div><div className="text-xs text-muted-foreground">{L("승","W")}</div></div>
-              <div className="text-center"><div className="font-display text-2xl text-foreground">{stats.draws}</div><div className="text-xs text-muted-foreground">{L("무","D")}</div></div>
-              <div className="text-center"><div className="font-display text-2xl text-muted-foreground">{stats.losses}</div><div className="text-xs text-muted-foreground">{L("패","L")}</div></div>
-            </div>
-          </motion.div>
-
-          {/* Best Match */}
-          {bestAP && bestAP.ap > 0 && (
-            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 rounded-lg border border-primary/30 bg-card p-4 box-glow">
-              <h3 className="mb-3 text-[15px] font-bold text-foreground flex items-center gap-2"><Trophy size={16} className="text-primary" /> {L("베스트 매치", "Best match")}</h3>
-              <div onClick={() => navigate(`/match/${bestAP.matchId}`)} className="cursor-pointer rounded-md bg-secondary/50 p-3 transition-colors hover:bg-secondary">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-muted-foreground">{bestAP.date}</div>
-                    {bestAPResult && <div className="mt-1 text-sm text-foreground">vs {bestAPResult.opponentTeam.name} <span className={`ml-2 text-xs font-bold ${bestAPResult.ourResult.result === "승" ? "text-primary" : "text-muted-foreground"}`}>{isEn ? (bestAPResult.ourResult.result === "승" ? "W" : bestAPResult.ourResult.result === "패" ? "L" : bestAPResult.ourResult.result === "무" ? "D" : bestAPResult.ourResult.result) : bestAPResult.ourResult.result}</span></div>}
-                  </div>
-                  <div className="text-right">
-                    <div className="font-display text-2xl text-primary text-glow">{bestAP.ap}AP</div>
-                    <div className="text-xs text-muted-foreground">{bestAP.goals}{L("골","G")} {bestAP.assists}{L("어시","A")}</div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          )}
 
           {/* Best Partners: top 10 with goals created both ways */}
           {topDuos.length > 0 && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface overflow-hidden rounded-2xl">
               <div className="flex items-end justify-between px-4 pb-2 pt-4">
                 <div>
-                  <h3 className="text-[15px] font-bold text-foreground">{L("베스트 파트너 TOP 10", "Best partners · top 10")}</h3>
+                  <h3 className="text-[15px] font-bold text-foreground">{L("베스트 파트너", "Best partners")}</h3>
                   <p className="text-[11px] text-muted-foreground">{L("함께 만든 골 · 내 도움 → 골 / 받은 도움", "Goals created together · my assists / their assists")}</p>
                 </div>
               </div>
@@ -550,27 +511,56 @@ const PlayerDetailPage = () => {
                 <span className="w-10 text-right">{L("합작", "Total")}</span>
               </div>
               <div className="divide-y divide-white/[0.05]">
-                {topDuos.map((d, i) => (
+                {topDuos.slice(0, showAllDuos ? 10 : 5).map((d, i) => (
                   <button key={d.partnerId} onClick={() => navigate(`/player/${d.partnerId}`)}
                     className="flex w-full items-center gap-2 px-4 py-2.5 text-left transition-colors hover:bg-white/[0.03]">
                     <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-num text-[10px] font-bold ${i === 0 ? "gradient-pink text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{i + 1}</span>
                     <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{getPlayerName(players, d.partnerId, lang)}</span>
-                    <span className="w-12 text-center font-num text-[13px] font-bold text-sky-400">{d.given || "-"}</span>
-                    <span className="w-12 text-center font-num text-[13px] font-bold text-emerald-400">{d.received || "-"}</span>
+                    <span className="w-12 text-center font-num text-[13px] font-bold text-win">{d.given || "-"}</span>
+                    <span className="w-12 text-center font-num text-[13px] font-bold text-win">{d.received || "-"}</span>
                     <span className="w-10 text-right font-num text-[15px] font-black text-primary">{d.total}</span>
                   </button>
                 ))}
               </div>
+              {topDuos.length > 5 && (
+                <button onClick={() => setShowAllDuos(v => !v)} className="w-full border-t border-white/[0.05] py-2.5 text-xs font-bold text-primary">
+                  {showAllDuos ? L("접기", "Show less") : L(`TOP 10 전체 보기`, "Show top 10")}
+                </button>
+              )}
             </motion.div>
           )}
 
           {/* Trophies & awards */}
           <PlayerTrophies playerId={playerId} players={players} matches={matches} rosters={rosters} goalEvents={goalEvents} teams={teams} results={results} quarters={allQuarters} isEn={isEn} />
 
+          <MoreSection className="mt-4" label={L("기록 더 보기", "More stats")} hint={L("세부 포지션별 기록 · 베스트 매치 · 활동 기록 · 방명록 · 벌금", "Per-position table · best match · activity · guestbook · fines")}>
+          <PositionSplitTable playerId={playerId} quarters={filtered.quarters} goalEvents={filtered.goalEvents} isEn={isEn} />
+          {/* Best Match */}
+          {bestAP && bestAP.ap > 0 && (
+            <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 surface rounded-2xl p-4">
+              <h3 className="mb-3 text-[15px] font-bold text-foreground flex items-center gap-2"><Trophy size={16} className="text-primary" /> {L("베스트 매치", "Best match")}</h3>
+              <div onClick={() => navigate(`/match/${bestAP.matchId}`)} className="cursor-pointer rounded-md bg-secondary/50 p-3 transition-colors hover:bg-secondary">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs text-muted-foreground">{bestAP.date}</div>
+                    {bestAPResult && <div className="mt-1 text-sm text-foreground">vs {bestAPResult.opponentTeam.name} <span className={`ml-2 text-xs font-bold ${bestAPResult.ourResult.result === "승" ? "text-primary" : "text-muted-foreground"}`}>{isEn ? (bestAPResult.ourResult.result === "승" ? "W" : bestAPResult.ourResult.result === "패" ? "L" : bestAPResult.ourResult.result === "무" ? "D" : bestAPResult.ourResult.result) : bestAPResult.ourResult.result}</span></div>}
+                  </div>
+                  <div className="text-right">
+                    <div className="font-display text-2xl text-primary">{bestAP.ap}AP</div>
+                    <div className="text-xs text-muted-foreground">{bestAP.goals}{L("골","G")} {bestAP.assists}{L("어시","A")}</div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
           <ActivityHeatmap playerId={playerId} matches={matches} rosters={rosters} goalEvents={goalEvents} momVotes={momVotes}
             year={filterMode === "year" && selectedYear ? parseInt(selectedYear) : undefined} />
 
           <PlayerComments playerId={playerId} />
+
+          <PlayerFinesCard playerId={player.id} />
+          </MoreSection>
 
           {filterMode === "year" && selectedYear && parseInt(selectedYear) < new Date().getFullYear() && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4">
@@ -590,7 +580,7 @@ const PlayerDetailPage = () => {
           {playerMatchList.length === 0 && <p className="text-center text-sm text-muted-foreground py-8">{L("출전 기록이 없습니다", "No match records")}</p>}
           {playerMatchList.map(({ match: m, matchResult: mr, opponentName, goals, assists, playerResult, playerScoreFor, playerScoreAgainst }) => {
             const resultStr = playerResult;
-            const bgColor = resultStr === "승" ? "border-blue-500/30 bg-blue-500/5" : resultStr === "패" ? "border-red-500/30 bg-red-500/5" : resultStr === "무" ? "border-muted bg-muted/5" : "border-border bg-card";
+            const bgColor = resultStr === "승" ? "border-win/30 bg-win/5" : resultStr === "패" ? "border-loss/30 bg-loss/5" : resultStr === "무" ? "border-muted bg-muted/5" : "border-border bg-card";
             return (
               <motion.div key={m.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
                 onClick={() => navigate(`/match/${m.id}`)}
@@ -599,7 +589,7 @@ const PlayerDetailPage = () => {
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        resultStr === "승" ? "bg-blue-500/20 text-blue-400" : resultStr === "패" ? "bg-red-500/20 text-red-400" : "bg-muted text-muted-foreground"
+                        resultStr === "승" ? "bg-win/20 text-win" : resultStr === "패" ? "bg-loss/20 text-loss" : "bg-muted text-muted-foreground"
                       }`}>{resultStr ? (isEn ? (resultStr === "승" ? "W" : resultStr === "패" ? "L" : "D") : resultStr) : L("예정","TBD")}</span>
                       <span className="text-sm font-medium text-foreground">vs {opponentName}</span>
                       {m.is_custom && <span className="text-[10px] text-primary">{L("자체전","Intrasquad")}</span>}
@@ -657,16 +647,15 @@ const PlayerDetailPage = () => {
         </div>
       )}
 
-      <PlayerFinesCard playerId={player.id} />
 
       {showWrapped && filterMode === "year" && selectedYear && (
         <SeasonWrapped player={player} year={selectedYear} stats={stats} scoutingReport={scoutingReport} tierLabel={tier.label} tierEmoji={tier.emoji} onClose={() => setShowWrapped(false)} />
       )}
 
       <Dialog open={!!openConcacaf} onOpenChange={(o) => !o && setOpenConcacaf(null)}>
-        <DialogContent className="border-emerald-500/40 bg-card/80 backdrop-blur-xl">
+        <DialogContent className="border-win/40 bg-card/80 backdrop-blur-xl">
           <DialogHeader>
-            <DialogTitle className="text-emerald-400">🏆 {L("북중미모드","Concacaf Mode")} — {openConcacaf ? (isEn ? openConcacaf.country_en : openConcacaf.country) : ""}</DialogTitle>
+            <DialogTitle className="text-win">🏆 {L("북중미모드","Concacaf Mode")} — {openConcacaf ? (isEn ? openConcacaf.country_en : openConcacaf.country) : ""}</DialogTitle>
             <DialogDescription className="text-foreground/90 leading-relaxed pt-2">
               {openConcacaf ? (isEn ? openConcacaf.text_en : openConcacaf.text) : ""}
             </DialogDescription>

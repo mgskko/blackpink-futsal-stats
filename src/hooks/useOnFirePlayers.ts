@@ -17,6 +17,7 @@ export function getFireTier(streak: number): FireTier {
   return "none";
 }
 
+/** Streak tiers: one accent style for all levels (the label and emoji tell them apart). */
 export const FIRE_TIER_CONFIG: Record<Exclude<FireTier, "none">, {
   label: string;
   emoji: string;
@@ -29,47 +30,47 @@ export const FIRE_TIER_CONFIG: Record<Exclude<FireTier, "none">, {
   warming: {
     label: "WARMING UP",
     emoji: "🟡",
-    borderClass: "border-yellow-400/50",
-    cardClass: "warming-fire-card",
-    ringClass: "warming-fire-ring",
-    textClass: "text-yellow-400",
-    bgClass: "border-yellow-400/40 bg-yellow-400/10",
+    borderClass: "border-primary/40",
+    cardClass: "",
+    ringClass: "border-primary/60",
+    textClass: "text-primary",
+    bgClass: "border-primary/30 bg-primary/10",
   },
   heating: {
     label: "HEATING UP",
     emoji: "💎",
-    borderClass: "border-blue-400/50",
-    cardClass: "blue-fire-card",
-    ringClass: "blue-fire-ring",
-    textClass: "text-blue-400",
-    bgClass: "border-blue-400/40 bg-blue-400/10",
+    borderClass: "border-primary/40",
+    cardClass: "",
+    ringClass: "border-primary/60",
+    textClass: "text-primary",
+    bgClass: "border-primary/30 bg-primary/10",
   },
   onfire: {
     label: "ON FIRE",
     emoji: "🔥",
-    borderClass: "border-orange-500/50",
-    cardClass: "on-fire-card",
-    ringClass: "on-fire-ring",
-    textClass: "text-orange-400",
-    bgClass: "border-orange-500/40 bg-orange-500/10",
+    borderClass: "border-primary/40",
+    cardClass: "",
+    ringClass: "border-primary/60",
+    textClass: "text-primary",
+    bgClass: "border-primary/30 bg-primary/10",
   },
   legendary: {
     label: "LEGENDARY",
     emoji: "👑",
-    borderClass: "border-purple-500/50",
-    cardClass: "legendary-fire-card",
-    ringClass: "legendary-fire-ring",
-    textClass: "text-purple-400",
-    bgClass: "border-purple-500/40 bg-purple-500/10",
+    borderClass: "border-primary/40",
+    cardClass: "",
+    ringClass: "border-primary/60",
+    textClass: "text-primary",
+    bgClass: "border-primary/30 bg-primary/10",
   },
   godmode: {
     label: "GOD MODE",
     emoji: "💫",
-    borderClass: "border-cyan-300/50",
-    cardClass: "godmode-fire-card",
-    ringClass: "godmode-fire-ring",
-    textClass: "text-cyan-300",
-    bgClass: "border-cyan-300/40 bg-cyan-300/10",
+    borderClass: "border-primary/40",
+    cardClass: "",
+    ringClass: "border-primary/60",
+    textClass: "text-primary",
+    bgClass: "border-primary/30 bg-primary/10",
   },
 };
 

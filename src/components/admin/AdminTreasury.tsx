@@ -168,11 +168,11 @@ const AdminTreasury = () => {
       <div className="grid grid-cols-3 gap-2">
         <div className="surface rounded-2xl p-3 text-center">
           <p className="text-[10px] text-muted-foreground">{isEnglish ? "Income" : "입금"}</p>
-          <p className="mt-1 text-sm font-bold text-emerald-400">{formatKRW(totalIn)}</p>
+          <p className="mt-1 text-sm font-bold text-win">{formatKRW(totalIn)}</p>
         </div>
         <div className="surface rounded-2xl p-3 text-center">
           <p className="text-[10px] text-muted-foreground">{isEnglish ? "Expense" : "출금"}</p>
-          <p className="mt-1 text-sm font-bold text-rose-400">{formatKRW(totalOut)}</p>
+          <p className="mt-1 text-sm font-bold text-loss">{formatKRW(totalOut)}</p>
         </div>
         <div className="rounded-xl border border-primary/40 bg-card p-3 text-center">
           <p className="text-[10px] text-muted-foreground">{isEnglish ? "Balance" : "잔액"}</p>
@@ -218,7 +218,7 @@ const AdminTreasury = () => {
       <section className="surface space-y-3 rounded-2xl p-4">
         <p className="text-[15px] font-bold">{isEnglish ? "Add ledger entry" : "입출금 내역 추가"}</p>
         <div className="grid grid-cols-2 gap-1.5">
-          {([["in", isEnglish ? "Income" : "입금", ArrowDownLeft, "bg-emerald-500 text-white"], ["out", isEnglish ? "Expense" : "출금", ArrowUpRight, "bg-rose-500 text-white"]] as const).map(([k, l, Icon, on]) => (
+          {([["in", isEnglish ? "Income" : "입금", ArrowDownLeft, "bg-win text-white"], ["out", isEnglish ? "Expense" : "출금", ArrowUpRight, "bg-loss text-white"]] as const).map(([k, l, Icon, on]) => (
             <button key={k} onClick={() => setDirection(k)} className={`flex h-11 items-center justify-center gap-1.5 rounded-xl text-[14px] font-black transition-all active:scale-95 ${direction === k ? on : "bg-secondary/50 text-muted-foreground ring-1 ring-border"}`}>
               <Icon size={15} /> {l}
             </button>
@@ -270,7 +270,7 @@ const AdminTreasury = () => {
         )}
         {ledger.map((e) => (
           <div key={e.id} className="flex items-center gap-3 surface rounded-2xl p-3">
-            <div className={`flex h-8 w-8 items-center justify-center rounded-full ${e.direction === "in" ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400"}`}>
+            <div className={`flex h-8 w-8 items-center justify-center rounded-full ${e.direction === "in" ? "bg-win/15 text-win" : "bg-loss/15 text-loss"}`}>
               {e.direction === "in" ? <ArrowDownLeft size={15} /> : <ArrowUpRight size={15} />}
             </div>
             <div className="min-w-0 flex-1">
@@ -279,7 +279,7 @@ const AdminTreasury = () => {
                 {e.entry_date}{e.counterparty ? ` · ${e.counterparty}` : ""}
               </p>
             </div>
-            <span className={`text-sm font-bold ${e.direction === "in" ? "text-emerald-400" : "text-rose-400"}`}>
+            <span className={`text-sm font-bold ${e.direction === "in" ? "text-win" : "text-loss"}`}>
               {e.direction === "in" ? "+" : "-"}{formatKRW(e.amount)}
             </span>
             {!(e as any).isDues ? (

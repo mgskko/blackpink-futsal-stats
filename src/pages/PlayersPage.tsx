@@ -180,7 +180,7 @@ const PlayersPage = () => {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate text-[15px] font-bold">{displayName(r.player)}</span>
-                        {fire && fire.tier !== "none" && <Flame size={13} className="shrink-0 fill-orange-500 text-orange-400" />}
+                        {fire && fire.tier !== "none" && <Flame size={13} className="shrink-0 fill-primary text-primary" />}
                         {(r.player as any).is_member === false && (
                           <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-bold text-muted-foreground">{L("게스트", "Guest")}</span>
                         )}

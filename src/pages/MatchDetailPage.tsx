@@ -1,3 +1,4 @@
+import MoreSection from "@/components/MoreSection";
 import { officialMom } from "@/lib/potm";
 import { useMomVotes } from "@/hooks/useSquadTable";
 import { guestIdSet } from "@/lib/guests";
@@ -301,20 +302,6 @@ const MatchDetailPage = () => {
             </div>
           ) : null}
 
-          {aiComments.length > 0 && (
-            <section className="surface rounded-2xl p-4">
-              <h3 className="mb-2 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>{L("경기 팩트", "Match facts")}</h3>
-              <ul className="space-y-2">
-                {aiComments.map((c, i) => (
-                  <li key={i} className="flex gap-2 text-[13px] leading-relaxed">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                    <span>{c}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
           {/* Match info (FotMob) */}
           <section className="surface rounded-2xl p-4">
             <h3 className="mb-2.5 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>{L("경기 정보", "Match info")}</h3>
@@ -335,15 +322,35 @@ const MatchDetailPage = () => {
             </dl>
           </section>
 
-          {!isScheduled && <h3 className="px-1 pt-2 text-[13px] font-bold text-muted-foreground" style={{ fontFamily: "inherit" }}>{L("멤버 투표", "Member votes")}</h3>}
         </div>
       )}
 
       {/* MOM Voting */}
       {tab === "facts" && <div className="mx-4 mt-4"><MOMVoting matchId={matchId} /></div>}
 
-      {/* Worst Voting */}
-      {tab === "facts" && <div className="mx-4 mt-4"><WorstVoting matchId={matchId} /></div>}
+      {/* secondary: generated facts, worst vote, match talk */}
+      {tab === "facts" && (
+        <MoreSection className="mx-4 mt-4" label={L("더 보기", "More")} hint={L("경기 팩트 · 워스트 투표 · 경기 토크", "Facts · worst vote · match talk")}>
+          <div className="space-y-3 pt-3">
+          {aiComments.length > 0 && (
+              <section className="surface rounded-2xl p-4">
+                <h3 className="mb-2 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>{L("경기 팩트", "Match facts")}</h3>
+                <ul className="space-y-2">
+                  {aiComments.map((c, i) => (
+                    <li key={i} className="flex gap-2 text-[13px] leading-relaxed">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                      <span>{c}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            <WorstVoting matchId={matchId} />
+            <MatchComments matchId={matchId} />
+          </div>
+        </MoreSection>
+      )}
 
       {/* Attendance */}
       {tab === "lineup" && hasAttendanceData && (
@@ -352,20 +359,20 @@ const MatchDetailPage = () => {
           <div className="space-y-2">
             {attendingPlayers.length > 0 && (
               <div className="surface rounded-2xl p-3">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-green-400"><Check size={12} /> {L(`참석 (${attendingPlayers.length}명)`, `Attending (${attendingPlayers.length})`)}</div>
-                <div className="flex flex-wrap gap-1.5">{attendingPlayers.map(p => <span key={p.id} className="rounded-full bg-green-500/10 border border-green-500/30 px-2.5 py-0.5 text-xs text-green-400">{pn(p.id)}</span>)}</div>
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-win"><Check size={12} /> {L(`참석 (${attendingPlayers.length}명)`, `Attending (${attendingPlayers.length})`)}</div>
+                <div className="flex flex-wrap gap-1.5">{attendingPlayers.map(p => <span key={p.id} className="rounded-full bg-win/10 border border-win/30 px-2.5 py-0.5 text-xs text-win">{pn(p.id)}</span>)}</div>
               </div>
             )}
             {absentPlayers.length > 0 && (
               <div className="surface rounded-2xl p-3">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-red-400"><X size={12} /> {L(`불참 (${absentPlayers.length}명)`, `Absent (${absentPlayers.length})`)}</div>
-                <div className="flex flex-wrap gap-1.5">{absentPlayers.map(p => <span key={p.id} className="rounded-full bg-red-500/10 border border-red-500/30 px-2.5 py-0.5 text-xs text-red-400">{pn(p.id)}</span>)}</div>
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-loss"><X size={12} /> {L(`불참 (${absentPlayers.length}명)`, `Absent (${absentPlayers.length})`)}</div>
+                <div className="flex flex-wrap gap-1.5">{absentPlayers.map(p => <span key={p.id} className="rounded-full bg-loss/10 border border-loss/30 px-2.5 py-0.5 text-xs text-loss">{pn(p.id)}</span>)}</div>
               </div>
             )}
             {undecidedPlayers.length > 0 && (
               <div className="surface rounded-2xl p-3">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-yellow-400"><HelpCircle size={12} /> {L(`미정 (${undecidedPlayers.length}명)`, `Undecided (${undecidedPlayers.length})`)}</div>
-                <div className="flex flex-wrap gap-1.5">{undecidedPlayers.map(p => <span key={p.id} className="rounded-full bg-yellow-500/10 border border-yellow-500/30 px-2.5 py-0.5 text-xs text-yellow-400">{pn(p.id)}</span>)}</div>
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-primary"><HelpCircle size={12} /> {L(`미정 (${undecidedPlayers.length}명)`, `Undecided (${undecidedPlayers.length})`)}</div>
+                <div className="flex flex-wrap gap-1.5">{undecidedPlayers.map(p => <span key={p.id} className="rounded-full bg-primary/10 border border-primary/30 px-2.5 py-0.5 text-xs text-primary">{pn(p.id)}</span>)}</div>
               </div>
             )}
           </div>
@@ -456,7 +463,7 @@ const MatchDetailPage = () => {
       )}
 
       {/* Match Comments */}
-      {tab === "facts" && <div className="mx-4 mt-4"><MatchComments matchId={matchId} /></div>}
+
     </div>
   );
 };

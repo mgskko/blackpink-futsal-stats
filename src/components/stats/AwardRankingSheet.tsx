@@ -63,7 +63,7 @@ export default function AwardRankingSheet({ open, onOpenChange, title, subtitle,
   const L = (ko: string, en: string) => (isEn ? en : ko);
   const [expanded, setExpanded] = useState<number | null>(null);
   const max = Math.max(1, ...rows.map(r => PARTS.reduce((a, p) => a + Math.max(0, r.breakdown[p.key] ?? 0), 0)));
-  const tone = accent === "amber" ? "text-amber-300" : "text-primary";
+  const tone = "text-primary";
 
   return (
     <Sheet open={open} onOpenChange={v => { onOpenChange(v); if (!v) setExpanded(null); }}>
@@ -94,9 +94,9 @@ export default function AwardRankingSheet({ open, onOpenChange, title, subtitle,
             const isOpen = expanded === r.playerId;
             const first = r.eligible && r.rank === 1;
             return (
-              <div key={r.playerId} className={`border-b border-white/[0.05] ${r.eligible ? "" : "opacity-55"} ${first ? "bg-gradient-to-r from-amber-400/10 to-transparent" : ""}`}>
+              <div key={r.playerId} className={`border-b border-white/[0.05] ${r.eligible ? "" : "opacity-55"} ${first ? "bg-gradient-to-r from-primary/10 to-transparent" : ""}`}>
                 <button onClick={() => setExpanded(isOpen ? null : r.playerId)} className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left">
-                  <span className={`w-6 shrink-0 text-center font-num text-[13px] font-black ${first ? "text-amber-300" : "text-muted-foreground"}`}>
+                  <span className={`w-6 shrink-0 text-center font-num text-[13px] font-black ${first ? "text-primary" : "text-muted-foreground"}`}>
                     {r.eligible ? (first ? "🏆" : r.rank) : "–"}
                   </span>
                   {p && <PlayerAvatar player={p} size={34} />}
@@ -114,7 +114,7 @@ export default function AwardRankingSheet({ open, onOpenChange, title, subtitle,
                     </div>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-0.5">
-                    <span className={`font-num text-[16px] font-black ${first ? "text-amber-300" : ""}`}>{r.score.toFixed(1)}</span>
+                    <span className={`font-num text-[16px] font-black ${first ? "text-primary" : ""}`}>{r.score.toFixed(1)}</span>
                     {r.rating > 0 && <RatingBadge value={r.rating} size="sm" />}
                   </div>
                   <ChevronDown size={14} className={`shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`} />
@@ -124,7 +124,7 @@ export default function AwardRankingSheet({ open, onOpenChange, title, subtitle,
                   {isOpen && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                       <div className="mx-4 mb-3 rounded-2xl bg-black/20 p-3">
-                        {r.note && <p className="mb-2 text-[11px] font-semibold text-amber-300">{r.note}</p>}
+                        {r.note && <p className="mb-2 text-[11px] font-semibold text-primary">{r.note}</p>}
                         <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
                           {PARTS.filter(part => r.breakdown[part.key] != null).map(part => {
                             const v = r.breakdown[part.key] ?? 0;

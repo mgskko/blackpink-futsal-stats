@@ -133,7 +133,7 @@ export default function SeasonStatsTable({ isEn, playerId, players, matches, ros
 
   const rankChip = (rank: number | null, total: number) => {
     if (!rank) return <span className="text-muted-foreground">-</span>;
-    const cls = rank === 1 ? "border-yellow-500/40 bg-yellow-500/10 text-yellow-400"
+    const cls = rank === 1 ? "border-primary/40 bg-primary/10 text-primary"
       : rank <= 3 ? "border-primary/40 bg-primary/10 text-primary"
       : "border-border bg-secondary/50 text-muted-foreground";
     return (
