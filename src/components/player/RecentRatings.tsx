@@ -33,8 +33,8 @@ export default function RecentRatings({ items, isEn, onOpen }: { items: RecentRa
                 transition={{ delay: i * 0.04, type: "spring", stiffness: 160, damping: 20 }}
                 className={`w-full max-w-[22px] rounded-md ${ratingColor(it.rating)} opacity-90 group-hover:opacity-100`}
               />
-              <span className="w-full truncate text-center text-[9px] text-muted-foreground">{it.opponent.slice(0, 3)}</span>
-              <span className={`text-[9px] font-black ${it.result === "승" ? "text-win" : it.result === "패" ? "text-loss" : "text-muted-foreground"}`}>
+              <span className="w-full truncate text-center text-[10px] text-muted-foreground">{it.opponent.slice(0, 3)}</span>
+              <span className={`text-[10px] font-black ${it.result === "승" ? "text-win" : it.result === "패" ? "text-loss" : "text-muted-foreground"}`}>
                 {it.result ? (isEn ? (it.result === "승" ? "W" : it.result === "패" ? "L" : "D") : it.result) : ""}
               </span>
             </button>

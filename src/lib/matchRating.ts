@@ -8,7 +8,7 @@
 // ─────────────────────────────────────────────────────────────
 import type { Match, MatchQuarter, GoalEvent, Roster } from "@/hooks/useFutsalData";
 import { sportOfMatch, type SportKey } from "@/lib/sport";
-import { slotMapOf } from "@/lib/positions";
+import { effectiveSlotMap } from "@/lib/positions";
 
 /**
  * Detailed position group used for weighting.
@@ -288,7 +288,7 @@ export function computeMatchRatings({
     const forBase = q.score_for || 0;
     const againstBase = q.score_against || 0;
     unitsOf(lineup).forEach(unit => {
-      const slotMap = slotMapOf(unit);
+      const slotMap = effectiveSlotMap(unit, (match as any).match_format);
       ROLES.forEach(role => {
         idsOf(unit?.[role] ?? unit?.[role.toLowerCase()]).forEach(pid => {
           const s = init(pid);

@@ -175,7 +175,7 @@ const StatisticsPage = () => {
         }
       />
 
-      <div className="sticky z-30 space-y-2 border-b border-white/[0.04] bg-background/85 px-4 pb-3 pt-2 backdrop-blur-xl" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
+      <div className="glass-bar sticky z-30 space-y-2 px-4 pb-3 pt-2" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
         <div className="-mx-4 -mt-2">
           <UnderlineTabs
             id="stats"

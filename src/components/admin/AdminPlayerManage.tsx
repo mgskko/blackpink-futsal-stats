@@ -299,7 +299,7 @@ const AdminPlayerManage = () => {
           <div className="flex items-center gap-1.5">
             <span className="font-medium text-foreground text-sm truncate">{player.name}</span>
             <span
-              className={`shrink-0 rounded-full border px-1.5 py-px text-[9px] font-bold ${
+              className={`shrink-0 rounded-full border px-1.5 py-px text-[10px] font-bold ${
                 (player as any).is_member !== false
                   ? "border-primary/50 bg-primary/15 text-primary"
                   : "border-muted-foreground/40 bg-muted/40 text-muted-foreground"

@@ -138,7 +138,7 @@ export default function FormationBuilder({ matchId, players, roster, matchTeams,
         {ZONES.map(z => (
           <div
             key={z.label}
-            className="absolute left-1 text-[8px] font-bold uppercase opacity-30"
+            className="absolute left-1 text-[10px] font-bold uppercase opacity-30"
             style={{ top: `${z.y}%`, color: z.color }}
           >
             {z.label}
@@ -159,7 +159,7 @@ export default function FormationBuilder({ matchId, players, roster, matchTeams,
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary shadow-lg shadow-primary/40 text-[10px] font-bold text-primary-foreground">
               {getPlayerName(players, p.playerId, lang).slice(0, 1)}
             </div>
-            <span className="mt-0.5 rounded bg-black/60 px-1 py-px text-[8px] font-bold text-white whitespace-nowrap">
+            <span className="mt-0.5 rounded bg-black/60 px-1 py-px text-[10px] font-bold text-white whitespace-nowrap">
               {getPlayerName(players, p.playerId, lang)}
             </span>
           </div>
@@ -190,7 +190,7 @@ export default function FormationBuilder({ matchId, players, roster, matchTeams,
         </div>
       )}
 
-      <div className="px-4 pb-3 text-[9px] text-muted-foreground">
+      <div className="px-4 pb-3 text-[10px] text-muted-foreground">
         💡 {L("선수 탭 → 필드 터치로 배치 | 더블탭으로 제거 | 드래그로 이동", "Tap player → tap field to place | Double-tap to remove | Drag to move")}
       </div>
     </motion.div>

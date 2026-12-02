@@ -20,7 +20,7 @@ import type { RoleKey } from "@/lib/positions";
 import { useSquadDepth, DEPTH_POSITIONS } from "@/components/tactics/SquadDepthBoard";
 
 /** Squad-depth slot → line. The club's depth chart is the source of truth for squad groups. */
-const DEPTH_ROLE: Record<string, RoleKey> = { GK: "GK", LB: "DF", LCB: "DF", RCB: "DF", RB: "DF", DM: "MF", LCM: "MF", RCM: "MF", LW: "FW", RW: "FW", ST: "FW" };
+const DEPTH_ROLE: Record<string, RoleKey> = { GK: "GK", LB: "DF", LCB: "DF", RCB: "DF", RB: "DF", "L-DM": "MF", "R-DM": "MF", AM: "MF", LW: "FW", RW: "FW", ST: "FW" };
 const DEPTH_ORDER = DEPTH_POSITIONS.map(p => p.code as string);
 
 type SortKey = "position" | "rating" | "ap" | "apps";
@@ -125,7 +125,7 @@ const PlayersPage = () => {
         }
       />
 
-      <div className="sticky z-30 space-y-2 border-b border-white/[0.04] bg-background/85 px-4 pb-3 pt-2 backdrop-blur-xl" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
+      <div className="glass-bar sticky z-30 space-y-2 px-4 pb-3 pt-2" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
         <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
           {([
             ["position", L("포지션", "Position")],
@@ -174,7 +174,7 @@ const PlayersPage = () => {
                     animate={{ opacity: 1 }}
                     transition={{ delay: Math.min(i, 8) * 0.02 }}
                     onClick={() => navigate(`/player/${r.player.id}`)}
-                    className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left transition-colors hover:bg-white/[0.03] active:bg-white/[0.06]"
+                    className="press-3d flex w-full items-center gap-3 px-3.5 py-2.5 text-left hover:bg-white/[0.03] active:bg-white/[0.06]"
                   >
                     <PlayerAvatar player={r.player} size={42} />
                     <div className="min-w-0 flex-1">
@@ -182,7 +182,7 @@ const PlayersPage = () => {
                         <span className="truncate text-[15px] font-bold">{displayName(r.player)}</span>
                         {fire && fire.tier !== "none" && <Flame size={13} className="shrink-0 fill-orange-500 text-orange-400" />}
                         {(r.player as any).is_member === false && (
-                          <span className="shrink-0 rounded bg-muted px-1 text-[9px] font-bold text-muted-foreground">{L("게스트", "Guest")}</span>
+                          <span className="shrink-0 rounded bg-muted px-1 text-[10px] font-bold text-muted-foreground">{L("게스트", "Guest")}</span>
                         )}
                       </div>
                       <div className="mt-0.5 flex items-center gap-2 font-num text-[11px] text-muted-foreground">
@@ -201,7 +201,7 @@ const PlayersPage = () => {
                     {stat ? (
                       <div className="text-right">
                         <div className="font-num text-lg font-extrabold leading-none">{stat.v}</div>
-                        <div className="text-[9px] font-semibold text-muted-foreground">{stat.l}</div>
+                        <div className="text-[10px] font-semibold text-muted-foreground">{stat.l}</div>
                       </div>
                     ) : (
                       <RatingBadge value={r.rating} />

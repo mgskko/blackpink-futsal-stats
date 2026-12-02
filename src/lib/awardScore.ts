@@ -1,6 +1,6 @@
 import type { Match, MatchQuarter } from "@/hooks/useFutsalData";
 import { groupOf, type RatingGroup } from "@/lib/matchRating";
-import { slotMapOf } from "@/lib/positions";
+import { effectiveSlotMap } from "@/lib/positions";
 import { sportOfMatch } from "@/lib/sport";
 
 /** Football goals/margins are ~2x scarcer than futsal's, so they weigh double. */
@@ -60,7 +60,7 @@ export function awardProfiles(matches: Match[], quarters: MatchQuarter[]): Map<n
       : [[l, q.score_for || 0, q.score_against || 0, avgA]];
     units.forEach(([u, gf, ga, avg]) => {
       if (!u) return;
-      const slots = slotMapOf(u);
+      const slots = effectiveSlotMap(u, (m as any).match_format);
       ROLES.forEach(role => ids(u[role]).forEach(pid => {
         const a = acc.get(pid) ?? { roles: { GK: 0, DF: 0, FB: 0, DM: 0, MF: 0, AM: 0, W: 0, FW: 0 }, q: 0, m: 0, rel: 0, clean: 0 };
         a.roles[groupOf(role, slots[String(pid)] ?? null)]++;

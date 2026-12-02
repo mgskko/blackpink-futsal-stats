@@ -97,7 +97,7 @@ export default function GoalForm({ draft, onChange, quarters, players, onPitchBy
           <Chip tone={tone} active={value === String(p.id)} onClick={() => onPick(p.id)}>
             {pitch?.has(p.id) && <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400 align-middle" />}
             {p.name}
-            {!players.some(x => x.id === p.id) && <span className="ml-1 text-[9px] opacity-70">명단 외</span>}
+            {!players.some(x => x.id === p.id) && <span className="ml-1 text-[10px] opacity-70">명단 외</span>}
           </Chip>
         </span>
       ))}

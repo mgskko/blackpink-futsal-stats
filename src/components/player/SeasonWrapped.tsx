@@ -131,18 +131,18 @@ export default function SeasonWrapped({ player, year, stats, scoutingReport, tie
                   ].map(s => (
                     <div key={s.label} className="rounded-lg bg-white/5 p-3 text-center backdrop-blur-sm">
                       <div className="font-display text-2xl text-[hsl(330,100%,71%)]" style={{ fontFamily: "'Bebas Neue', sans-serif" }}>{s.value}</div>
-                      <div className="text-[9px] text-white/60">{s.label}</div>
+                      <div className="text-[10px] text-white/60">{s.label}</div>
                     </div>
                   ))}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-lg bg-white/5 p-3 text-center backdrop-blur-sm">
                     <div className="font-display text-2xl text-white" style={{ fontFamily: "'Bebas Neue', sans-serif" }}>{stats.appearances}</div>
-                    <div className="text-[9px] text-white/60">출전 경기</div>
+                    <div className="text-[10px] text-white/60">출전 경기</div>
                   </div>
                   <div className="rounded-lg bg-white/5 p-3 text-center backdrop-blur-sm">
                     <div className="font-display text-2xl text-[hsl(330,100%,71%)]" style={{ fontFamily: "'Bebas Neue', sans-serif" }}>{stats.winRate}%</div>
-                    <div className="text-[9px] text-white/60">승률</div>
+                    <div className="text-[10px] text-white/60">승률</div>
                   </div>
                 </div>
                 <div className="flex justify-center gap-4 text-xs text-white/50">
@@ -158,13 +158,13 @@ export default function SeasonWrapped({ player, year, stats, scoutingReport, tie
                   <span className="text-2xl">{scoutingReport.emoji}</span>
                   <div>
                     <div className="text-xs font-bold text-[hsl(330,100%,71%)]">{scoutingReport.label}</div>
-                    <div className="mt-0.5 text-[9px] text-white/60 leading-relaxed line-clamp-2">{scoutingReport.comment}</div>
+                    <div className="mt-0.5 text-[10px] text-white/60 leading-relaxed line-clamp-2">{scoutingReport.comment}</div>
                   </div>
                 </div>
               </div>
 
               {/* Footer */}
-              <div className="text-[8px] text-white/30 tracking-widest">
+              <div className="text-[10px] text-white/30 tracking-widest">
                 BUNNIES.LOVABLE.APP
               </div>
             </div>

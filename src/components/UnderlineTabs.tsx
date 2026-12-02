@@ -30,7 +30,7 @@ export default function UnderlineTabs<K extends string>({ tabs, value, onChange,
     <div ref={sentinel} aria-hidden />
     <div
       ref={bar}
-      className={`${sticky ? "sticky z-20" : ""} border-b border-white/[0.07] bg-background/85 backdrop-blur-xl`}
+      className={`${sticky ? "sticky z-20" : ""} glass-bar`}
       style={sticky ? { top } : undefined}
       role="tablist"
     >

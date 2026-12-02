@@ -34,15 +34,28 @@ const AdminSquadDepth = () => {
     refresh();
   };
 
+  // rewrite a slot's order 0..n (merged legacy rows can share a sort_order)
+  const writeOrder = async (code: string, ordered: typeof rows) => {
+    await Promise.all(ordered.map((r, i) => supabase.from("squad_depth").update({ sort_order: i, position_code: code } as never).eq("id", r.id)));
+  };
+
   const moveUp = async (code: string, id: string) => {
     const list = rows.filter((r) => r.position_code === code);
     const idx = list.findIndex((r) => r.id === id);
     if (idx <= 0) return;
-    const above = list[idx - 1];
-    const cur = list[idx];
-    await supabase.from("squad_depth").update({ sort_order: above.sort_order } as never).eq("id", cur.id);
-    await supabase.from("squad_depth").update({ sort_order: cur.sort_order } as never).eq("id", above.id);
+    const next = [...list];
+    [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+    await writeOrder(code, next);
     refresh();
+  };
+
+  const legacy = rows.filter((r) => r.legacy_code);
+  /** save the 4-3-3 → 4-2-3-1 mapping into the database (DM/LCM → L-DM, RCM → R-DM) */
+  const convertLegacy = async () => {
+    const codes = [...new Set(legacy.map((r) => r.position_code))];
+    for (const code of codes) await writeOrder(code, rows.filter((r) => r.position_code === code));
+    refresh();
+    toast({ title: isEnglish ? "Depth chart saved as 4-2-3-1" : "스쿼드 뎁스를 4-2-3-1로 정리했어요" });
   };
 
   return (
@@ -52,6 +65,19 @@ const AdminSquadDepth = () => {
           ? "Manage football squad depth by position. Changes appear instantly on the Tactics tab."
           : "포지션별 스쿼드 뎁스를 관리합니다. 수정 시 TACTICS 탭에 즉시 반영됩니다."}
       </p>
+
+      {legacy.length > 0 && (
+        <div className="rounded-2xl bg-amber-400/10 p-3 ring-1 ring-amber-400/40">
+          <p className="text-[12px] font-semibold text-amber-200">
+            {isEnglish
+              ? `${legacy.length} entries still use 4-3-3 slots (DM/LCM/RCM). They're shown as the 4-2-3-1 double pivot; the attacking-mid slot is empty.`
+              : `4-3-3 자리(DM·LCM·RCM)로 저장된 ${legacy.length}명은 4-2-3-1 수비형 미드필더(L-DM·R-DM)로 보여요. 공격형 미드필더(AM)는 비어 있어요.`}
+          </p>
+          <button onClick={convertLegacy} className="mt-2 h-9 w-full rounded-xl gradient-pink text-[13px] font-black text-primary-foreground">
+            {isEnglish ? "Save as 4-2-3-1" : "4-2-3-1로 정리해서 저장"}
+          </button>
+        </div>
+      )}
 
       {DEPTH_POSITIONS.map((pos) => {
         const list = rows.filter((r) => r.position_code === pos.code);
