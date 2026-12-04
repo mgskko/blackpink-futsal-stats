@@ -19,6 +19,7 @@ import ChemistryTab from "@/components/stats/ChemistryTab";
 import ChartsTab from "@/components/stats/ChartsTab";
 import HonorsTab from "@/components/stats/HonorsTab";
 import UnderlineTabs from "@/components/UnderlineTabs";
+import GlassSegmented from "@/components/GlassSegmented";
 import { useAllQuarters } from "@/hooks/useSquadTable";
 import { localISODate } from "@/lib/utils";
 import { filterMatchesBySport, type SportFilter } from "@/lib/sport";
@@ -185,17 +186,14 @@ const StatisticsPage = () => {
             tabs={[["players", L("선수", "Players")], ["charts", L("차트", "Charts")], ["honors", L("수상", "Honours")], ["chem", L("케미", "Chemistry")], ["team", L("팀", "Team")]] as const}
           />
         </div>
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-          {[["all", L("전체 기간", "All-time")], ...years.map(y => [y, isEn ? `${y}` : `${y}시즌`]), ["custom", L("자체전", "Intrasquad")]].map(([k, l]) => (
-            <button
-              key={k}
-              onClick={() => setSeason(k)}
-              className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ring-1 ${season === k ? "bg-foreground text-background ring-foreground" : "text-muted-foreground ring-border"}`}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+        <GlassSegmented
+          id="stats-season"
+          size="sm"
+          ariaLabel={L("시즌", "Season")}
+          options={([["all", L("전체 기간", "All-time")], ...years.map(y => [y, isEn ? `${y}` : `${y}시즌`]), ["custom", L("자체전", "Intrasquad")]] as [string, string][]).map(([k, l]) => ({ key: k, label: l }))}
+          value={season}
+          onChange={k => setSeason(k)}
+        />
         <SportToggle value={sport} onChange={setSport} isEn={isEn} compact />
       </div>
 

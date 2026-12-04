@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion } from "framer-motion";
+import GlassSegmented from "@/components/GlassSegmented";
 
 interface Props<K extends string> {
   tabs: readonly (readonly [K, string])[];
@@ -11,7 +11,7 @@ interface Props<K extends string> {
   top?: string;
 }
 
-/** FotMob-style text tabs with a sliding underline, on a blurred sticky bar. */
+/** Section tabs as a Liquid Glass capsule with a sliding glass lens (sticky by default). */
 export default function UnderlineTabs<K extends string>({ tabs, value, onChange, id, sticky = true, top }: Props<K>) {
   const sentinel = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -30,33 +30,16 @@ export default function UnderlineTabs<K extends string>({ tabs, value, onChange,
     <div ref={sentinel} aria-hidden />
     <div
       ref={bar}
-      className={`${sticky ? "sticky z-20" : ""} glass-bar`}
+      className={`${sticky ? "glass-bar sticky z-20" : ""} px-3 py-2`}
       style={sticky ? { top } : undefined}
-      role="tablist"
     >
-      <div className="no-scrollbar flex snap-x overflow-x-auto px-2">
-        {tabs.map(([k, label]) => {
-          const on = k === value;
-          return (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={on}
-              onClick={e => pick(k, e.currentTarget)}
-              className={`relative min-w-[4rem] flex-1 shrink-0 snap-center whitespace-nowrap px-2.5 pb-3 pt-3 text-[14px] font-bold transition-colors ${on ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"}`}
-            >
-              {label}
-              {on && (
-                <motion.span
-                  layoutId={`ul-${id}`}
-                  className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-primary"
-                  transition={{ type: "spring", stiffness: 500, damping: 40 }}
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <GlassSegmented
+        id={`tabs-${id}`}
+        fill
+        options={tabs.map(([k, label]) => ({ key: k, label }))}
+        value={value}
+        onChange={(k, el) => pick(k, el)}
+      />
     </div>
     </>
   );

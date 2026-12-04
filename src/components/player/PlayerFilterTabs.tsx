@@ -1,5 +1,6 @@
 import type { Match } from "@/hooks/useFutsalData";
 import { useTranslation } from "react-i18next";
+import GlassSegmented from "@/components/GlassSegmented";
 
 export type FilterMode = "all" | "year" | "custom";
 
@@ -15,44 +16,26 @@ const PlayerFilterTabs = ({ filterMode, selectedYear, years, onFilterChange }: P
   const isEn = (i18n.language ?? "ko").startsWith("en");
   return (
     <div className="mx-4 mt-4 space-y-2">
-      {/* Primary filter tabs */}
-      <div className="flex surface rounded-2xl overflow-hidden">
-        {([
-          ["all", isEn ? "All-time" : "종합"] as const,
-          ["year", isEn ? "By Year" : "연도별"] as const,
-          ["custom", isEn ? "Intrasquad" : "자체전"] as const,
-        ]).map(([key, label]) => (
-          <button
-            key={key}
-            onClick={() => onFilterChange(key, key === "year" ? selectedYear || years[0] : undefined)}
-            className={`flex-1 py-2 text-xs font-bold transition-all ${
-              filterMode === key
-                ? "gradient-pink text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* Year selector (only visible when year mode) */}
+      <GlassSegmented
+        id="player-filter"
+        fill
+        size="sm"
+        options={[
+          { key: "all", label: isEn ? "All-time" : "종합" },
+          { key: "year", label: isEn ? "By Year" : "연도별" },
+          { key: "custom", label: isEn ? "Intrasquad" : "자체전" },
+        ] as const}
+        value={filterMode}
+        onChange={k => onFilterChange(k, k === "year" ? selectedYear || years[0] : undefined)}
+      />
       {filterMode === "year" && (
-        <div className="flex gap-1.5 overflow-x-auto pb-1">
-          {years.map(y => (
-            <button
-              key={y}
-              onClick={() => onFilterChange("year", y)}
-              className={`whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold transition-all ${
-                selectedYear === y
-                  ? "gradient-pink text-primary-foreground"
-                  : "border border-border text-muted-foreground hover:border-primary/50 hover:text-primary"
-              }`}
-            >
-              {y}
-            </button>
-          ))}
-        </div>
+        <GlassSegmented
+          id="player-year"
+          size="sm"
+          options={years.map(y => ({ key: y, label: y }))}
+          value={selectedYear}
+          onChange={y => onFilterChange("year", y)}
+        />
       )}
     </div>
   );

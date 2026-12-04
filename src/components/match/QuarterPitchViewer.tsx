@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import GlassSegmented from "@/components/GlassSegmented";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, ExternalLink, Maximize2, SlidersHorizontal, X } from "lucide-react";
@@ -231,19 +232,18 @@ export default function QuarterPitchViewer({ quarters, players, goalEvents, matc
   const go = (d: number) => setIdx(i => Math.min(list.length - 1, Math.max(0, Math.min(i, list.length - 1) + d)));
 
   const QuarterChips = ({ dark = false }: { dark?: boolean }) => (
-    <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-      {list.map((q, i) => (
-        <button
-          key={q.quarter}
-          onClick={() => setIdx(i)}
-          className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
-            i === safeIdx ? "bg-foreground text-background" : dark ? "bg-white/10 text-white/80" : "bg-secondary/70 text-muted-foreground"
-          }`}
-        >
-          {isEn ? `Q${q.quarter}` : `${q.quarter}Q`}
-          <span className="ml-1.5 font-num opacity-70">{q.score_for}-{q.score_against}</span>
-        </button>
-      ))}
+    <div className={dark ? "dark" : undefined}>
+      <GlassSegmented
+        id={`quarters-${dark ? "full" : "inline"}`}
+        size="sm"
+        ariaLabel={L("쿼터", "Quarter")}
+        options={list.map((q, i) => ({
+          key: String(i),
+          label: <>{isEn ? `Q${q.quarter}` : `${q.quarter}Q`}<span className="ml-1 font-num opacity-70">{q.score_for}-{q.score_against}</span></>,
+        }))}
+        value={String(safeIdx)}
+        onChange={k => setIdx(Number(k))}
+      />
     </div>
   );
 
