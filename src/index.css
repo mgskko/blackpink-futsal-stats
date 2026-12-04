@@ -64,6 +64,7 @@
     --lg-sheen: rgba(255, 255, 255, 0.7);
     --lg-blur: 22px;
     --lg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.04), 0 8px 28px rgba(0, 0, 0, 0.12);
+    --lg-thumb: rgba(255, 255, 255, 0.92);
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 12%;
@@ -156,6 +157,7 @@
     --lg-sheen: rgba(255, 255, 255, 0.12);
     --lg-blur: 22px;
     --lg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 32px rgba(0, 0, 0, 0.55);
+    --lg-thumb: rgba(255, 255, 255, 0.16);
 
     --sidebar-background: 240 18% 5%;
     --sidebar-foreground: 240 10% 96%;
@@ -248,11 +250,21 @@
     @apply text-[11px] font-semibold text-muted-foreground;
   }
 
-  /* Segmented control: flat grey track, solid coral thumb */
+  /* Segmented control: Liquid Glass track; the selected item is a glass lens */
   .segmented {
     @apply relative inline-flex rounded-full p-1;
-    background: hsl(var(--secondary));
-    border: 1px solid hsl(var(--border));
+    background: var(--lg-fill);
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+    backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+    border: 1px solid var(--lg-rim);
+    box-shadow: var(--lg-shadow);
+  }
+  .segmented > .gradient-pink {
+    background: var(--lg-thumb);
+    color: hsl(var(--primary));
+    box-shadow: inset 0 1px 0 var(--lg-sheen), inset 0 0 0 1px var(--lg-rim), 0 2px 10px rgba(0, 0, 0, 0.12);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
@@ -286,6 +298,12 @@
   .lg-svg .liquid-glass.lg-refract {
     -webkit-backdrop-filter: url(#lg-refract) blur(8px) saturate(190%);
     backdrop-filter: url(#lg-refract) blur(8px) saturate(190%);
+  }
+
+  /* the selected "lens" inside a glass tab bar / segmented control */
+  .glass-thumb {
+    background: var(--lg-thumb);
+    box-shadow: inset 0 1px 0 var(--lg-sheen), inset 0 0 0 1px var(--lg-rim), 0 2px 10px rgba(0, 0, 0, 0.12);
   }
 
   /* Glass button (≈ SwiftUI .thinMaterial + capsule, press scale 0.95 with a spring) */

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight, ChevronRight, Flame, TrendingUp, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import GlassSegmented from "@/components/GlassSegmented";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getPlayerName } from "@/hooks/useFutsalData";
 import type { Player, Match, Roster, GoalEvent } from "@/hooks/useFutsalData";
@@ -42,14 +43,16 @@ export default function RecentFormBoard({ players, matches, rosters, goalEvents 
         <span className="shrink-0 pt-1 text-[10px] text-muted-foreground">{L("10경기 이상 출전", "10+ appearances")}</span>
       </div>
 
-      <div className="mb-3 grid grid-cols-3 gap-1 border-b border-border pb-3" role="group" aria-label={L("폼 순위 기준", "Form ranking metric")}>
-        {modes.map(({ key, icon: Icon, label }) => (
-          <Button key={key} variant={mode === key ? "secondary" : "ghost"} size="sm" aria-pressed={mode === key}
-            onClick={() => setMode(key)} className={`min-w-0 px-2 text-xs ${mode === key ? "text-primary" : "text-muted-foreground"}`}>
-            <Icon aria-hidden="true" /> {label}
-          </Button>
-        ))}
-      </div>
+      <GlassSegmented
+        id="recent-form"
+        fill
+        size="sm"
+        className="mb-3"
+        ariaLabel={L("폼 순위 기준", "Form ranking metric")}
+        options={modes.map(({ key, icon: Icon, label }) => ({ key, label: <><Icon size={13} aria-hidden="true" /> {label}</> }))}
+        value={mode}
+        onChange={k => setMode(k)}
+      />
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[10px] text-muted-foreground">
         <span>{mode === "fire" ? L("최근 출전 5경기 · 골 + 도움", "Last 5 appearances · goals + assists")

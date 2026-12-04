@@ -1,6 +1,5 @@
 import { MatchListSkeleton } from "@/components/loading/Skeletons";
 import { useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { LogIn, PenSquare } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import PageHeader from "@/components/PageHeader";
 import SplashScreen from "@/components/SplashScreen";
 import SportToggle from "@/components/SportToggle";
+import GlassSegmented from "@/components/GlassSegmented";
 import SeasonHero, { type ResultKind, type SeasonRecord } from "@/components/match/SeasonHero";
 import MatchCard, { type MatchStatus } from "@/components/match/MatchCard";
 import { useTeamName } from "@/lib/displayName";
@@ -168,23 +168,16 @@ const MatchesPage = () => {
       <SeasonHero record={record} next={next} isEn={isEn} onOpenMatch={id => navigate(`/match/${id}`)} />
 
       <div className="glass-bar sticky z-30 space-y-2 px-4 pb-3 pt-4" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
-        <div className="segmented flex w-full" role="tablist">
-          {([
-            ["results", isEn ? `Results ${played.length}` : `결과 ${played.length}`],
-            ["fixtures", isEn ? `Fixtures ${fixtures.length}` : `일정 ${fixtures.length}`],
-          ] as const).map(([k, l]) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={view === k}
-              onClick={() => setView(k)}
-              className={`relative flex-1 rounded-full py-2 text-[13px] font-bold transition-colors ${view === k ? "text-primary-foreground" : "text-muted-foreground"}`}
-            >
-              {view === k && <motion.span layoutId="matches-view-pill" className="absolute inset-0 rounded-full gradient-pink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-              <span className="relative">{l}</span>
-            </button>
-          ))}
-        </div>
+        <GlassSegmented
+          id="matches-view"
+          fill
+          options={[
+            { key: "results", label: isEn ? `Results ${played.length}` : `결과 ${played.length}` },
+            { key: "fixtures", label: isEn ? `Fixtures ${fixtures.length}` : `일정 ${fixtures.length}` },
+          ] as const}
+          value={view}
+          onChange={k => setView(k)}
+        />
         <SportToggle value={sport} onChange={setSport} isEn={isEn} className="w-full" compact />
       </div>
 

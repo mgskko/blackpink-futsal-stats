@@ -12,6 +12,7 @@ import { useSquadTable, type SquadRow } from "@/hooks/useSquadTable";
 import PageHeader from "@/components/PageHeader";
 import SplashScreen from "@/components/SplashScreen";
 import SportToggle from "@/components/SportToggle";
+import GlassSegmented from "@/components/GlassSegmented";
 import PlayerAvatar from "@/components/player/PlayerAvatar";
 import RatingBadge from "@/components/player/RatingBadge";
 import { useDisplayName } from "@/lib/displayName";
@@ -126,27 +127,26 @@ const PlayersPage = () => {
       />
 
       <div className="glass-bar sticky z-30 space-y-2 px-4 pb-3 pt-2" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
-          {([
-            ["position", L("포지션", "Position")],
-            ["rating", L("평점", "Rating")],
-            ["ap", L("공격포인트", "G+A")],
-            ["apps", L("출전", "Apps")],
-          ] as const).map(([k, l]) => (
-            <button
-              key={k}
-              onClick={() => setSort(k)}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${sort === k ? "gradient-pink text-primary-foreground" : "bg-secondary/60 text-muted-foreground"}`}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+        <GlassSegmented
+          id="players-sort"
+          size="sm"
+          fill
+          ariaLabel={L("정렬", "Sort")}
+          options={[
+            { key: "position", label: L("포지션", "Position") },
+            { key: "rating", label: L("평점", "Rating") },
+            { key: "ap", label: L("공격포인트", "G+A") },
+            { key: "apps", label: L("출전", "Apps") },
+          ] as const}
+          value={sort}
+          onChange={k => setSort(k)}
+        />
         <div className="flex items-center justify-between gap-2">
           <SportToggle value={sport} onChange={setSport} isEn={isEn} compact />
           <button
             onClick={() => setShowGuests(v => !v)}
-            className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold ring-1 ${showGuests ? "bg-foreground text-background ring-foreground" : "text-muted-foreground ring-border"}`}
+            aria-pressed={showGuests}
+            className={`glass-btn lg-refract shrink-0 rounded-full px-3 py-1.5 text-[12px] font-bold transition-colors ${showGuests ? "text-primary" : "text-foreground/65"}`}
           >
             {L("비회원 포함", "Incl. guests")}
           </button>
