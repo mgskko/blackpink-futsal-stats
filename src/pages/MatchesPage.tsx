@@ -7,7 +7,6 @@ import { useAllFutsalData, getMatchResult, getMatchSides } from "@/hooks/useFuts
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import PageHeader from "@/components/PageHeader";
-import SplashScreen from "@/components/SplashScreen";
 import SportToggle from "@/components/SportToggle";
 import GlassSegmented from "@/components/GlassSegmented";
 import SeasonHero, { type ResultKind, type SeasonRecord } from "@/components/match/SeasonHero";
@@ -126,7 +125,7 @@ const MatchesPage = () => {
     return out;
   }, [visible, isEn]);
 
-  if (authLoading) return <SplashScreen />;
+  // Club records are public: never hold the home screen for the sign-in check.
   if (isLoading) return <MatchListSkeleton />;
 
   const statusLabel = (s: MatchStatus) =>
@@ -139,7 +138,7 @@ const MatchesPage = () => {
         title={t("matches.title")}
         subtitle={t("matches.totalCount", { count: matches.length })}
         rightSlot={
-          isAdmin ? (
+          authLoading ? null : isAdmin ? (
             <button
               onClick={() => navigate("/admin")}
               className="glass-btn lg-refract flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-primary"
@@ -159,7 +158,7 @@ const MatchesPage = () => {
         }
       />
 
-      {!user && (
+      {!user && !authLoading && (
         <p className="px-5 pb-1 text-center text-[11px] font-medium text-muted-foreground">
           {isEn ? "Guest mode · Browse freely, sign in to vote and join in" : "게스트 모드 · 자유롭게 둘러보고, 투표와 참여는 로그인 후 이용하세요"}
         </p>

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense } from "react";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -16,8 +16,8 @@ import LiquidGlassDefs from "@/components/fx/LiquidGlassDefs";
 import PageStage from "@/components/fx/PageStage";
 import MatchesPage from "@/pages/MatchesPage";
 
-// Home is eager (first paint); every other page is its own chunk, prefetched when the phone is idle
-// so drill-down transitions never land on a loader.
+// Home is eager (first paint); every other page is its own chunk, loaded when you go there.
+// The page stage waits for that chunk before animating, so a transition never lands on a loader.
 const pages = {
   matchDetail: () => import("@/pages/MatchDetailPage"),
   players: () => import("@/pages/PlayersPage"),
@@ -48,14 +48,25 @@ const AdminMatchScreen = lazy(() => pages.adminMatch().then(m => ({ default: m.A
 const AdminNewMatchScreen = lazy(() => pages.adminMatch().then(m => ({ default: m.AdminNewMatchScreen })));
 const NotFound = lazy(pages.notFound);
 
-function usePrefetchPages() {
-  useEffect(() => {
-    const run = () => Object.values(pages).forEach(load => void load().catch(() => {}));
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
-    else window.setTimeout(run, 2500);
-  }, []);
+/** Chunk for a path, so the page stage can load it before it starts the transition. */
+function chunkFor(path: string): (() => Promise<unknown>) | undefined {
+  if (path.startsWith("/match/")) return pages.matchDetail;
+  if (path.startsWith("/player/")) return pages.playerDetail;
+  if (path.startsWith("/admin/")) return pages.adminMatch;
+  const map: Record<string, () => Promise<unknown>> = {
+    "/players": pages.players,
+    "/stats": pages.stats,
+    "/compare": pages.compare,
+    "/tactics": pages.tactics,
+    "/guide": pages.clubhouse,
+    "/club": pages.club,
+    "/treasury": pages.treasury,
+    "/my": pages.my,
+    "/admin": pages.admin,
+  };
+  return map[path];
 }
+const preloadPage = (path: string) => chunkFor(path)?.();
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -70,9 +81,9 @@ const queryClient = new QueryClient({
 });
 
 function AppRoutes() {
-  usePrefetchPages();
   return (
     <PageStage
+      preload={preloadPage}
       render={location => (
         <AppErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={<RouteLoader />}>

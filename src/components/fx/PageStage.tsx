@@ -19,7 +19,14 @@ const scrollMemory = new Map<string, number>();
  *   with an interactive page drag, edge shadow and a haptic tick when it commits.
  * Engines without View Transitions just swap instantly (same as before).
  */
-export default function PageStage({ render }: { render: (location: Location) => ReactNode }) {
+export default function PageStage({
+  render,
+  preload,
+}: {
+  render: (location: Location) => ReactNode;
+  /** loads the destination's code chunk; the slide starts once it's ready (or after a short cap) */
+  preload?: (path: string) => Promise<unknown> | undefined;
+}) {
   const location = useLocation();
   const navType = useNavigationType();
   const navigate = useNavigate();
@@ -30,6 +37,7 @@ export default function PageStage({ render }: { render: (location: Location) => 
   const restore = useRef<number | null>(null);
   const x = useMotionValue(0);
   const [dragging, setDragging] = useState(false);
+  const navToken = useRef(0);
 
   useEffect(() => {
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
@@ -61,24 +69,32 @@ export default function PageStage({ render }: { render: (location: Location) => 
       x.set(0);
     };
 
-    if (kind === "none" || reduce || typeof document.startViewTransition !== "function") {
+    const token = ++navToken.current;
+    // Tab switches are instant, like a UITabBarController; only drill-downs and back animate.
+    if (kind === "none" || kind === "tab" || reduce || typeof document.startViewTransition !== "function") {
       commit(false);
       clearMorphs();
       return;
     }
-    const root = document.documentElement;
-    root.dataset.nav = kind;
-    try {
-      const vt = document.startViewTransition(() => commit(true));
-      vt.finished.finally(() => {
-        if (root.dataset.nav === kind) delete root.dataset.nav;
-        clearMorphs();
-      });
-    } catch {
-      delete root.dataset.nav;
-      commit(false);
-    }
-  }, [location, navType, reduce, x]);
+    const start = () => {
+      if (token !== navToken.current) return; // a newer navigation took over
+      const root = document.documentElement;
+      root.dataset.nav = kind;
+      try {
+        const vt = document.startViewTransition(() => commit(true));
+        vt.finished.finally(() => {
+          if (root.dataset.nav === kind) delete root.dataset.nav;
+          clearMorphs();
+        });
+      } catch {
+        delete root.dataset.nav;
+        commit(false);
+      }
+    };
+    const pending = preload?.(next.pathname);
+    if (!pending) start();
+    else void Promise.race([pending.catch(() => {}), new Promise(r => setTimeout(r, 600))]).then(start);
+  }, [location, navType, reduce, x, preload]);
 
   // new page: top for drill-downs, remembered offset for back/forward
   useLayoutEffect(() => {

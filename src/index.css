@@ -391,6 +391,8 @@
     .stagger > *:nth-child(n + 9) { animation-delay: 280ms; }
   }
 
+  .ball-spin { animation: ball-spin 9s linear infinite; }
+
   /* award cards: a glint sweeps across every few seconds */
   .shine::after {
     content: "";
@@ -402,6 +404,14 @@
     animation: shine 4.2s cubic-bezier(0.4, 0, 0.2, 1) 0.9s infinite;
   }
   .dark .shine::after { --shine: rgba(255, 255, 255, 0.16); }
+
+  /* glass on glass: the bar/sheet behind is already frosted, so controls inside it skip their own
+     blur pass — nested backdrop filters are the most expensive thing to scroll on an iPhone */
+  .glass-bar .liquid-glass, .glass-bar .glass-btn, .glass-sheet .liquid-glass, .glass-sheet .glass-btn,
+  .lg-svg .glass-bar .liquid-glass.lg-refract, .lg-svg .glass-bar .glass-btn.lg-refract {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 
   /* Semantic match result colors */
   .text-win { color: hsl(var(--win)); }
@@ -439,6 +449,7 @@
   :root[data-nav="theme"]::view-transition-new(root) { animation: vt-reveal 0.6s cubic-bezier(0.32, 0.72, 0, 1) both; }
 }
 @keyframes shine { 0%, 58% { transform: translateX(-130%); } 88%, 100% { transform: translateX(130%); } }
+@keyframes ball-spin { to { transform: rotate(360deg); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes vt-push-out { to { transform: translateX(-30%); filter: brightness(0.92); } }
 @keyframes vt-push-in { from { transform: translateX(100%); } }
