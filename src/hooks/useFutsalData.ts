@@ -11,41 +11,97 @@ export interface Roster { id: number; match_id: number; team_id: number; player_
 export interface GoalEvent { id: number; match_id: number; team_id: number; quarter: number; goal_player_id: number | null; assist_player_id: number | null; is_own_goal: boolean; video_timestamp: string | null; assist_type: string | null; goal_type: string | null; build_up_process: string | null; }
 export interface MatchQuarter { id: number; match_id: number; quarter: number; score_for: number; score_against: number; lineup: any; }
 
+const PAGE = 1000;
+
+/**
+ * Whole table, ordered by id so pages never overlap or skip rows.
+ * The first page also returns the row count, so any further pages load in parallel
+ * instead of one round trip after another.
+ */
 async function fetchAll<T>(table: string): Promise<T[]> {
-  let allData: T[] = [];
-  let from = 0;
-  const pageSize = 1000;
-  while (true) {
-    const { data, error } = await (supabase as any).from(table).select("*").range(from, from + pageSize - 1);
-    if (error) throw error;
-    if (!data || data.length === 0) break;
-    allData = allData.concat(data as T[]);
-    if (data.length < pageSize) break;
-    from += pageSize;
+  const first = await (supabase as any).from(table).select("*", { count: "exact" }).order("id").range(0, PAGE - 1);
+  if (first.error) throw first.error;
+  const rows = (first.data ?? []) as T[];
+  const total: number = first.count ?? rows.length;
+  if (rows.length < PAGE || total <= PAGE) return rows;
+  const rest = await Promise.all(
+    Array.from({ length: Math.ceil(total / PAGE) - 1 }, (_, i) =>
+      (supabase as any).from(table).select("*").order("id").range((i + 1) * PAGE, (i + 2) * PAGE - 1),
+    ),
+  );
+  for (const r of rest) {
+    if (r.error) throw r.error;
+    rows.push(...((r.data ?? []) as T[]));
   }
-  return allData;
+  return rows;
+}
+
+// ─── Instant app start: keep the last copy of the club tables on the device ───
+// On launch the app renders straight from this copy, then refreshes in the background
+// (the copy is marked with its save time, so React Query refetches it right away).
+const CACHE_VERSION = 1;
+const cacheKey = (table: string) => `bfc:table:${table}`;
+const boot = new Map<string, { data: unknown; savedAt: number } | null>();
+
+function readTableCache<T>(table: string): { data: T[]; savedAt: number } | undefined {
+  if (!boot.has(table)) {
+    let hit: { data: unknown; savedAt: number } | null = null;
+    try {
+      const raw = localStorage.getItem(cacheKey(table));
+      if (raw) {
+        const parsed = JSON.parse(raw) as { v: number; t: number; d: unknown };
+        if (parsed.v === CACHE_VERSION && Array.isArray(parsed.d)) hit = { data: parsed.d, savedAt: parsed.t };
+      }
+    } catch {
+      hit = null;
+    }
+    boot.set(table, hit);
+  }
+  return (boot.get(table) ?? undefined) as { data: T[]; savedAt: number } | undefined;
+}
+
+function writeTableCache(table: string, data: unknown[]) {
+  try {
+    localStorage.setItem(cacheKey(table), JSON.stringify({ v: CACHE_VERSION, t: Date.now(), d: data }));
+  } catch {
+    /* storage full or blocked: the app still works, it just loads from the network next time */
+  }
+}
+
+function useTable<T>(table: string) {
+  const cached = readTableCache<T>(table);
+  return useQuery({
+    queryKey: [table],
+    queryFn: async () => {
+      const data = await fetchAll<T>(table);
+      writeTableCache(table, data);
+      return data;
+    },
+    initialData: cached?.data,
+    initialDataUpdatedAt: cached?.savedAt,
+  });
 }
 
 export function usePlayers() {
-  return useQuery({ queryKey: ["players"], queryFn: () => fetchAll<Player>("players") });
+  return useTable<Player>("players");
 }
 export function useVenues() {
-  return useQuery({ queryKey: ["venues"], queryFn: () => fetchAll<Venue>("venues") });
+  return useTable<Venue>("venues");
 }
 export function useMatches() {
-  return useQuery({ queryKey: ["matches"], queryFn: () => fetchAll<Match>("matches") });
+  return useTable<Match>("matches");
 }
 export function useTeams() {
-  return useQuery({ queryKey: ["teams"], queryFn: () => fetchAll<Team>("teams") });
+  return useTable<Team>("teams");
 }
 export function useResults() {
-  return useQuery({ queryKey: ["results"], queryFn: () => fetchAll<Result>("results") });
+  return useTable<Result>("results");
 }
 export function useRosters() {
-  return useQuery({ queryKey: ["rosters"], queryFn: () => fetchAll<Roster>("rosters") });
+  return useTable<Roster>("rosters");
 }
 export function useGoalEvents() {
-  return useQuery({ queryKey: ["goal_events"], queryFn: () => fetchAll<GoalEvent>("goal_events") });
+  return useTable<GoalEvent>("goal_events");
 }
 
 export function useMatchQuarters(matchId: number) {

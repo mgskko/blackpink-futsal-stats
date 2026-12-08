@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
-import LazyBall3D from "@/components/fx/LazyBall3D";
+import BallMark from "@/components/fx/BallMark";
 
-/** Full-screen loading state: floating 3D match ball over a light pool. */
+/** Full-screen loading state: bouncing match ball (pure SVG/CSS, so it costs nothing at launch). */
 const SplashScreen = () => (
   <div className="relative z-10 flex min-h-[85vh] items-center justify-center" role="status" aria-label="Loading">
     <motion.div
@@ -12,7 +12,9 @@ const SplashScreen = () => (
     >
       <div className="relative">
         <div className="absolute inset-0 rounded-full bg-primary/30 blur-3xl" aria-hidden />
-        <LazyBall3D size={150} spin={1.6} interactive={false} />
+        <motion.div animate={{ y: [0, -14, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}>
+          <BallMark size={132} />
+        </motion.div>
       </div>
       {/* contact shadow */}
       <motion.div
