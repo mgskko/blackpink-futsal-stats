@@ -41,7 +41,7 @@ export default function PlayerStatsTable({ rows, isEn, isAdmin, onOpen, onEditRa
           {L("평점", "Rating")}{sort === "rating" ? "↓" : ""}
         </button>
       </div>
-      <div className="divide-y divide-border">
+      <div className="stagger divide-y divide-border">
         {sorted.map((r, i) => (
           <div key={r.player.id} className="flex items-center gap-2 px-3 py-2">
             <button onClick={() => onOpen(r.player.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">

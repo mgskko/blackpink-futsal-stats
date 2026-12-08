@@ -1,4 +1,6 @@
 import MoreSection from "@/components/MoreSection";
+import SlideSwitch from "@/components/fx/SlideSwitch";
+import CountUp from "@/components/fx/CountUp";
 import { isGuestPlayer } from "@/lib/guests";
 import { StatsSkeleton } from "@/components/loading/Skeletons";
 import { useCallback, useMemo, useState } from "react";
@@ -65,6 +67,8 @@ function RecordList({ title, rows, isEn, limit = 8 }: { title: string; rows: Rec
 }
 
 /** Stats: FotMob-style leaderboards (players) and club records (team). */
+const STAT_TABS = ["players", "charts", "honors", "chem", "team"] as const;
+
 const StatisticsPage = () => {
   const navigate = useNavigate();
   const { i18n } = useTranslation();
@@ -76,7 +80,7 @@ const StatisticsPage = () => {
   const { data: allQuarters = [] } = useAllQuarters();
   const [sport, setSport] = useState<SportFilter>("all");
   const [season, setSeason] = useState<SeasonFilter>("all");
-  const [tab, setTab] = useState<"players" | "charts" | "honors" | "chem" | "team">("players");
+  const [tab, setTab] = useState<(typeof STAT_TABS)[number]>("players");
 
   const sportMatches = useMemo(() => filterMatchesBySport(allMatches, sport), [allMatches, sport]);
   const years = useMemo(() => [...new Set(sportMatches.map(m => m.date.slice(0, 4)))].sort((a, b) => b.localeCompare(a)), [sportMatches]);
@@ -197,7 +201,7 @@ const StatisticsPage = () => {
         <SportToggle value={sport} onChange={setSport} isEn={isEn} compact />
       </div>
 
-      <div className="space-y-3 px-4 pt-3">
+      <SlideSwitch id={tab} index={STAT_TABS.indexOf(tab)} className="space-y-3 px-4 pt-3">
         {tab === "honors" ? (
           <HonorsTab players={players} matches={sportMatches.filter(m => m.date <= today)} teams={teams} results={results} rosters={rosters} goalEvents={goalEvents} quarters={allQuarters} isEn={isEn} nameOf={nameOf} />
         ) : tab === "charts" ? (
@@ -229,15 +233,15 @@ const StatisticsPage = () => {
                 <div>
                   <div className="eyebrow">{L("팀 전적", "Club record")}</div>
                   <div className="mt-1 font-num text-3xl font-extrabold">
-                    <span className="text-win">{team.w}</span>
+                    <CountUp value={team.w} className="text-win" />
                     <span className="mx-1 text-muted-foreground/50">-</span>
-                    <span className="text-draw">{team.d}</span>
+                    <CountUp value={team.d} className="text-draw" />
                     <span className="mx-1 text-muted-foreground/50">-</span>
-                    <span className="text-loss">{team.l}</span>
+                    <CountUp value={team.l} className="text-loss" />
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="font-num text-3xl font-extrabold text-primary">{team.winRate}%</div>
+                  <div className="font-num text-3xl font-extrabold text-primary"><CountUp value={team.winRate} suffix="%" /></div>
                   <div className="text-[10px] text-muted-foreground">{L("승률", "Win rate")}</div>
                 </div>
               </div>
@@ -277,7 +281,7 @@ const StatisticsPage = () => {
             {team.played === 0 && <div className="surface rounded-2xl px-6 py-10 text-center text-sm text-muted-foreground">{season === "custom" ? L("자체전은 팀 전적에 포함되지 않아요.", "Intrasquad games don't count for the club record.") : empty}</div>}
           </>
         )}
-      </div>
+      </SlideSwitch>
     </div>
   );
 };

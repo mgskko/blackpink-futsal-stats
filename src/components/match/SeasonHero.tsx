@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { CalendarClock, MapPin, Users } from "lucide-react";
 import LazyBall3D from "@/components/fx/LazyBall3D";
 import Tilt3D from "@/components/fx/Tilt3D";
+import CountUp from "@/components/fx/CountUp";
 import { parseLocalDate } from "@/lib/utils";
 
 export type ResultKind = "win" | "draw" | "loss";
@@ -92,7 +93,7 @@ export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
             )}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-num text-2xl font-extrabold leading-none tracking-tight">{winRate}<span className="text-sm">%</span></span>
+            <span className="font-num text-2xl font-extrabold leading-none tracking-tight"><CountUp value={winRate} duration={1.1} /><span className="text-sm">%</span></span>
             <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{L("승률", "Win")}</span>
           </div>
         </div>
@@ -100,17 +101,17 @@ export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
         <div className="min-w-0 flex-1" style={{ transform: "translateZ(16px)" }}>
           <div className="eyebrow">{L("클럽 전적", "Club record")}</div>
           <div className="mt-1 flex items-baseline gap-2 font-num">
-            <span className="text-3xl font-extrabold tracking-tight">{record.played}</span>
+            <CountUp value={record.played} className="text-3xl font-extrabold tracking-tight" />
             <span className="text-xs font-semibold text-muted-foreground">{L("경기", "played")}</span>
           </div>
           <div className="mt-1.5 flex items-center gap-2 whitespace-nowrap font-num text-[13px] font-bold">
-            <span className="text-win">{record.win}{L("승", "W")}</span>
-            <span className="text-draw">{record.draw}{L("무", "D")}</span>
-            <span className="text-loss">{record.loss}{L("패", "L")}</span>
+            <span className="text-win"><CountUp value={record.win} />{L("승", "W")}</span>
+            <span className="text-draw"><CountUp value={record.draw} />{L("무", "D")}</span>
+            <span className="text-loss"><CountUp value={record.loss} />{L("패", "L")}</span>
           </div>
           <div className="mt-1 truncate whitespace-nowrap font-num text-[11px] text-muted-foreground">
-            {L("득", "GF")} {record.goalsFor} · {L("실", "GA")} {record.goalsAgainst} ·{" "}
-            <span className={gd > 0 ? "text-win" : gd < 0 ? "text-loss" : ""}>{gd > 0 ? `+${gd}` : gd}</span>
+            {L("득", "GF")} <CountUp value={record.goalsFor} /> · {L("실", "GA")} <CountUp value={record.goalsAgainst} /> ·{" "}
+            <CountUp value={gd} signed className={gd > 0 ? "text-win" : gd < 0 ? "text-loss" : ""} />
           </div>
         </div>
 

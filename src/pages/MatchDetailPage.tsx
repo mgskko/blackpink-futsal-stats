@@ -1,4 +1,6 @@
 import MoreSection from "@/components/MoreSection";
+import SlideSwitch from "@/components/fx/SlideSwitch";
+import { morphName } from "@/lib/navMotion";
 import { officialMom } from "@/lib/potm";
 import { useMomVotes } from "@/hooks/useSquadTable";
 import { guestIdSet } from "@/lib/guests";
@@ -221,6 +223,7 @@ const MatchDetailPage = () => {
       />
 
       <Scoreboard
+        morph={morphName(`match-${matchId}`)}
         isEn={isEn}
         ourName={tn(mr?.ourTeam.name ?? "버니즈")}
         oppName={tn(mr?.opponentTeam.name ?? opponentTeam?.name ?? "상대팀")}
@@ -258,209 +261,211 @@ const MatchDetailPage = () => {
         />
       </div>
 
-      {/* ===== OVERVIEW ===== */}
-      {tab === "facts" && (
-        <div className="mx-4 mt-3 space-y-3">
-          {/* Player of the Match = top match rating (one per team for intrasquad) */}
-          {potm.map(x => (
-            <PlayerOfTheMatch
-              key={x.playerId}
-              player={x.player}
-              detail={ratingMap.get(x.playerId)}
-              name={pn(x.playerId)}
-              teamLabel={x.team}
-              isEn={isEn}
-              onOpen={() => navigate(`/player/${x.playerId}`)}
-            />
-          ))}
+      <SlideSwitch id={tab} index={["facts", "lineup", "stats", "h2h"].indexOf(tab)}>
+        {/* ===== OVERVIEW ===== */}
+        {tab === "facts" && (
+          <div className="mx-4 mt-3 space-y-3">
+            {/* Player of the Match = top match rating (one per team for intrasquad) */}
+            {potm.map(x => (
+              <PlayerOfTheMatch
+                key={x.playerId}
+                player={x.player}
+                detail={ratingMap.get(x.playerId)}
+                name={pn(x.playerId)}
+                teamLabel={x.team}
+                isEn={isEn}
+                onOpen={() => navigate(`/player/${x.playerId}`)}
+              />
+            ))}
 
-          {youtubeId && (
-            <section id="match-video" className="surface overflow-hidden rounded-2xl p-2">
-              <YouTubePlayer ref={ytRef} videoId={youtubeId} />
-              {matchGoalEvents.some(g => g.video_timestamp) && (
-                <p className="px-2 pb-1 pt-2 text-[11px] text-muted-foreground">{L("타임라인의 ▶ 시간을 누르면 해당 장면부터 재생돼요", "Tap ▶ times in the timeline to jump to the moment")}</p>
-              )}
-            </section>
-          )}
-
-          {(matchQuarters?.length || matchGoalEvents.length) && !isScheduled ? (
-            <MatchTimeline
-              quarters={[...(matchQuarters ?? [])].sort((a, b) => a.quarter - b.quarter)}
-              goals={match.has_detail_log ? matchGoalEvents : []}
-              isCustom={match.is_custom}
-              leftTeamId={match.is_custom ? matchTeams[0]?.id : null}
-              leftName={tn(match.is_custom ? matchTeams[0]?.name : mr?.ourTeam.name ?? "버니즈")}
-              rightName={tn(match.is_custom ? matchTeams[1]?.name : mr?.opponentTeam.name ?? opponentTeam?.name ?? "상대팀")}
-              isEn={isEn}
-              pn={pn}
-              onPlayer={id => navigate(`/player/${id}`)}
-              onSeek={youtubeId ? seekTo : undefined}
-            />
-          ) : !isScheduled ? (
-            <div className="surface rounded-2xl px-4 py-6 text-center text-xs text-muted-foreground">
-              {L("쿼터·득점 상세 기록이 없는 경기예요.", "No quarter or goal log for this match.")}
-            </div>
-          ) : null}
-
-          {/* Match info (FotMob) */}
-          <section className="surface rounded-2xl p-4">
-            <h3 className="mb-2.5 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>{L("경기 정보", "Match info")}</h3>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]">
-              {[
-                [L("날짜", "Date"), `${match.date} (${(isEn ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["일", "월", "화", "수", "목", "금", "토"])[parseLocalDate(match.date).getDay()]})`],
-                [L("구장", "Venue"), venue ? `${venue.name}${match.sub_venue ? ` ${match.sub_venue}` : ""}` : "-"],
-                [L("경기 방식", "Format"), match.match_type],
-                [L("구분", "Type"), match.is_custom ? L("자체전", "Intrasquad") : L("친선 · 리그", "Friendly / league")],
-                ...(opponentTeam?.age_category ? [[L("상대 연령대", "Opponent age"), opponentTeam.original_age_desc || opponentTeam.age_category]] : []),
-                ...(attendingPlayers.length ? [[L("참석", "Attending"), L(`${attendingPlayers.length}명`, `${attendingPlayers.length}`)]] : []),
-              ].map(([k, v]) => (
-                <div key={k as string} className="min-w-0">
-                  <dt className="text-[11px] text-muted-foreground">{k}</dt>
-                  <dd className="truncate font-semibold">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-        </div>
-      )}
-
-      {/* MOM Voting */}
-      {tab === "facts" && <div className="mx-4 mt-4"><MOMVoting matchId={matchId} /></div>}
-
-      {/* secondary: generated facts, worst vote, match talk */}
-      {tab === "facts" && (
-        <MoreSection className="mx-4 mt-4" label={L("더 보기", "More")} hint={L("경기 팩트 · 워스트 투표 · 경기 토크", "Facts · worst vote · match talk")}>
-          <div className="space-y-3 pt-3">
-          {aiComments.length > 0 && (
-              <section className="surface rounded-2xl p-4">
-                <h3 className="mb-2 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>{L("경기 팩트", "Match facts")}</h3>
-                <ul className="space-y-2">
-                  {aiComments.map((c, i) => (
-                    <li key={i} className="flex gap-2 text-[13px] leading-relaxed">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                      <span>{c}</span>
-                    </li>
-                  ))}
-                </ul>
+            {youtubeId && (
+              <section id="match-video" className="surface overflow-hidden rounded-2xl p-2">
+                <YouTubePlayer ref={ytRef} videoId={youtubeId} />
+                {matchGoalEvents.some(g => g.video_timestamp) && (
+                  <p className="px-2 pb-1 pt-2 text-[11px] text-muted-foreground">{L("타임라인의 ▶ 시간을 누르면 해당 장면부터 재생돼요", "Tap ▶ times in the timeline to jump to the moment")}</p>
+                )}
               </section>
             )}
 
-            <WorstVoting matchId={matchId} />
-            <MatchComments matchId={matchId} />
+            {(matchQuarters?.length || matchGoalEvents.length) && !isScheduled ? (
+              <MatchTimeline
+                quarters={[...(matchQuarters ?? [])].sort((a, b) => a.quarter - b.quarter)}
+                goals={match.has_detail_log ? matchGoalEvents : []}
+                isCustom={match.is_custom}
+                leftTeamId={match.is_custom ? matchTeams[0]?.id : null}
+                leftName={tn(match.is_custom ? matchTeams[0]?.name : mr?.ourTeam.name ?? "버니즈")}
+                rightName={tn(match.is_custom ? matchTeams[1]?.name : mr?.opponentTeam.name ?? opponentTeam?.name ?? "상대팀")}
+                isEn={isEn}
+                pn={pn}
+                onPlayer={id => navigate(`/player/${id}`)}
+                onSeek={youtubeId ? seekTo : undefined}
+              />
+            ) : !isScheduled ? (
+              <div className="surface rounded-2xl px-4 py-6 text-center text-xs text-muted-foreground">
+                {L("쿼터·득점 상세 기록이 없는 경기예요.", "No quarter or goal log for this match.")}
+              </div>
+            ) : null}
+
+            {/* Match info (FotMob) */}
+            <section className="surface rounded-2xl p-4">
+              <h3 className="mb-2.5 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>{L("경기 정보", "Match info")}</h3>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[13px]">
+                {[
+                  [L("날짜", "Date"), `${match.date} (${(isEn ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["일", "월", "화", "수", "목", "금", "토"])[parseLocalDate(match.date).getDay()]})`],
+                  [L("구장", "Venue"), venue ? `${venue.name}${match.sub_venue ? ` ${match.sub_venue}` : ""}` : "-"],
+                  [L("경기 방식", "Format"), match.match_type],
+                  [L("구분", "Type"), match.is_custom ? L("자체전", "Intrasquad") : L("친선 · 리그", "Friendly / league")],
+                  ...(opponentTeam?.age_category ? [[L("상대 연령대", "Opponent age"), opponentTeam.original_age_desc || opponentTeam.age_category]] : []),
+                  ...(attendingPlayers.length ? [[L("참석", "Attending"), L(`${attendingPlayers.length}명`, `${attendingPlayers.length}`)]] : []),
+                ].map(([k, v]) => (
+                  <div key={k as string} className="min-w-0">
+                    <dt className="text-[11px] text-muted-foreground">{k}</dt>
+                    <dd className="truncate font-semibold">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
           </div>
-        </MoreSection>
-      )}
+        )}
 
-      {/* Attendance */}
-      {tab === "lineup" && hasAttendanceData && (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mx-4 mt-4">
-          <h2 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground"><Users size={16} className="text-primary" /> {L("참석 현황", "Attendance")}</h2>
-          <div className="space-y-2">
-            {attendingPlayers.length > 0 && (
-              <div className="surface rounded-2xl p-3">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-win"><Check size={12} /> {L(`참석 (${attendingPlayers.length}명)`, `Attending (${attendingPlayers.length})`)}</div>
-                <div className="flex flex-wrap gap-1.5">{attendingPlayers.map(p => <span key={p.id} className="rounded-full bg-win/10 border border-win/30 px-2.5 py-0.5 text-xs text-win">{pn(p.id)}</span>)}</div>
-              </div>
-            )}
-            {absentPlayers.length > 0 && (
-              <div className="surface rounded-2xl p-3">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-loss"><X size={12} /> {L(`불참 (${absentPlayers.length}명)`, `Absent (${absentPlayers.length})`)}</div>
-                <div className="flex flex-wrap gap-1.5">{absentPlayers.map(p => <span key={p.id} className="rounded-full bg-loss/10 border border-loss/30 px-2.5 py-0.5 text-xs text-loss">{pn(p.id)}</span>)}</div>
-              </div>
-            )}
-            {undecidedPlayers.length > 0 && (
-              <div className="surface rounded-2xl p-3">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-primary"><HelpCircle size={12} /> {L(`미정 (${undecidedPlayers.length}명)`, `Undecided (${undecidedPlayers.length})`)}</div>
-                <div className="flex flex-wrap gap-1.5">{undecidedPlayers.map(p => <span key={p.id} className="rounded-full bg-primary/10 border border-primary/30 px-2.5 py-0.5 text-xs text-primary">{pn(p.id)}</span>)}</div>
-              </div>
-            )}
-          </div>
-        </motion.div>
-      )}
+        {/* MOM Voting */}
+        {tab === "facts" && <div className="mx-4 mt-4"><MOMVoting matchId={matchId} /></div>}
 
-      {/* Quarter Pitch Viewer (FotMob style) */}
-      {tab === "lineup" && matchQuarters && matchQuarters.length > 0 && (
-        <div className="mx-4 mt-4">
-          <QuarterPitchViewer
-            quarters={matchQuarters}
-            players={players}
-            goalEvents={matchGoalEvents}
-            matchTeams={matchTeams.map(t => ({ ...t, name: tn(t.name) }))}
-            courtMargins={courtMargins as any}
-            isAdmin={isAdmin}
-            matchId={matchId}
-            formatCode={match?.match_format}
-            ratings={ratingMap}
-          />
+        {/* secondary: generated facts, worst vote, match talk */}
+        {tab === "facts" && (
+          <MoreSection className="mx-4 mt-4" label={L("더 보기", "More")} hint={L("경기 팩트 · 워스트 투표 · 경기 토크", "Facts · worst vote · match talk")}>
+            <div className="space-y-3 pt-3">
+            {aiComments.length > 0 && (
+                <section className="surface rounded-2xl p-4">
+                  <h3 className="mb-2 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>{L("경기 팩트", "Match facts")}</h3>
+                  <ul className="space-y-2">
+                    {aiComments.map((c, i) => (
+                      <li key={i} className="flex gap-2 text-[13px] leading-relaxed">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                        <span>{c}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
 
-        </div>
-      )}
+              <WorstVoting matchId={matchId} />
+              <MatchComments matchId={matchId} />
+            </div>
+          </MoreSection>
+        )}
 
-      {/* Formation Builder */}
-      {tab === "lineup" && isScheduled && (
-        <div className="mx-4 mt-4">
-          <FormationBuilder matchId={matchId} players={players} roster={roster} matchTeams={matchTeams} isAdmin={isAdmin} />
-        </div>
-      )}
-
-      {/* Roster */}
-      {tab === "lineup" && (
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mx-4 mt-4">
-        <section className="surface overflow-hidden rounded-2xl">
-          <h2 className="px-4 pb-1 pt-3.5 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>
-            {L("출전 명단", "Squad")} <span className="font-num text-[13px] text-muted-foreground">{roster.length}</span>
-          </h2>
-          {matchTeams.filter((t) => t.is_ours).map((team) => {
-            const teamRoster = roster.filter((r) => r.team_id === team.id);
-            const multi = matchTeams.filter(t => t.is_ours).length > 1;
-            return (
-              <div key={team.id} className="pb-2">
-                {multi && <div className="px-4 pb-1 pt-2 text-[11px] font-bold text-muted-foreground">{tn(team.name)}</div>}
-                <div className="grid grid-cols-2 gap-x-2 px-2">
-                  {teamRoster.map((r) => {
-                    const p = players.find(x => x.id === r.player_id);
-                    return (
-                      <button key={r.id} onClick={() => navigate(`/player/${r.player_id}`)}
-                        className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-secondary active:bg-secondary">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-num text-[11px] font-black">
-                          {p?.profile_image_url ? <img src={p.profile_image_url} alt="" className="h-full w-full object-cover" loading="lazy" /> : p?.back_number ?? pn(r.player_id).charAt(0)}
-                        </span>
-                        <span className="truncate text-[13px] font-semibold">{pn(r.player_id)}</span>
-                      </button>
-                    );
-                  })}
+        {/* Attendance */}
+        {tab === "lineup" && hasAttendanceData && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 }} className="mx-4 mt-4">
+            <h2 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground"><Users size={16} className="text-primary" /> {L("참석 현황", "Attendance")}</h2>
+            <div className="space-y-2">
+              {attendingPlayers.length > 0 && (
+                <div className="surface rounded-2xl p-3">
+                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-win"><Check size={12} /> {L(`참석 (${attendingPlayers.length}명)`, `Attending (${attendingPlayers.length})`)}</div>
+                  <div className="flex flex-wrap gap-1.5">{attendingPlayers.map(p => <span key={p.id} className="rounded-full bg-win/10 border border-win/30 px-2.5 py-0.5 text-xs text-win">{pn(p.id)}</span>)}</div>
                 </div>
-              </div>
-            );
-          })}
-        </section>
-      </motion.div>
-      )}
+              )}
+              {absentPlayers.length > 0 && (
+                <div className="surface rounded-2xl p-3">
+                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-loss"><X size={12} /> {L(`불참 (${absentPlayers.length}명)`, `Absent (${absentPlayers.length})`)}</div>
+                  <div className="flex flex-wrap gap-1.5">{absentPlayers.map(p => <span key={p.id} className="rounded-full bg-loss/10 border border-loss/30 px-2.5 py-0.5 text-xs text-loss">{pn(p.id)}</span>)}</div>
+                </div>
+              )}
+              {undecidedPlayers.length > 0 && (
+                <div className="surface rounded-2xl p-3">
+                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-primary"><HelpCircle size={12} /> {L(`미정 (${undecidedPlayers.length}명)`, `Undecided (${undecidedPlayers.length})`)}</div>
+                  <div className="flex flex-wrap gap-1.5">{undecidedPlayers.map(p => <span key={p.id} className="rounded-full bg-primary/10 border border-primary/30 px-2.5 py-0.5 text-xs text-primary">{pn(p.id)}</span>)}</div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
 
-      {/* ===== PLAYER STATS ===== */}
-      {tab === "stats" && (
-        <div className="mx-4 mt-3">
-          {statRows.length > 0 ? (
-            <PlayerStatsTable rows={statRows} isEn={isEn} isAdmin={isAdmin} onOpen={id => navigate(`/player/${id}`)} onEditRating={editRating} />
-          ) : (
-            <div className="surface rounded-2xl px-4 py-8 text-center text-xs text-muted-foreground">{L("선수 기록이 아직 없어요.", "No player data yet.")}</div>
-          )}
-        </div>
-      )}
+        {/* Quarter Pitch Viewer (FotMob style) */}
+        {tab === "lineup" && matchQuarters && matchQuarters.length > 0 && (
+          <div className="mx-4 mt-4">
+            <QuarterPitchViewer
+              quarters={matchQuarters}
+              players={players}
+              goalEvents={matchGoalEvents}
+              matchTeams={matchTeams.map(t => ({ ...t, name: tn(t.name) }))}
+              courtMargins={courtMargins as any}
+              isAdmin={isAdmin}
+              matchId={matchId}
+              formatCode={match?.match_format}
+              ratings={ratingMap}
+            />
 
-      {tab === "h2h" && (
-        <div className="mx-4 mt-4">
-          <HeadToHead
-            matches={matches}
-            teams={teams}
-            results={results}
-            currentMatchId={matchId}
-            opponentName={mr?.opponentTeam.name ?? opponentTeam?.name ?? ""}
-            lang={lang}
-          />
-        </div>
-      )}
+          </div>
+        )}
+
+        {/* Formation Builder */}
+        {tab === "lineup" && isScheduled && (
+          <div className="mx-4 mt-4">
+            <FormationBuilder matchId={matchId} players={players} roster={roster} matchTeams={matchTeams} isAdmin={isAdmin} />
+          </div>
+        )}
+
+        {/* Roster */}
+        {tab === "lineup" && (
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="mx-4 mt-4">
+          <section className="surface overflow-hidden rounded-2xl">
+            <h2 className="px-4 pb-1 pt-3.5 text-[15px] font-bold" style={{ fontFamily: "inherit" }}>
+              {L("출전 명단", "Squad")} <span className="font-num text-[13px] text-muted-foreground">{roster.length}</span>
+            </h2>
+            {matchTeams.filter((t) => t.is_ours).map((team) => {
+              const teamRoster = roster.filter((r) => r.team_id === team.id);
+              const multi = matchTeams.filter(t => t.is_ours).length > 1;
+              return (
+                <div key={team.id} className="pb-2">
+                  {multi && <div className="px-4 pb-1 pt-2 text-[11px] font-bold text-muted-foreground">{tn(team.name)}</div>}
+                  <div className="grid grid-cols-2 gap-x-2 px-2">
+                    {teamRoster.map((r) => {
+                      const p = players.find(x => x.id === r.player_id);
+                      return (
+                        <button key={r.id} onClick={() => navigate(`/player/${r.player_id}`)}
+                          className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-secondary active:bg-secondary">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-num text-[11px] font-black">
+                            {p?.profile_image_url ? <img src={p.profile_image_url} alt="" className="h-full w-full object-cover" loading="lazy" /> : p?.back_number ?? pn(r.player_id).charAt(0)}
+                          </span>
+                          <span className="truncate text-[13px] font-semibold">{pn(r.player_id)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+        </motion.div>
+        )}
+
+        {/* ===== PLAYER STATS ===== */}
+        {tab === "stats" && (
+          <div className="mx-4 mt-3">
+            {statRows.length > 0 ? (
+              <PlayerStatsTable rows={statRows} isEn={isEn} isAdmin={isAdmin} onOpen={id => navigate(`/player/${id}`)} onEditRating={editRating} />
+            ) : (
+              <div className="surface rounded-2xl px-4 py-8 text-center text-xs text-muted-foreground">{L("선수 기록이 아직 없어요.", "No player data yet.")}</div>
+            )}
+          </div>
+        )}
+
+        {tab === "h2h" && (
+          <div className="mx-4 mt-4">
+            <HeadToHead
+              matches={matches}
+              teams={teams}
+              results={results}
+              currentMatchId={matchId}
+              opponentName={mr?.opponentTeam.name ?? opponentTeam?.name ?? ""}
+              lang={lang}
+            />
+          </div>
+        )}
+      </SlideSwitch>
 
       {/* Match Comments */}
 

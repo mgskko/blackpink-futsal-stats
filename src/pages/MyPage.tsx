@@ -86,7 +86,7 @@ const MyPage = () => {
     return (
       <div className="relative z-10">
         <PageHeader title={L("선수 연동", "Link Player")} subtitle={L("본인의 프로필을 선택해주세요", "Select your player profile")} />
-        <div className="px-4 space-y-2">
+        <div className="stagger px-4 space-y-2">
           <p className="text-xs text-muted-foreground mb-3">{L("현재 활동 선수", "Active players")}</p>
           {activePlayers.map(p => (
             <button

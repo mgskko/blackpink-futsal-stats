@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight, ChevronRight, Flame, TrendingUp, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import GlassSegmented from "@/components/GlassSegmented";
+import { morphPlayer } from "@/lib/navMotion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getPlayerName } from "@/hooks/useFutsalData";
 import type { Player, Match, Roster, GoalEvent } from "@/hooks/useFutsalData";
@@ -69,15 +70,15 @@ export default function RecentFormBoard({ players, matches, rosters, goalEvents 
             : L("아직 이 순위에 해당하는 기록이 없습니다.", "No qualifying records yet.")}</p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="stagger space-y-2">
           {ranking.map((entry, index) => {
             const name = getPlayerName(players, entry.player.id, lang);
             return (
-              <Button key={entry.player.id} variant="ghost" onClick={() => navigate(`/player/${entry.player.id}`)}
+              <Button key={entry.player.id} variant="ghost" onClick={e => { morphPlayer(e.currentTarget, entry.player.id); navigate(`/player/${entry.player.id}`); }}
                 aria-label={L(`${name} 선수 프로필`, `${name} player profile`)}
                 className={`h-auto w-full justify-start gap-3 whitespace-normal rounded-lg border px-3 py-3 text-left ${index === 0 ? "border-primary/30 bg-primary/5" : "border-border bg-card/40"}`}>
                 <span className={`w-3 shrink-0 text-xs font-bold tabular-nums ${index === 0 ? "text-primary" : "text-muted-foreground"}`}>{index + 1}</span>
-                <Avatar className="h-9 w-9 border border-border">
+                <Avatar data-avatar className="h-9 w-9 border border-border">
                   <AvatarImage src={entry.player.profile_image_url ?? undefined} alt={name} className="object-cover" />
                   <AvatarFallback className="text-xs text-muted-foreground">{entry.player.back_number ?? name.slice(0, 1)}</AvatarFallback>
                 </Avatar>

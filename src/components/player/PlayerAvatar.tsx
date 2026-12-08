@@ -4,7 +4,7 @@ import type { Player } from "@/hooks/useFutsalData";
 export default function PlayerAvatar({ player, size = 40, ring = false }: { player: Pick<Player, "name" | "profile_image_url" | "back_number">; size?: number; ring?: boolean }) {
   const n = player.back_number;
   return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
+    <div data-avatar className="relative shrink-0" style={{ width: size, height: size }}>
       <div className={`h-full w-full overflow-hidden rounded-full bg-gradient-to-b from-secondary to-muted ${ring ? "ring-2 ring-primary/60" : "ring-1 ring-white/10"}`}>
         {player.profile_image_url ? (
           <img src={player.profile_image_url} alt={player.name} loading="lazy" className="h-full w-full object-cover" />

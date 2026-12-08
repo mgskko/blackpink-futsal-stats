@@ -188,7 +188,7 @@ const MatchesPage = () => {
               {sec.label}
               <span className="font-num text-[10px] font-semibold">{sec.items.length}{isEn ? "" : "경기"}</span>
             </h2>
-            <div className="surface divide-y divide-border overflow-hidden rounded-2xl">
+            <div className="stagger surface divide-y divide-border overflow-hidden rounded-2xl">
               {sec.items.map(({ match, mr, sides, status, venue }) => (
                 <MatchCard
                   key={match.id}
@@ -207,6 +207,7 @@ const MatchesPage = () => {
                   status={status}
                   statusLabel={statusLabel(status)}
                   attending={attendanceCounts[match.id]}
+                  morphId={`match-${match.id}`}
                   onClick={() => navigate(`/match/${match.id}`)}
                 />
               ))}

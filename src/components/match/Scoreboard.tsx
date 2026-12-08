@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { CalendarDays, MapPin } from "lucide-react";
 import burneesLogo from "@/assets/burnees-logo.png";
 import Tilt3D, { Float3D } from "@/components/fx/Tilt3D";
+import CountUp from "@/components/fx/CountUp";
 
 interface Props {
   ourName: string;
@@ -21,6 +22,8 @@ interface Props {
   /** "Name 1Q, 3Q" lines shown under each side */
   ourScorers?: string[];
   oppScorers?: string[];
+  /** shared-element name from the tapped match row */
+  morph?: string;
 }
 
 const crest = (name: string) => {
@@ -40,7 +43,7 @@ export default function Scoreboard(p: Props) {
   const glow = tone === "win" ? "hsl(var(--win))" : tone === "loss" ? "hsl(var(--loss))" : tone === "draw" ? "hsl(var(--draw))" : "hsl(var(--primary))";
 
   return (
-    <Tilt3D max={7} wrapperClassName="mx-4 mt-4" className="surface overflow-hidden rounded-3xl">
+    <Tilt3D max={7} morph={p.morph} wrapperClassName="mx-4 mt-4" className="surface overflow-hidden rounded-3xl">
       <div className="relative px-5 pb-5 pt-6" style={{ transformStyle: "preserve-3d" }}>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
           {/* our crest */}
@@ -62,9 +65,9 @@ export default function Scoreboard(p: Props) {
                 transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 }}
                 className="flex items-center gap-2 font-num text-[52px] font-black leading-none tracking-tighter"
               >
-                <span className={p.result === "패" ? "text-foreground/45" : "text-foreground"}>{p.scoreFor ?? "-"}</span>
+                <span className={p.result === "패" ? "text-foreground/45" : "text-foreground"}>{p.scoreFor == null ? "-" : <CountUp value={p.scoreFor} duration={0.8} />}</span>
                 <span className="pb-2 text-2xl text-muted-foreground/50">:</span>
-                <span className={p.result === "승" ? "text-foreground/45" : "text-foreground"}>{p.scoreAgainst ?? "-"}</span>
+                <span className={p.result === "승" ? "text-foreground/45" : "text-foreground"}>{p.scoreAgainst == null ? "-" : <CountUp value={p.scoreAgainst} duration={0.8} />}</span>
               </motion.div>
             )}
             {p.resultLabel ? (

@@ -1,4 +1,6 @@
 import { isGuestPlayer } from "@/lib/guests";
+import Burst from "@/components/fx/Burst";
+import { haptic } from "@/lib/haptics";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -20,6 +22,7 @@ const MOMVoting = ({ matchId }: MOMVotingProps) => {
   const queryClient = useQueryClient();
   const [selectedPlayer, setSelectedPlayer] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [celebrate, setCelebrate] = useState(0);
   const { i18n } = useTranslation();
   const lang = i18n.language ?? "ko";
   const isEn = lang.startsWith("en");
@@ -48,6 +51,7 @@ const MOMVoting = ({ matchId }: MOMVotingProps) => {
 
   const handleVote = async () => {
     if (!selectedPlayer || !user) return;
+    haptic("success");
     setSaving(true);
     try {
       if (myVote) {
@@ -58,6 +62,7 @@ const MOMVoting = ({ matchId }: MOMVotingProps) => {
       queryClient.invalidateQueries({ queryKey: ["mom_votes", matchId] });
       queryClient.invalidateQueries({ queryKey: ["mom_votes_all"] });
       toast({ title: L("MOM 투표 완료! ⭐", "MOM vote submitted! ⭐") });
+      setCelebrate(c => c + 1);
     } catch (err: any) {
       toast({ title: L("오류", "Error"), description: err.message, variant: "destructive" });
     } finally {
@@ -68,7 +73,8 @@ const MOMVoting = ({ matchId }: MOMVotingProps) => {
   if (!user) return null;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-primary/30 bg-card p-4">
+    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="relative rounded-xl border border-primary/30 bg-card p-4">
+      {celebrate > 0 && <Burst fire={celebrate} count={26} spread={150} />}
       <h3 className="mb-3 flex items-center gap-2 text-[15px] font-bold text-foreground">
         <Star size={18} /> {L("MOM 투표", "MOM Vote")} <span className="text-xs text-muted-foreground font-normal ml-auto">{totalVotes}{L("표", " votes")}</span>
       </h3>

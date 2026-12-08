@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import Burst from "@/components/fx/Burst";
 import { RotateCw } from "lucide-react";
 import type { Player } from "@/hooks/useFutsalData";
 import { groupLabel, type MatchRatingDetail } from "@/lib/matchRating";
@@ -14,6 +15,8 @@ export default function PlayerOfTheMatch({ player, detail, name, teamLabel, isEn
   const L = (ko: string, en: string) => (isEn ? en : ko);
   const [flipped, setFlipped] = useState(false);
   const reduce = useReducedMotion();
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { once: true, margin: "0px 0px -40px 0px" });
   const parts = detail
     ? [
         { k: L("공격", "Attack"), v: detail.attack },
@@ -26,7 +29,8 @@ export default function PlayerOfTheMatch({ player, detail, name, teamLabel, isEn
 
   const face = "absolute inset-0 overflow-hidden rounded-2xl [backface-visibility:hidden]";
   return (
-    <div style={{ perspective: 1000 }} className="h-[108px]">
+    <div ref={box} style={{ perspective: 1000 }} className="relative h-[108px]">
+      {seen && <Burst fire="potm" count={18} spread={110} />}
       <motion.div
         className="relative h-full w-full"
         style={{ transformStyle: "preserve-3d" }}
@@ -34,10 +38,17 @@ export default function PlayerOfTheMatch({ player, detail, name, teamLabel, isEn
         transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 160, damping: 18 }}
       >
         {/* front */}
-        <button onClick={() => setFlipped(true)} className={`${face} surface flex items-center gap-3 p-4 text-left`} aria-label={L("평점 구성 보기", "Show rating breakdown")}>
+        <button onClick={() => setFlipped(true)} className={`${face} surface shine flex items-center gap-3 p-4 text-left`} aria-label={L("평점 구성 보기", "Show rating breakdown")}>
           <div className="relative">
             <PlayerAvatar player={player} size={56} ring />
-            <span className="absolute -bottom-1 -right-1 text-lg">👑</span>
+            <motion.span
+              className="absolute -bottom-1 -right-1 text-lg"
+              initial={false}
+              animate={seen ? { rotate: [0, -18, 14, -8, 0], scale: [1, 1.35, 1.1, 1.2, 1], y: [0, -6, 0, -2, 0] } : {}}
+              transition={{ duration: 0.9, delay: 0.25, ease: "easeOut" }}
+            >
+              👑
+            </motion.span>
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-[10px] font-black uppercase tracking-[0.14em] text-primary">

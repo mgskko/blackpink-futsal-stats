@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/useAuth";
+import { haptic } from "@/lib/haptics";
 
 interface Tab {
   path: string;
@@ -71,7 +72,7 @@ const BottomNav = () => {
       <motion.div
         layout
         transition={{ type: "spring", stiffness: 420, damping: 36 }}
-        className="liquid-glass lg-refract pointer-events-auto flex items-center rounded-full p-1"
+        className="vt-tabbar liquid-glass lg-refract pointer-events-auto flex items-center rounded-full p-1"
         style={{ width: mini ? "auto" : "100%" }}
         onClick={() => mini && setMini(false)}
       >
@@ -82,7 +83,13 @@ const BottomNav = () => {
             <motion.button
               layout
               key={tab.path}
-              onClick={e => { if (mini) { e.stopPropagation(); setMini(false); } navigate(tab.path); }}
+              onClick={e => {
+                if (mini) { e.stopPropagation(); setMini(false); }
+                haptic();
+                // iOS: tapping the tab you're on scrolls it back to the top
+                if (location.pathname === tab.path) window.scrollTo({ top: 0, behavior: "smooth" });
+                else navigate(tab.path);
+              }}
               aria-label={tab.label}
               aria-current={active ? "page" : undefined}
               whileTap={{ scale: 0.92 }}
@@ -98,7 +105,15 @@ const BottomNav = () => {
                   transition={{ type: "spring", stiffness: 420, damping: 34 }}
                 />
               )}
-              <Icon size={mini ? 20 : 21} strokeWidth={active ? 2.3 : 1.8} className="relative z-10" />
+              {/* SF Symbols-style bounce when a tab becomes selected */}
+              <motion.span
+                className="relative z-10 flex"
+                initial={false}
+                animate={active ? { scale: [1, 0.78, 1.18, 0.96, 1], y: [0, 1, -3, 0, 0] } : { scale: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+              >
+                <Icon size={mini ? 20 : 21} strokeWidth={active ? 2.3 : 1.8} />
+              </motion.span>
               {!mini && <span className={`relative z-10 text-[10px] tracking-tight ${active ? "font-bold" : "font-medium"}`}>{tab.label}</span>}
             </motion.button>
           );
