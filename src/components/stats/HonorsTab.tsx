@@ -3,6 +3,7 @@ import type { RatingGroup } from "@/lib/matchRating";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import CountUp from "@/components/fx/CountUp";
 import type { GoalEvent, Match, MatchQuarter, Player, Result, Roster, Team } from "@/hooks/useFutsalData";
 import { computeBallonDor, computeSeasonTitles, type TitleKind } from "@/lib/awards";
 import { computePOTMMonths, winnersOf } from "@/lib/potm";
@@ -121,7 +122,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
         <Section title={L(`${cur.year} 발롱도르 레이스`, `${cur.year} Ballon d'Or race`)} sub={L(`${cur.matches}경기 기준 · 평점 · 포지션별 공격포인트·마진·무실점 · MOM · 이달의 선수`, `${cur.matches} matches · rating, position-weighted G/A, margin, clean quarters, awards`)}>
           {top[0] && (
             <Tilt3D max={8} wrapperClassName="px-3" className="rounded-2xl">
-              <div role="button" tabIndex={0} onClick={() => setSheet({ kind: "ballon", year: cur.year })} onKeyDown={e => e.key === "Enter" && setSheet({ kind: "ballon", year: cur.year })} className="relative cursor-pointer overflow-hidden rounded-2xl bg-accent p-4 ring-1 ring-primary/20">
+              <div role="button" tabIndex={0} onClick={() => setSheet({ kind: "ballon", year: cur.year })} onKeyDown={e => e.key === "Enter" && setSheet({ kind: "ballon", year: cur.year })} className="shine relative cursor-pointer overflow-hidden rounded-2xl bg-accent p-4 ring-1 ring-primary/20">
                 <div className="text-[10px] font-black uppercase tracking-[0.16em] text-primary">{L("현재 1위", "Leader")}</div>
                 <div className="mt-1 flex items-center gap-3">
                   {byId.get(top[0].playerId) && <PlayerAvatar player={byId.get(top[0].playerId)!} size={56} ring />}
@@ -132,7 +133,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-num text-2xl font-black text-primary">{top[0].score.toFixed(1)}</div>
+                    <div className="font-num text-2xl font-black text-primary"><CountUp value={top[0].score} decimals={1} /></div>
                     {top[0].rating > 0 && <RatingBadge value={top[0].rating} size="sm" />}
                   </div>
                 </div>
@@ -160,7 +161,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
           {past.length > 0 && (
             <div className="mt-1 border-t border-border px-4 py-3">
               <div className="mb-2 text-[11px] font-bold text-muted-foreground">{L("역대 발롱도르", "Past winners")}</div>
-              <div className="space-y-2">
+              <div className="stagger space-y-2">
                 {past.map(s => (
                   <button key={s.year} onClick={() => setSheet({ kind: "ballon", year: s.year })} className="flex w-full items-center gap-3 rounded-xl py-1 text-left transition-colors hover:bg-secondary">
                     <span className="w-10 font-num text-[13px] font-extrabold text-primary">{s.year}</span>
@@ -180,7 +181,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
 
       {data.potm.length > 0 && (
         <Section title={L("이달의 선수", "Player of the Month")} sub={L("월 2경기 이상 · 절반 이상 출전 · 달을 누르면 전체 순위", "Months with 2+ matches · played at least half · tap a month for the full table")}>
-          <div className="divide-y divide-border">
+          <div className="stagger divide-y divide-border">
             {(allPotm ? data.potm : data.potm.slice(0, 6)).map((w, i) => (
               <div key={w.prefix} onClick={() => setSheet({ kind: "potm", prefix: w.prefix })} className="flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors hover:bg-secondary">
                 <div className={`flex w-12 shrink-0 flex-col items-center rounded-lg py-1 ${i === 0 ? "bg-primary/15 text-primary" : "bg-secondary/60"}`}>

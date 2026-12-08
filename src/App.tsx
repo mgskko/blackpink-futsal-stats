@@ -1,9 +1,10 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/hooks/useAuth";
 import BottomNav from "@/components/BottomNav";
@@ -12,24 +13,49 @@ import AppErrorBoundary from "@/components/AppErrorBoundary";
 import RouteLoader from "@/components/RouteLoader";
 import FetchBar from "@/components/loading/FetchBar";
 import LiquidGlassDefs from "@/components/fx/LiquidGlassDefs";
-import ScrollToTop from "@/components/ScrollToTop";
+import PageStage from "@/components/fx/PageStage";
 import MatchesPage from "@/pages/MatchesPage";
 
-// Home is eager (first paint); every other page is its own chunk.
-const MatchDetailPage = lazy(() => import("@/pages/MatchDetailPage"));
-const PlayersPage = lazy(() => import("@/pages/PlayersPage"));
-const PlayerDetailPage = lazy(() => import("@/pages/PlayerDetailPage"));
-const StatisticsPage = lazy(() => import("@/pages/StatisticsPage"));
-const ComparisonPage = lazy(() => import("@/pages/ComparisonPage"));
-const TacticsPage = lazy(() => import("@/pages/TacticsPage"));
-const ClubhousePage = lazy(() => import("@/pages/ClubhousePage"));
-const ClubPage = lazy(() => import("@/pages/ClubPage"));
-const TreasuryPage = lazy(() => import("@/pages/TreasuryPage"));
-const MyPage = lazy(() => import("@/pages/MyPage"));
-const AdminPage = lazy(() => import("@/pages/AdminPage"));
-const AdminMatchScreen = lazy(() => import("@/pages/AdminMatchPage").then(m => ({ default: m.AdminMatchScreen })));
-const AdminNewMatchScreen = lazy(() => import("@/pages/AdminMatchPage").then(m => ({ default: m.AdminNewMatchScreen })));
-const NotFound = lazy(() => import("@/pages/NotFound"));
+// Home is eager (first paint); every other page is its own chunk, prefetched when the phone is idle
+// so drill-down transitions never land on a loader.
+const pages = {
+  matchDetail: () => import("@/pages/MatchDetailPage"),
+  players: () => import("@/pages/PlayersPage"),
+  playerDetail: () => import("@/pages/PlayerDetailPage"),
+  stats: () => import("@/pages/StatisticsPage"),
+  compare: () => import("@/pages/ComparisonPage"),
+  tactics: () => import("@/pages/TacticsPage"),
+  clubhouse: () => import("@/pages/ClubhousePage"),
+  club: () => import("@/pages/ClubPage"),
+  treasury: () => import("@/pages/TreasuryPage"),
+  my: () => import("@/pages/MyPage"),
+  admin: () => import("@/pages/AdminPage"),
+  adminMatch: () => import("@/pages/AdminMatchPage"),
+  notFound: () => import("@/pages/NotFound"),
+};
+const MatchDetailPage = lazy(pages.matchDetail);
+const PlayersPage = lazy(pages.players);
+const PlayerDetailPage = lazy(pages.playerDetail);
+const StatisticsPage = lazy(pages.stats);
+const ComparisonPage = lazy(pages.compare);
+const TacticsPage = lazy(pages.tactics);
+const ClubhousePage = lazy(pages.clubhouse);
+const ClubPage = lazy(pages.club);
+const TreasuryPage = lazy(pages.treasury);
+const MyPage = lazy(pages.my);
+const AdminPage = lazy(pages.admin);
+const AdminMatchScreen = lazy(() => pages.adminMatch().then(m => ({ default: m.AdminMatchScreen })));
+const AdminNewMatchScreen = lazy(() => pages.adminMatch().then(m => ({ default: m.AdminNewMatchScreen })));
+const NotFound = lazy(pages.notFound);
+
+function usePrefetchPages() {
+  useEffect(() => {
+    const run = () => Object.values(pages).forEach(load => void load().catch(() => {}));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 4000 });
+    else window.setTimeout(run, 2500);
+  }, []);
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,53 +70,58 @@ const queryClient = new QueryClient({
 });
 
 function AppRoutes() {
-  const location = useLocation();
+  usePrefetchPages();
   return (
-    <AppErrorBoundary resetKey={location.pathname}>
-      <Suspense fallback={<RouteLoader />}>
-        <Routes location={location}>
-          <Route path="/" element={<MatchesPage />} />
-          <Route path="/match/:id" element={<MatchDetailPage />} />
-          <Route path="/players" element={<PlayersPage />} />
-          <Route path="/player/:id" element={<PlayerDetailPage />} />
-          <Route path="/stats" element={<StatisticsPage />} />
-          <Route path="/compare" element={<ComparisonPage />} />
-          <Route path="/tactics" element={<TacticsPage />} />
-          <Route path="/club" element={<ClubPage />} />
-          <Route path="/guide" element={<ClubhousePage />} />
-          <Route path="/clubhouse" element={<Navigate to="/guide" replace />} />
-          <Route path="/treasury" element={<TreasuryPage />} />
-          <Route path="/my" element={<MyPage />} />
-          <Route path="/admin" element={<AdminPage />} />
-          <Route path="/admin/new" element={<AdminNewMatchScreen />} />
-          <Route path="/admin/match/:id" element={<AdminMatchScreen />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
-    </AppErrorBoundary>
+    <PageStage
+      render={location => (
+        <AppErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={<RouteLoader />}>
+            <Routes location={location}>
+              <Route path="/" element={<MatchesPage />} />
+              <Route path="/match/:id" element={<MatchDetailPage />} />
+              <Route path="/players" element={<PlayersPage />} />
+              <Route path="/player/:id" element={<PlayerDetailPage />} />
+              <Route path="/stats" element={<StatisticsPage />} />
+              <Route path="/compare" element={<ComparisonPage />} />
+              <Route path="/tactics" element={<TacticsPage />} />
+              <Route path="/club" element={<ClubPage />} />
+              <Route path="/guide" element={<ClubhousePage />} />
+              <Route path="/clubhouse" element={<Navigate to="/guide" replace />} />
+              <Route path="/treasury" element={<TreasuryPage />} />
+              <Route path="/my" element={<MyPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/admin/new" element={<AdminNewMatchScreen />} />
+              <Route path="/admin/match/:id" element={<AdminMatchScreen />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </AppErrorBoundary>
+      )}
+    />
   );
 }
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="bunnies-theme-v2">
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <LiquidGlassDefs />
-          <Sonner />
-          <BrowserRouter>
-            <ScrollToTop />
-            <FetchBar />
-            <div className="relative mx-auto min-h-screen max-w-lg overflow-x-clip bg-background safe-bottom">
-              <AppRoutes />
-              <BottomNav />
-              <PWAInstallPrompt />
-            </div>
-          </BrowserRouter>
-        </TooltipProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="bunnies-theme-v2">
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <LiquidGlassDefs />
+            <Sonner />
+            <BrowserRouter>
+              <FetchBar />
+              <div className="relative mx-auto min-h-screen max-w-lg overflow-x-clip bg-background safe-bottom">
+                <AppRoutes />
+                <BottomNav />
+                <PWAInstallPrompt />
+              </div>
+            </BrowserRouter>
+          </TooltipProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </MotionConfig>
   </QueryClientProvider>
 );
 

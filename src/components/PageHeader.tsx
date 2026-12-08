@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { RotateCw } from "lucide-react";
 import burneesLogo from "@/assets/burnees-logo.png";
 import LanguageToggle from "@/components/LanguageToggle";
+import { haptic } from "@/lib/haptics";
 import ThemeToggle from "@/components/ThemeToggle";
 
 interface PageHeaderProps {
@@ -73,7 +74,7 @@ const PageHeader = ({ title, subtitle, rightSlot }: PageHeaderProps) => {
       if (go) {
         setRefreshing(true);
         animate(pull, 56, { type: "spring", stiffness: 400, damping: 30 });
-        if (navigator.vibrate) navigator.vibrate(8);
+        haptic("medium");
         await qc.refetchQueries({ type: "active" }).catch(() => {});
         setRefreshing(false);
       }

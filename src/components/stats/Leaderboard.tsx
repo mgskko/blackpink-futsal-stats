@@ -7,6 +7,8 @@ import RatingBadge from "@/components/player/RatingBadge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import Tilt3D from "@/components/fx/Tilt3D";
 import Reveal3D from "@/components/fx/Reveal3D";
+import CountUp from "@/components/fx/CountUp";
+import { morphPlayer } from "@/lib/navMotion";
 
 export interface LeaderRow {
   player: Player;
@@ -38,7 +40,7 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
     rating ? (
       <RatingBadge value={r.value} size={big ? "lg" : "md"} />
     ) : (
-      <span className={`font-num font-extrabold tabular-nums ${big ? "text-[28px] leading-none text-primary" : "text-base"}`}>{fmt(r.value, decimals, suffix)}</span>
+      <span className={`font-num font-extrabold tabular-nums ${big ? "text-[28px] leading-none text-primary" : "text-base"}`}>{big ? <CountUp value={r.value} decimals={decimals} suffix={suffix} /> : fmt(r.value, decimals, suffix)}</span>
     );
 
   return (
@@ -50,7 +52,7 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
       ) : (
         <>
           <Tilt3D max={8}>
-          <button onClick={() => navigate(`/player/${first.player.id}`)} className="flex w-full items-center gap-3 px-4 py-3 text-left">
+          <button onClick={e => { morphPlayer(e.currentTarget, first.player.id); navigate(`/player/${first.player.id}`); }} className="flex w-full items-center gap-3 px-4 py-3 text-left">
             <div className="relative">
               <PlayerAvatar player={first.player} size={52} ring />
               <span className="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full gradient-pink text-[10px] font-black text-primary-foreground">1</span>
@@ -62,9 +64,9 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
             <Value r={first} big />
           </button>
           </Tilt3D>
-          <div className="divide-y divide-border border-t border-border">
+          <div className="stagger divide-y divide-border border-t border-border">
             {rest.slice(0, 2).map((r, i) => (
-              <button key={r.player.id} onClick={() => navigate(`/player/${r.player.id}`)} className="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-secondary">
+              <button key={r.player.id} onClick={e => { morphPlayer(e.currentTarget, r.player.id); navigate(`/player/${r.player.id}`); }} className="flex w-full items-center gap-3 px-4 py-2 text-left hover:bg-secondary">
                 <span className="w-4 text-center font-num text-xs font-bold text-muted-foreground">{i + 2}</span>
                 <PlayerAvatar player={r.player} size={28} />
                 <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{r.name}</span>
@@ -81,7 +83,7 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
       )}
 
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="mx-auto max-h-[85dvh] max-w-lg overflow-y-auto rounded-t-3xl">
+        <SheetContent side="bottom" aria-describedby={undefined} className="mx-auto max-h-[85dvh] max-w-lg overflow-y-auto rounded-t-3xl">
           <SheetHeader>
             <SheetTitle className="text-left">{title}</SheetTitle>
           </SheetHeader>

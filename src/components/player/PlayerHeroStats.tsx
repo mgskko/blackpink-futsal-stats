@@ -1,5 +1,6 @@
 import { ratingTone } from "@/lib/matchRating";
 import { motion } from "framer-motion";
+import CountUp from "@/components/fx/CountUp";
 
 interface Props {
   isEn: boolean;
@@ -24,11 +25,11 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
     { label: L("도움", "Assists"), value: assists },
   ];
   const sub = [
-    { label: L("공격포인트", "G+A"), value: goals + assists },
-    { label: L("경기당 골", "Goals / match"), value: goalsPerGame },
-    { label: L("승률", "Win rate"), value: `${winRate}%` },
-    { label: "+/-", value: margin === null || margin === undefined ? "-" : margin > 0 ? `+${margin}` : `${margin}` },
-    { label: "PPQ", value: ppq === null || ppq === undefined ? "-" : ppq.toFixed(2) },
+    { label: L("공격포인트", "G+A"), value: <CountUp value={goals + assists} /> },
+    { label: L("경기당 골", "Goals / match"), value: Number.isFinite(parseFloat(goalsPerGame)) ? <CountUp value={parseFloat(goalsPerGame)} decimals={2} /> : goalsPerGame },
+    { label: L("승률", "Win rate"), value: <CountUp value={winRate} suffix="%" /> },
+    { label: "+/-", value: margin === null || margin === undefined ? "-" : <CountUp value={margin} signed /> },
+    { label: "PPQ", value: ppq === null || ppq === undefined ? "-" : <CountUp value={ppq} decimals={2} /> },
   ];
 
   return (
@@ -39,7 +40,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
           {L("시즌 퍼포먼스", "Performance summary")}
         </span>
         <span className={`rounded-xl px-2.5 py-1 font-num text-lg font-extrabold leading-none ring-1 ${ratingColor}`}>
-          {rating.toFixed(2)}
+          <CountUp value={rating} decimals={2} />
           <span className="ml-1 align-middle text-[10px] font-bold uppercase tracking-wider opacity-70">
             {L("평점", "Rating")}
           </span>
@@ -49,7 +50,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
       <div className="grid grid-cols-3 divide-x divide-border">
         {main.map(s => (
           <div key={s.label} className="px-2 py-4 text-center">
-            <div className="font-num text-[32px] font-black leading-none tracking-tight text-primary">{s.value}</div>
+            <div className="font-num text-[32px] font-black leading-none tracking-tight text-primary"><CountUp value={s.value} /></div>
             <div className="mt-1.5 text-[10px] font-semibold text-muted-foreground">{s.label}</div>
           </div>
         ))}

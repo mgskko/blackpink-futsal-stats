@@ -53,7 +53,7 @@ function Section({ emoji, title, desc, children, tone = "default" }: { emoji: st
         </h3>
         <p className="mt-0.5 text-[11px] text-muted-foreground">{desc}</p>
       </div>
-      <div className="divide-y divide-border">{children}</div>
+      <div className="stagger divide-y divide-border">{children}</div>
     </section>
   );
 }

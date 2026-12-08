@@ -1,4 +1,5 @@
 import { isGuestPlayer } from "@/lib/guests";
+import { morphPlayer } from "@/lib/navMotion";
 import { ListSkeleton } from "@/components/loading/Skeletons";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -173,7 +174,7 @@ const PlayersPage = () => {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: Math.min(i, 8) * 0.02 }}
-                    onClick={() => navigate(`/player/${r.player.id}`)}
+                    onClick={e => { morphPlayer(e.currentTarget, r.player.id); navigate(`/player/${r.player.id}`); }}
                     className="press-3d flex w-full items-center gap-3 px-3.5 py-2.5 text-left hover:bg-secondary active:bg-secondary"
                   >
                     <PlayerAvatar player={r.player} size={42} />

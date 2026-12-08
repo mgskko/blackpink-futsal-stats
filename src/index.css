@@ -378,10 +378,78 @@
     .gradient-pink, .gradient-pink-dark { background: hsl(var(--primary)); }
   }
 
+  /* list rows rise in one after another the first time they mount (iOS list insert feel) */
+  @media (prefers-reduced-motion: no-preference) {
+    .stagger > * { animation: rise-in 0.46s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+    .stagger > *:nth-child(2) { animation-delay: 35ms; }
+    .stagger > *:nth-child(3) { animation-delay: 70ms; }
+    .stagger > *:nth-child(4) { animation-delay: 105ms; }
+    .stagger > *:nth-child(5) { animation-delay: 140ms; }
+    .stagger > *:nth-child(6) { animation-delay: 175ms; }
+    .stagger > *:nth-child(7) { animation-delay: 210ms; }
+    .stagger > *:nth-child(8) { animation-delay: 245ms; }
+    .stagger > *:nth-child(n + 9) { animation-delay: 280ms; }
+  }
+
+  /* award cards: a glint sweeps across every few seconds */
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, var(--shine, rgba(255, 255, 255, 0.6)) 50%, transparent 62%);
+    transform: translateX(-130%);
+    animation: shine 4.2s cubic-bezier(0.4, 0, 0.2, 1) 0.9s infinite;
+  }
+  .dark .shine::after { --shine: rgba(255, 255, 255, 0.16); }
+
   /* Semantic match result colors */
   .text-win { color: hsl(var(--win)); }
   .text-draw { color: hsl(var(--draw)); }
   .text-loss { color: hsl(var(--loss)); }
+}
+
+/* ── iPhone navigation motion (View Transitions API, Safari 18+ / Chrome 111+) ──
+   push: new page slides in from the right while the old one parallaxes left and dims
+   pop:  page slides off to the right, the previous one comes back from the left
+   tab:  quick cross-fade · swipe: our edge-swipe already moved the page, settle the one underneath
+   theme: circular reveal from the toggle (origin in --vt-x/--vt-y)                                   */
+.vt-tabbar { view-transition-name: tabbar; }
+:root[data-nav="theme"] .vt-tabbar { view-transition-name: none; }
+::view-transition-group(tabbar) { border-radius: 9999px; overflow: clip; }
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) { animation-duration: 0.44s; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  :root[data-nav]::view-transition-old(root),
+  :root[data-nav]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation-duration: 0.44s;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    animation-fill-mode: both;
+  }
+  :root[data-nav="push"]::view-transition-old(root) { animation-name: vt-push-out; }
+  :root[data-nav="push"]::view-transition-new(root) { animation-name: vt-push-in; box-shadow: -12px 0 36px rgba(0, 0, 0, 0.14); }
+  :root[data-nav="pop"]::view-transition-old(root) { animation-name: vt-pop-out; z-index: 1; box-shadow: -12px 0 36px rgba(0, 0, 0, 0.14); }
+  :root[data-nav="pop"]::view-transition-new(root) { animation-name: vt-pop-in; }
+  :root[data-nav="tab"]::view-transition-old(root) { animation: vt-fade-out 0.16s ease-out both; }
+  :root[data-nav="tab"]::view-transition-new(root) { animation: vt-tab-in 0.3s cubic-bezier(0.32, 0.72, 0, 1) both; }
+  :root[data-nav="swipe"]::view-transition-old(root) { animation: vt-fade-out 0.2s ease-out both; }
+  :root[data-nav="swipe"]::view-transition-new(root) { animation: vt-under-in 0.36s cubic-bezier(0.32, 0.72, 0, 1) both; }
+  :root[data-nav="theme"]::view-transition-old(root) { animation: none; }
+  :root[data-nav="theme"]::view-transition-new(root) { animation: vt-reveal 0.6s cubic-bezier(0.32, 0.72, 0, 1) both; }
+}
+@keyframes shine { 0%, 58% { transform: translateX(-130%); } 88%, 100% { transform: translateX(130%); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes vt-push-out { to { transform: translateX(-30%); filter: brightness(0.92); } }
+@keyframes vt-push-in { from { transform: translateX(100%); } }
+@keyframes vt-pop-out { to { transform: translateX(100%); } }
+@keyframes vt-pop-in { from { transform: translateX(-30%); filter: brightness(0.92); } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-tab-in { from { opacity: 0; transform: scale(0.985); } }
+@keyframes vt-under-in { from { opacity: 0.5; transform: translateX(-8%) scale(0.97); } }
+@keyframes vt-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 0)); }
 }
 
 /* Respect reduced-motion: kill decorative loops, keep layout transitions instant */

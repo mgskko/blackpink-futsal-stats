@@ -12,6 +12,8 @@ interface Props {
   max?: number;
   /** show holographic foil sheen that follows the pointer */
   holo?: boolean;
+  /** view-transition-name for a shared-element morph into / out of this card */
+  morph?: string;
 }
 
 /**
@@ -19,7 +21,7 @@ interface Props {
  * casts a moving specular / holographic highlight. Children can use
  * `style={{ transform: "translateZ(40px)" }}` to float above the card.
  */
-export default function Tilt3D({ children, className, wrapperClassName, max = 10, holo = true }: Props) {
+export default function Tilt3D({ children, className, wrapperClassName, max = 10, holo = true, morph }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const px = useMotionValue(0.5);
@@ -49,7 +51,7 @@ export default function Tilt3D({ children, className, wrapperClassName, max = 10
   };
 
   return (
-    <div style={{ perspective: 1000 }} className={wrapperClassName}>
+    <div style={{ perspective: 1000, viewTransitionName: morph }} data-morph={morph ? "" : undefined} className={wrapperClassName}>
       <motion.div
         ref={ref}
         onPointerMove={onMove}

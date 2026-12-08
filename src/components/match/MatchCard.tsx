@@ -2,6 +2,7 @@ import { memo } from "react";
 import { Users } from "lucide-react";
 import burneesLogo from "@/assets/burnees-logo.png";
 import { parseLocalDate } from "@/lib/utils";
+import { morphFrom } from "@/lib/navMotion";
 
 export type MatchStatus = "win" | "draw" | "loss" | "scheduled";
 
@@ -22,6 +23,8 @@ interface Props {
   index: number;
   isEn: boolean;
   onClick: () => void;
+  /** shared-element name: the row expands into the match scoreboard */
+  morphId?: string;
 }
 
 const DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
@@ -57,7 +60,10 @@ function MatchCard(p: Props) {
   return (
     <button
       type="button"
-      onClick={p.onClick}
+      onClick={e => {
+        if (p.morphId) morphFrom(e.currentTarget, p.morphId);
+        p.onClick();
+      }}
       className="press-3d flex w-full items-center gap-3 px-3.5 py-2.5 text-left hover:bg-secondary active:bg-secondary"
     >
       <div className="flex w-11 shrink-0 flex-col items-center border-r border-border pr-3 text-center">

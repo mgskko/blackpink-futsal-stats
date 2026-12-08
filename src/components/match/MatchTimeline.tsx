@@ -98,8 +98,8 @@ export default function MatchTimeline({ quarters, goals, leftTeamId, isCustom, l
                 <span className="font-num text-muted-foreground">({runF}-{runA})</span>
               </div>
               <div className="mt-2 grid grid-cols-2 gap-x-5 gap-y-2">
-                <div className="space-y-2">{left.map(g => <Goal key={g.id} g={g} side="L" />)}</div>
-                <div className="space-y-2">
+                <div className="stagger space-y-2">{left.map(g => <Goal key={g.id} g={g} side="L" />)}</div>
+                <div className="stagger space-y-2">
                   {right.map(g => <Goal key={g.id} g={g} side="R" />)}
                   {unknownAgainst > 0 && (
                     <div className="flex flex-row-reverse items-center gap-2 text-right text-[12px] text-muted-foreground">

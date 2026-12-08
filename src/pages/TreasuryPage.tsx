@@ -1,4 +1,5 @@
 import { useMemo, useState, useCallback } from "react";
+import CountUp from "@/components/fx/CountUp";
 import { motion } from "framer-motion";
 import {
   ArrowDownLeft,
@@ -151,7 +152,7 @@ const TreasuryPage = () => {
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Wallet size={14} /> {isEnglish ? "Total balance" : "총 잔액"}
           </div>
-          <p className="mt-1 text-3xl font-bold text-primary">{formatKRW(balance)}</p>
+          <p className="mt-1 text-3xl font-bold text-primary"><CountUp value={balance} format={formatKRW} duration={1.2} /></p>
           {isManual && (
             <p className="text-[10px] text-muted-foreground">
               {isEnglish ? "Updated by the admin" : "관리자가 입력한 실제 통장 잔고"}
@@ -160,11 +161,11 @@ const TreasuryPage = () => {
           <div className="mt-4 grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-win/10 p-3">
               <p className="text-[10px] text-muted-foreground">{isEnglish ? "Income" : "총 입금"}</p>
-              <p className="text-sm font-bold text-win">{formatKRW(totalIn)}</p>
+              <p className="text-sm font-bold text-win"><CountUp value={totalIn} format={formatKRW} duration={1.2} /></p>
             </div>
             <div className="rounded-xl bg-loss/10 p-3">
               <p className="text-[10px] text-muted-foreground">{isEnglish ? "Expense" : "총 출금"}</p>
-              <p className="text-sm font-bold text-loss">{formatKRW(totalOut)}</p>
+              <p className="text-sm font-bold text-loss"><CountUp value={totalOut} format={formatKRW} duration={1.2} /></p>
             </div>
           </div>
         </motion.div>
@@ -239,7 +240,7 @@ const TreasuryPage = () => {
               <h2 className="text-xs font-bold tracking-wide text-muted-foreground">
                 {isEnglish ? "DUES STATUS" : "월 회비 납부 현황"}
               </h2>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="stagger grid grid-cols-2 gap-2">
                 {activePlayers.map((p) => {
                   const d = getDue(p.id, selectedMonth);
                   return (

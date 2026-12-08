@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { haptic } from "@/lib/haptics";
 
 export interface GlassOption<K extends string> {
   key: K;
@@ -43,7 +44,7 @@ export default function GlassSegmented<K extends string>({ options, value, onCha
             key={o.key}
             role="tab"
             aria-selected={on}
-            onClick={e => onChange(o.key, e.currentTarget)}
+            onClick={e => { if (!on) haptic(); onChange(o.key, e.currentTarget); }}
             className={cn(
               "relative shrink-0 snap-center whitespace-nowrap rounded-full font-bold transition-colors active:scale-95",
               size === "md" ? "px-3.5 py-2 text-[14px]" : "px-3 py-1.5 text-[12px]",
