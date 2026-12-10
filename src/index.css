@@ -424,7 +424,7 @@
    pop:  page slides off to the right, the previous one comes back from the left
    tab:  quick cross-fade · swipe: our edge-swipe already moved the page, settle the one underneath
    theme: circular reveal from the toggle (origin in --vt-x/--vt-y)                                   */
-.vt-tabbar { view-transition-name: tabbar; }
+.vt .vt-tabbar { view-transition-name: tabbar; }
 :root[data-nav="theme"] .vt-tabbar { view-transition-name: none; }
 ::view-transition-group(tabbar) { border-radius: 9999px; overflow: clip; }
 

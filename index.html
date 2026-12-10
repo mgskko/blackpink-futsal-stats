@@ -24,6 +24,62 @@
 
   <body style="background:#08080d">
     <div id="root"></div>
+    <!-- Boot guard: if the app hasn't drawn anything after a while (a failed update, a stale cache,
+         a crash before React mounts), show what went wrong and a one-tap reset instead of a black screen. -->
+    <script>
+      (function () {
+        var errs = (window.__bfcErrors = []);
+        window.addEventListener("error", function (e) {
+          var f = e.filename ? " @" + e.filename.split("/").pop() + ":" + e.lineno : "";
+          errs.push(String(e.message || (e.target && e.target.src ? "load failed: " + e.target.src.split("/").pop() : "error")) + f);
+        }, true);
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e.reason;
+          errs.push("promise: " + String((r && (r.message || r)) || "rejected"));
+        });
+        function reset() {
+          var jobs = [];
+          try {
+            Object.keys(localStorage).forEach(function (k) { if (k.indexOf("bfc:") === 0) localStorage.removeItem(k); });
+          } catch (e) {}
+          try { sessionStorage.clear(); } catch (e) {}
+          if ("serviceWorker" in navigator) {
+            jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+              return Promise.all(rs.map(function (r) { return r.unregister(); }));
+            }));
+          }
+          if (window.caches) {
+            jobs.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+          }
+          Promise.all(jobs).catch(function () {}).then(function () { location.replace("/?fresh=" + Date.now()); });
+        }
+        window.__bfcReset = reset;
+        function rescue() {
+          var root = document.getElementById("root");
+          if (!root || root.childElementCount > 0 || document.getElementById("bfc-rescue")) return;
+          var btn = "display:block;width:240px;margin:0 auto;padding:13px 0;border:0;border-radius:999px;font:700 15px -apple-system,system-ui,sans-serif;";
+          var box = document.createElement("div");
+          box.id = "bfc-rescue";
+          box.style.cssText = "position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px;background:#08080d;color:#f5f5f7;text-align:center;font:15px/1.5 -apple-system,system-ui,sans-serif";
+          box.innerHTML =
+            '<div style="font-size:42px">⚽</div>' +
+            '<div style="font-weight:800;font-size:19px">앱을 불러오지 못했어요</div>' +
+            '<div style="opacity:.7;font-size:13px">다시 시도해도 안 되면 앱 초기화를 눌러주세요<br>(로그인은 유지돼요)</div>' +
+            (errs.length ? '<pre style="margin:4px auto;max-width:100%;white-space:pre-wrap;font-size:11px;opacity:.55;text-align:left">' + errs.slice(0, 4).join("\n").replace(/</g, "&lt;") + "</pre>" : "") +
+            '<button id="bfc-retry" style="' + btn + 'background:#ff5160;color:#fff">다시 시도</button>' +
+            '<button id="bfc-reset" style="' + btn + 'background:#26262e;color:#f5f5f7">앱 초기화 후 다시 시작</button>';
+          document.body.appendChild(box);
+          document.getElementById("bfc-retry").onclick = function () { location.reload(); };
+          document.getElementById("bfc-reset").onclick = reset;
+          // the app may still be on its way (very slow network): get out of its way when it draws
+          new MutationObserver(function (_, obs) {
+            if (root.childElementCount > 0) { box.remove(); obs.disconnect(); }
+          }).observe(root, { childList: true });
+        }
+        window.__bfcRescue = rescue;
+        setTimeout(rescue, 9000);
+      })();
+    </script>
     <noscript>Bunnies FC 앱을 사용하려면 JavaScript를 켜주세요.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

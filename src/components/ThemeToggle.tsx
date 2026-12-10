@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { haptic } from "@/lib/haptics";
+import { viewTransitionsOK } from "@/lib/navMotion";
 
 /**
  * Light / dark switch. Where View Transitions exist (iOS 18+), the new theme spreads
@@ -24,7 +25,7 @@ const ThemeToggle = () => {
     haptic();
     const root = document.documentElement;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || typeof document.startViewTransition !== "function") {
+    if (reduce || !viewTransitionsOK()) {
       setTheme(next);
       return;
     }

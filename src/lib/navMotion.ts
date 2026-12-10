@@ -28,6 +28,15 @@ export function decideNavKind(
   return isTabRoot(to) ? "tab" : "push";
 }
 
+// ── View Transitions only where they are solid ──
+// Every browser on iPhone is WebKit, and WebKit's young View Transitions implementation froze /
+// blanked the screen for members. There we animate the incoming page with plain transforms instead.
+const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
+export const isWebKit = /AppleWebKit/.test(ua) && !/(Chrome|Chromium|Edg|OPR)\//.test(ua);
+export const viewTransitionsOK = () =>
+  typeof document !== "undefined" && typeof document.startViewTransition === "function" && !isWebKit;
+if (typeof document !== "undefined" && viewTransitionsOK()) document.documentElement.classList.add("vt");
+
 // ── one-shot override (e.g. our own swipe-back already animated the page away) ──
 let nextKind: NavKind | null = null;
 export const setNextNav = (k: NavKind) => {
@@ -81,7 +90,7 @@ export function nativeBackGesture() {
 
 // ── shared-element morphs (view-transition-name on the tapped element and its destination) ──
 let activeMorph: string | null = null;
-export const canMorph = () => typeof document !== "undefined" && typeof document.startViewTransition === "function";
+export const canMorph = viewTransitionsOK;
 
 /** Call in a tap handler right before navigate(): the tapped element flies into its destination. */
 export function morphFrom(el: Element | null | undefined, name: string) {
