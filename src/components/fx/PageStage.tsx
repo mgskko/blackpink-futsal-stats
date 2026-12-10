@@ -4,11 +4,19 @@ import { useLocation, useNavigate, useNavigationType, type Location } from "reac
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { haptic } from "@/lib/haptics";
 import {
-  clearMorphs, decideNavKind, historyIndex, isStandalone, isTabRoot, nativeBackGesture, setNextNav, takeNextNav,
+  clearMorphs, decideNavKind, historyIndex, isStandalone, isTabRoot, nativeBackGesture, setNextNav, takeNextNav, viewTransitionsOK,
+  type NavKind,
 } from "@/lib/navMotion";
 
 /** Scroll offsets per history entry, so back/forward returns exactly where you were. */
 const scrollMemory = new Map<string, number>();
+
+/** Incoming-page motion where View Transitions aren't used (iPhone): transform-only, never blocks input. */
+const ENTER: Partial<Record<NavKind, { frames: Keyframe[]; ms: number }>> = {
+  push: { frames: [{ transform: "translateX(32%)", opacity: 0.35 }, { transform: "translateX(0)", opacity: 1 }], ms: 380 },
+  pop: { frames: [{ transform: "translateX(-22%)", opacity: 0.5 }, { transform: "translateX(0)", opacity: 1 }], ms: 340 },
+  swipe: { frames: [{ transform: "scale(0.97)", opacity: 0.6 }, { transform: "scale(1)", opacity: 1 }], ms: 300 },
+};
 
 /**
  * iPhone-style page stage.
@@ -17,7 +25,7 @@ const scrollMemory = new Map<string, number>();
  * - Tab switches cross-fade. Safari's own swipe-back is detected and not animated twice.
  * - Home-screen app (no browser back gesture): drag from the left edge to go back,
  *   with an interactive page drag, edge shadow and a haptic tick when it commits.
- * Engines without View Transitions just swap instantly (same as before).
+ * iPhone (WebKit) and engines without View Transitions get a transform-only slide of the new page.
  */
 export default function PageStage({
   render,
@@ -38,6 +46,8 @@ export default function PageStage({
   const x = useMotionValue(0);
   const [dragging, setDragging] = useState(false);
   const navToken = useRef(0);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const enter = useRef<NavKind | null>(null);
 
   useEffect(() => {
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
@@ -71,13 +81,19 @@ export default function PageStage({
 
     const token = ++navToken.current;
     // Tab switches are instant, like a UITabBarController; only drill-downs and back animate.
-    if (kind === "none" || kind === "tab" || reduce || typeof document.startViewTransition !== "function") {
+    if (kind === "none" || kind === "tab" || reduce) {
       commit(false);
       clearMorphs();
       return;
     }
     const start = () => {
       if (token !== navToken.current) return; // a newer navigation took over
+      if (!viewTransitionsOK()) {
+        enter.current = kind;
+        commit(false);
+        clearMorphs();
+        return;
+      }
       const root = document.documentElement;
       root.dataset.nav = kind;
       try {
@@ -98,9 +114,20 @@ export default function PageStage({
 
   // new page: top for drill-downs, remembered offset for back/forward
   useLayoutEffect(() => {
-    if (restore.current == null) return;
-    window.scrollTo({ top: restore.current, behavior: "instant" as ScrollBehavior });
-    restore.current = null;
+    if (restore.current != null) {
+      window.scrollTo(0, restore.current);
+      restore.current = null;
+    }
+    const k = enter.current;
+    enter.current = null;
+    const anim = k ? ENTER[k] : undefined;
+    if (anim && wrapRef.current?.animate) {
+      try {
+        wrapRef.current.animate(anim.frames, { duration: anim.ms, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
+      } catch {
+        /* decorative only */
+      }
+    }
   }, [shown]);
 
   // home-screen app: interactive edge swipe back
@@ -179,7 +206,7 @@ export default function PageStage({
         </motion.div>
       )}
       {/* transform stays `none` at rest so position:fixed children keep working */}
-      <motion.div className={dragging ? "relative z-[1] min-h-screen bg-background" : undefined} style={{ x, boxShadow: edgeShadow }}>
+      <motion.div ref={wrapRef} className={dragging ? "relative z-[1] min-h-screen bg-background" : undefined} style={{ x, boxShadow: edgeShadow }}>
         {render(shown)}
       </motion.div>
     </>
