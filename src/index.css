@@ -11,40 +11,44 @@
 @layer base {
   :root {
     /* Flat coral system: white canvas, #1f1f1f text, one coral accent (#ff5160) */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 12%;
+    --background: 285 10% 95%            /* #F3F1F4 chalk — iOS grouped canvas */;
+    --foreground: 270 10% 11%            /* #1C191F crest ink */;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 12%;
+    --card-foreground: 270 10% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 12%;
+    --popover-foreground: 270 10% 11%;
 
-    --primary: 355 100% 66%;          /* #ff5160 */
-    --primary-hover: 349 69% 55%;     /* #db3b57 */
+    --primary: 341 54% 47%               /* #B8375F rose — bunny pink deepened for 5.6:1 on white */;
+    --primary-hover: 341 56% 40%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 96%;            /* #f5f5f5 chip / input fill */
-    --secondary-foreground: 0 0% 12%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 46%;     /* #757575 — 4.6:1 on white */
-    --accent: 23 100% 96%;            /* #fff2ea soft action surface */
-    --accent-foreground: 355 100% 66%;
-    --destructive: 355 85% 52%;
+    --secondary: 285 10% 95%;
+    --secondary-foreground: 270 10% 11%;
+    --muted: 285 9% 93%;
+    --muted-foreground: 296 5% 41%          /* #6F6470 mauve */;
+    --accent: 341 72% 95%                /* #FBE8EE blush */;
+    --accent-foreground: 341 54% 40%;
+    --destructive: 357 65% 54%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 13% 91%;            /* #e5e7eb */
-    --input: 0 0% 87%;                /* #dddddd */
-    --ring: 355 100% 66%;
+    --border: 290 9% 89%                 /* #E6E1E7 */;
+    --input: 290 8% 85%;
+    --ring: 341 54% 47%;
     --radius: 0.75rem;                /* 12px controls and cards */
 
-    --pink-glow: 355 100% 66%;
-    --pink-soft: 355 100% 80%;
-    --pink-deep: 349 69% 45%;
+    --pink-glow: 343 72% 77%;
+    --pink-soft: 343 72% 86%;
+    --pink-deep: 341 56% 40%;
 
     /* Match semantics */
-    --win: 217 91% 52%;
-    --draw: 38 92% 48%;
-    --loss: 355 85% 52%;
+    --win: 153 75% 29%                   /* #12804F pitch */;
+    --draw: 270 4% 54%;
+    --loss: 357 65% 54%;
     --pitch: 145 55% 22%;
+    /* kit panel + elite rating chip: crest ink with bunny-pink numerals */
+    --kit: 270 10% 11%;
+    --kit-ink: 343 72% 77%;
+    --warn: 35 75% 38%;
 
     /* (legacy glass tokens — the flat system renders them as solid white) */
     --glass-bg: 0 0% 100%;
@@ -52,7 +56,7 @@
     --glass-border: 220 13% 91%;
     --glass-border-opacity: 1;
     --glass-highlight: 0 0% 100% / 0;
-    --card-shadow: 0 4px 48px rgba(0, 0, 0, 0.08);
+    --card-shadow: none;
     --surface-shadow: var(--card-shadow);
 
     /* Liquid Glass (light) */
@@ -68,90 +72,93 @@
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 0 0% 12%;
-    --sidebar-primary: 355 100% 66%;
+    --sidebar-primary: 341 54% 47%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 0 0% 96%;
     --sidebar-accent-foreground: 0 0% 12%;
     --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 355 100% 66%;
+    --sidebar-ring: 341 54% 47%;
 
     /* Data-viz tokens — validated (dataviz validate_palette.js, light surface #fff) */
-    --viz-1: #257de0;
-    --viz-2: #f47230;
-    --viz-3: #00b894;
-    --viz-win: #2474f5;
-    --viz-draw: #f2a600;
-    --viz-loss: #f33554;
-    --viz-grid: #ececec;
-    --viz-axis: #757575;
+    --viz-1: #b8375f;
+    --viz-2: #1c191f;
+    --viz-3: #12804f;
+    --viz-win: #12804f;
+    --viz-draw: #8a8590;
+    --viz-loss: #d63c45;
+    --viz-grid: #ebe7ec;
+    --viz-axis: #6f6470;
     --viz-surface: #ffffff;
-    --viz-seq-0: #eef5fe;
-    --viz-seq-1: #b6d5f8;
-    --viz-seq-2: #6aabf1;
-    --viz-seq-3: #257de0;
-    --viz-seq-4: #0f4a96;
+    --viz-seq-0: #fbe8ee;
+    --viz-seq-1: #f3bccb;
+    --viz-seq-2: #e17f9c;
+    --viz-seq-3: #b8375f;
+    --viz-seq-4: #6e1c38;
 
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .dark {
-    --background: 240 18% 3.5%;
-    --foreground: 240 10% 96%;
+    --background: 276 10% 8%             /* #141216 */;
+    --foreground: 285 12% 95%;
 
-    --card: 240 12% 8%;
-    --card-foreground: 240 10% 96%;
-    --popover: 240 14% 8%;
-    --popover-foreground: 240 10% 96%;
+    --card: 270 9% 12%                   /* #1F1C22 */;
+    --card-foreground: 285 12% 95%;
+    --popover: 270 9% 12%;
+    --popover-foreground: 285 12% 95%;
 
-    --primary: 355 100% 66%;
-    --primary-hover: 349 69% 55%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 10% 13%;
-    --secondary-foreground: 240 10% 96%;
-    --muted: 240 8% 15%;
-    --muted-foreground: 240 6% 66%;
-    --accent: 355 40% 14%;
-    --accent-foreground: 355 100% 70%;
-    --destructive: 0 84% 62%;
-    --destructive-foreground: 0 0% 98%;
+    --primary: 343 72% 79%               /* #F0A3B8 bunny pink */;
+    --primary-hover: 343 72% 72%;
+    --primary-foreground: 270 10% 11%;
+    --secondary: 270 8% 16%;
+    --secondary-foreground: 285 12% 95%;
+    --muted: 270 8% 17%;
+    --muted-foreground: 290 6% 64%;
+    --accent: 335 22% 16%;
+    --accent-foreground: 343 72% 79%;
+    --destructive: 357 80% 66%;
+    --destructive-foreground: 270 10% 11%;
 
-    --border: 240 8% 16%;
-    --input: 240 8% 18%;
-    --ring: 355 100% 66%;
+    --border: 275 8% 19%;
+    --input: 275 8% 22%;
+    --ring: 343 72% 79%;
 
-    --win: 213 94% 64%;
-    --draw: 42 96% 58%;
-    --loss: 350 95% 66%;
+    --win: 153 52% 49%;
+    --draw: 270 5% 61%;
+    --loss: 357 80% 66%;
+    --kit: 300 9% 14%;
+    --kit-ink: 343 72% 79%;
+    --warn: 38 80% 60%;
 
     /* Data-viz tokens — validated against the dark surface #121217 */
-    --viz-1: #338ced;
-    --viz-2: #e76624;
-    --viz-3: #00a888;
-    --viz-win: #4d9bf9;
-    --viz-draw: #d28e05;
-    --viz-loss: #fb5671;
-    --viz-grid: #26262e;
-    --viz-axis: #9c9ca6;
-    --viz-surface: #121217;
-    --viz-seq-0: #1a1f2b;
-    --viz-seq-1: #0f4a96;
-    --viz-seq-2: #1b64be;
-    --viz-seq-3: #338ced;
-    --viz-seq-4: #9dc8f7;
+    --viz-1: #f0a3b8;
+    --viz-2: #e9e4ea;
+    --viz-3: #3cbf84;
+    --viz-win: #3cbf84;
+    --viz-draw: #9b96a1;
+    --viz-loss: #f06470;
+    --viz-grid: #2e2a32;
+    --viz-axis: #a79ca9;
+    --viz-surface: #1f1c22;
+    --viz-seq-0: #2a1f26;
+    --viz-seq-1: #6e1c38;
+    --viz-seq-2: #a8335a;
+    --viz-seq-3: #e17f9c;
+    --viz-seq-4: #f7cbd7;
 
     --glass-bg: 240 20% 98%;
     --glass-bg-opacity: 0.055;
     --glass-border: 0 0% 100%;
     --glass-border-opacity: 0.1;
     --glass-highlight: 0 0% 100% / 0.06;
-    --card-shadow: 0 4px 32px rgba(0, 0, 0, 0.45);
+    --card-shadow: none;
     --surface-shadow: var(--card-shadow);
 
     /* Liquid Glass (dark) */
-    --lg-fill: rgba(40, 40, 46, 0.5);
-    --lg-bar: rgba(18, 18, 22, 0.62);
-    --lg-sheet: rgba(24, 24, 28, 0.78);
+    --lg-fill: rgba(46, 40, 50, 0.5);
+    --lg-bar: rgba(20, 18, 22, 0.66);
+    --lg-sheet: rgba(31, 28, 34, 0.8);
     --lg-rim: rgba(255, 255, 255, 0.14);
     --lg-hairline: rgba(255, 255, 255, 0.08);
     --lg-sheen: rgba(255, 255, 255, 0.12);
@@ -161,12 +168,12 @@
 
     --sidebar-background: 240 18% 5%;
     --sidebar-foreground: 240 10% 96%;
-    --sidebar-primary: 355 100% 66%;
+    --sidebar-primary: 343 72% 79%;
     --sidebar-primary-foreground: 0 0% 0%;
     --sidebar-accent: 240 10% 13%;
     --sidebar-accent-foreground: 240 10% 96%;
     --sidebar-border: 240 8% 16%;
-    --sidebar-ring: 355 100% 66%;
+    --sidebar-ring: 343 72% 79%;
   }
 }
 
@@ -196,10 +203,18 @@
     overscroll-behavior-y: none;
   }
 
-  h1, h2, h3, .font-display {
+  h1, h2, h3 {
     font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
     font-weight: 700;
     letter-spacing: -0.3px;
+  }
+  /* Jersey numerals: scores, ratings, records and Latin titles are set like shirt numbers.
+     Hangul has no glyphs in this face and falls through to Pretendard. */
+  .font-display, .font-jersey {
+    font-family: 'Big Shoulders Display Variable', 'Pretendard Variable', Pretendard, -apple-system, sans-serif;
+    font-weight: 800;
+    letter-spacing: 0;
+    font-feature-settings: "tnum" 1, "lnum" 1;
   }
 
   /* numerals line up in tables / scoreboards */
@@ -232,12 +247,10 @@
 }
 
 @layer components {
-  /* ==== Card: flat white plate, 12px corners, one soft shadow ==== */
+  /* ==== Group plate: iOS inset-grouped section on the chalk canvas — no shadow, no outline ==== */
   .surface {
     position: relative;
     background: hsl(var(--card));
-    border: 1px solid hsl(var(--border) / 0.7);
-    box-shadow: var(--card-shadow);
   }
 
   /* Section title used across pages */

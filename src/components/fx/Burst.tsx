@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-const COLORS = ["#ff5160", "#ffb800", "#3b82f6", "#22c55e", "#f472b6", "#a855f7"];
+/** club colours only: rose, bunny pink, crest ink, chalk, pitch green */
+const COLORS = ["#b8375f", "#ee9db3", "#1c191f", "#f3f1f4", "#12804f", "#ee9db3"];
 
 /**
  * One-shot confetti burst (celebrations: MOM, award winners, a submitted vote).

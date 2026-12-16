@@ -15,7 +15,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['"Pretendard Variable"', "Pretendard", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        display: ['"Big Shoulders Display Variable"', '"Pretendard Variable"', "Pretendard", "-apple-system", "sans-serif"],
+        jersey: ['"Big Shoulders Display Variable"', '"Pretendard Variable"', "Pretendard", "-apple-system", "sans-serif"],
         sans: ['"Pretendard Variable"', "Pretendard", "-apple-system", "BlinkMacSystemFont", '"Apple SD Gothic Neo"', '"Segoe UI"', "Roboto", '"Noto Sans KR"', "sans-serif"],
         num: ['"Pretendard Variable"', "Pretendard", "-apple-system", "sans-serif"],
       },
@@ -56,6 +57,9 @@ export default {
         win: "hsl(var(--win) / <alpha-value>)",
         draw: "hsl(var(--draw) / <alpha-value>)",
         loss: "hsl(var(--loss) / <alpha-value>)",
+        kit: "hsl(var(--kit) / <alpha-value>)",
+        "kit-ink": "hsl(var(--kit-ink) / <alpha-value>)",
+        warn: "hsl(var(--warn) / <alpha-value>)",
         pink: {
           glow: "hsl(var(--pink-glow))",
           soft: "hsl(var(--pink-soft))",

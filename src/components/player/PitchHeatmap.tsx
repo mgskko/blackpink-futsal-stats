@@ -117,9 +117,9 @@ export default function PitchHeatmap({ dist, isEn }: { dist: Dist; isEn: boolean
   const Bar = ({ a, b, c, labels }: { a: number; b: number; c: number; labels: [string, string, string] }) => (
     <div>
       <div className="flex h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className="bg-sky-500" style={{ width: `${a}%` }} />
-        <div className="bg-lime-400" style={{ width: `${b}%` }} />
-        <div className="bg-orange-500" style={{ width: `${c}%` }} />
+        <div className="bg-kit" style={{ width: `${a}%` }} />
+        <div className="bg-primary/45" style={{ width: `${b}%` }} />
+        <div className="bg-primary" style={{ width: `${c}%` }} />
       </div>
       <div className="mt-1 flex justify-between font-num text-[10px] text-muted-foreground">
         <span>{labels[0]} {a}%</span>

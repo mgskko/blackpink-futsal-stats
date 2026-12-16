@@ -51,7 +51,7 @@ export default function PlayerOfTheMatch({ player, detail, name, teamLabel, isEn
             </motion.span>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-black uppercase tracking-[0.14em] text-primary">
+            <div className="text-[12px] font-bold text-primary">
               {L("오늘의 선수", "Player of the Match")}{teamLabel ? ` · ${teamLabel}` : ""}
             </div>
             <div className="truncate text-[18px] font-extrabold">{name}</div>
