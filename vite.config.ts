@@ -20,11 +20,29 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "pwa-icon-192.png", "pwa-icon-512.png"],
       workbox: {
-        navigateFallbackDenylist: [/^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
+        // Rarely used heavy chunks (3D ball on the sign-in page, image export) load on demand instead of
+        // being downloaded by every member on every update — keeps the update small so it finishes.
+        // index.html is not precached either: the network-first route below owns the app shell.
+        globIgnores: ["**/three-*.js", "**/html2canvas*.js", "index.html"],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         cleanupOutdatedCaches: true,
-        // Reloads open windows when a new version activates (see public/sw-update.js)
+        // The app shell is fetched network-first: whenever the phone is online, opening the app loads the
+        // newest published version straight away (the cached copy is only the offline fallback).
+        navigateFallback: null,
+        runtimeCaching: [
+          {
+            urlPattern: ({ request, url }) => request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+            handler: "NetworkFirst",
+            options: { cacheName: "bfc-pages", networkTimeoutSeconds: 4, expiration: { maxEntries: 8 } },
+          },
+          {
+            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.startsWith("/assets/"),
+            handler: "CacheFirst",
+            options: { cacheName: "bfc-assets", expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 } },
+          },
+        ],
+        // Announces a new version to open windows (see public/sw-update.js and src/lib/appUpdate.ts)
         importScripts: ["sw-update.js"],
       },
       manifest: {
