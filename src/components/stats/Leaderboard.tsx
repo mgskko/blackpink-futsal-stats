@@ -40,7 +40,7 @@ export default function Leaderboard({ title, rows, rating, suffix = "", decimals
     rating ? (
       <RatingBadge value={r.value} size={big ? "lg" : "md"} />
     ) : (
-      <span className={`font-num font-extrabold tabular-nums ${big ? "text-[28px] leading-none text-primary" : "text-base"}`}>{big ? <CountUp value={r.value} decimals={decimals} suffix={suffix} /> : fmt(r.value, decimals, suffix)}</span>
+      <span className={`font-jersey font-extrabold ${big ? "text-[40px] font-black leading-none text-primary" : "text-[19px]"}`}>{big ? <CountUp value={r.value} decimals={decimals} suffix={suffix} /> : fmt(r.value, decimals, suffix)}</span>
     );
 
   return (

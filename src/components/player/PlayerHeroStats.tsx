@@ -39,7 +39,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
         <span className="eyebrow">
           {L("시즌 퍼포먼스", "Performance summary")}
         </span>
-        <span className={`rounded-xl px-2.5 py-1 font-num text-lg font-extrabold leading-none ring-1 ${ratingColor}`}>
+        <span className={`rounded-xl px-2.5 py-1 font-jersey text-[22px] font-extrabold leading-none ring-1 ${ratingColor}`}>
           <CountUp value={rating} decimals={2} />
           <span className="ml-1 align-middle text-[10px] font-bold uppercase tracking-wider opacity-70">
             {L("평점", "Rating")}
@@ -50,7 +50,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
       <div className="grid grid-cols-3 divide-x divide-border">
         {main.map(s => (
           <div key={s.label} className="px-2 py-4 text-center">
-            <div className="font-num text-[32px] font-black leading-none tracking-tight text-primary"><CountUp value={s.value} /></div>
+            <div className="font-jersey text-[48px] font-black leading-none text-foreground"><CountUp value={s.value} /></div>
             <div className="mt-1.5 text-[10px] font-semibold text-muted-foreground">{s.label}</div>
           </div>
         ))}
@@ -59,7 +59,7 @@ export default function PlayerHeroStats({ isEn, rating, appearances, goals, assi
       <div className="grid grid-cols-5 divide-x divide-border border-t border-border bg-secondary">
         {sub.map(s => (
           <div key={s.label} className="px-1 py-2.5 text-center">
-            <div className="font-num text-[15px] font-bold text-foreground">{s.value}</div>
+            <div className="font-jersey text-[20px] font-extrabold text-foreground">{s.value}</div>
             <div className="mt-0.5 text-[10px] leading-tight text-muted-foreground">{s.label}</div>
           </div>
         ))}

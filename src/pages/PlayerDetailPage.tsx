@@ -396,7 +396,7 @@ const PlayerDetailPage = () => {
 
       {((player as any).pref_positions || (player as any).sub_positions || (player as any).note) && (
         <div className="mx-4 mt-3 space-y-2 rounded-2xl border border-primary/25 bg-primary/5 p-4 backdrop-blur-sm">
-          <h3 className="text-[11px] font-bold uppercase tracking-wider text-foreground">
+          <h3 className="text-[13px] font-bold text-foreground">
             {L("선호 포지션 & 특이사항", "Preferred position & notes")}
           </h3>
           {(player as any).pref_positions && (

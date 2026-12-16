@@ -151,7 +151,7 @@ const PageHeader = ({ title, subtitle, rightSlot }: PageHeaderProps) => {
           }}
         >
           <motion.div className="min-w-0" style={{ scale: stretch, transformOrigin: "0% 100%" }}>
-            <h1 className="text-[28px] font-bold leading-tight tracking-[-0.3px] text-foreground">{title}</h1>
+            <h1 className="font-jersey text-[44px] font-black uppercase leading-[0.95] text-foreground">{title}</h1>
             {subtitle && <p className="mt-1.5 text-[13px] font-medium text-muted-foreground">{subtitle}</p>}
           </motion.div>
           {rightSlot && <div className="flex shrink-0 items-center gap-2 pb-1">{rightSlot}</div>}

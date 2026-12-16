@@ -148,7 +148,7 @@ function Token({ p, size, kit, onPlayer, index = 0, tilt = false }: { p: PitchPl
           </span>
         )}
         {p.assists > 0 && (
-          <span className="absolute -bottom-1 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-sky-500 px-0.5 font-num text-[9px] font-black text-white shadow">
+          <span className="absolute -bottom-1 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-kit px-0.5 font-num text-[9px] font-black text-kit-ink shadow">
             A{p.assists > 1 ? p.assists : ""}
           </span>
         )}

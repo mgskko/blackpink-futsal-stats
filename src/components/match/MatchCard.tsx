@@ -92,7 +92,7 @@ function MatchCard(p: Props) {
 
       {played ? (
         <div className="flex shrink-0 items-center gap-2.5">
-          <div className="flex flex-col items-end gap-1.5 font-num text-[17px] font-extrabold leading-5 tabular-nums">
+          <div className="flex flex-col items-end gap-1.5 font-jersey text-[23px] font-extrabold leading-5">
             <span className={ourWin || p.status === "draw" ? "" : "text-foreground/50"}>{p.scoreFor ?? "-"}</span>
             <span className={oppWin || p.status === "draw" ? "" : "text-foreground/50"}>{p.scoreAgainst ?? "-"}</span>
           </div>

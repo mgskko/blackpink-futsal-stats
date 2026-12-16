@@ -9,7 +9,7 @@ export default function PlayerAvatar({ player, size = 40, ring = false }: { play
         {player.profile_image_url ? (
           <img src={player.profile_image_url} alt={player.name} loading="lazy" className="h-full w-full object-cover" />
         ) : (
-          <span className="flex h-full w-full items-center justify-center font-num font-extrabold text-foreground/70" style={{ fontSize: size * 0.36 }}>
+          <span className="flex h-full w-full items-center justify-center font-jersey font-black text-foreground/75" style={{ fontSize: size * 0.5 }}>
             {n ?? player.name.charAt(0)}
           </span>
         )}

@@ -123,7 +123,7 @@ export default function HonorsTab({ players, matches, teams, results, rosters, g
           {top[0] && (
             <Tilt3D max={8} wrapperClassName="px-3" className="rounded-2xl">
               <div role="button" tabIndex={0} onClick={() => setSheet({ kind: "ballon", year: cur.year })} onKeyDown={e => e.key === "Enter" && setSheet({ kind: "ballon", year: cur.year })} className="shine relative cursor-pointer overflow-hidden rounded-2xl bg-accent p-4 ring-1 ring-primary/20">
-                <div className="text-[10px] font-black uppercase tracking-[0.16em] text-primary">{L("현재 1위", "Leader")}</div>
+                <div className="text-[12px] font-bold text-primary">{L("현재 1위", "Leader")}</div>
                 <div className="mt-1 flex items-center gap-3">
                   {byId.get(top[0].playerId) && <PlayerAvatar player={byId.get(top[0].playerId)!} size={56} ring />}
                   <div className="min-w-0 flex-1">

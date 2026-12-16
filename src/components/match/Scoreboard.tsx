@@ -63,7 +63,7 @@ export default function Scoreboard(p: Props) {
                 initial={{ scale: 0.6, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.1 }}
-                className="flex items-center gap-2 font-num text-[52px] font-black leading-none tracking-tighter"
+                className="flex items-center gap-2 font-jersey text-[72px] font-black leading-none"
               >
                 <span className={p.result === "패" ? "text-foreground/45" : "text-foreground"}>{p.scoreFor == null ? "-" : <CountUp value={p.scoreFor} duration={0.8} />}</span>
                 <span className="pb-2 text-2xl text-muted-foreground/50">:</span>
@@ -71,7 +71,7 @@ export default function Scoreboard(p: Props) {
               </motion.div>
             )}
             {p.resultLabel ? (
-              <span className={`mt-2 rounded-full px-3 py-0.5 text-[11px] font-black uppercase tracking-widest ring-1 ring-border ${toneText}`} style={{ backgroundColor: `color-mix(in srgb, ${glow} 14%, transparent)` }}>
+              <span className={`mt-2 rounded-full px-3 py-0.5 text-[12px] font-bold ring-1 ring-border ${toneText}`} style={{ backgroundColor: `color-mix(in srgb, ${glow} 14%, transparent)` }}>
                 {tone === "win" ? L("승리", "WIN") : tone === "loss" ? L("패배", "LOSS") : tone === "draw" ? L("무승부", "DRAW") : p.resultLabel}
               </span>
             ) : p.scheduled ? (

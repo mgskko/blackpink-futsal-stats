@@ -232,7 +232,7 @@ const StatisticsPage = () => {
               <div className="flex items-end justify-between">
                 <div>
                   <div className="eyebrow">{L("팀 전적", "Club record")}</div>
-                  <div className="mt-1 font-num text-3xl font-extrabold">
+                  <div className="mt-1 font-jersey text-[48px] font-black leading-none">
                     <CountUp value={team.w} className="text-win" />
                     <span className="mx-1 text-muted-foreground/50">-</span>
                     <CountUp value={team.d} className="text-draw" />
@@ -241,7 +241,7 @@ const StatisticsPage = () => {
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="font-num text-3xl font-extrabold text-primary"><CountUp value={team.winRate} suffix="%" /></div>
+                  <div className="font-jersey text-[48px] font-black leading-none text-primary"><CountUp value={team.winRate} suffix="%" /></div>
                   <div className="text-[10px] text-muted-foreground">{L("승률", "Win rate")}</div>
                 </div>
               </div>
@@ -258,7 +258,7 @@ const StatisticsPage = () => {
                   { v: team.cs, l: L("무실점", "Clean sheets") },
                 ].map(x => (
                   <div key={x.l} className="rounded-xl bg-secondary py-2.5">
-                    <div className="font-num text-lg font-extrabold">{x.v}</div>
+                    <div className="font-jersey text-[26px] font-extrabold leading-none">{x.v}</div>
                     <div className="text-[10px] text-muted-foreground">{x.l}</div>
                   </div>
                 ))}

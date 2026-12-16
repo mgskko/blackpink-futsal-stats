@@ -442,13 +442,14 @@ export function computeMatchRatings({
 }
 
 /** Colour tone shared by every rating badge in the app (FotMob bands). */
+/** Rating chip colours. 8+ wears the club kit (ink + bunny pink); below that one green → amber → red scale. */
 export const ratingTone = (v: number) =>
   !v ? "bg-muted text-muted-foreground"
-    : v >= 8 ? "bg-[#1a7dff] text-white"
-      : v >= 7 ? "bg-emerald-500 text-white"
-        : v >= 6.5 ? "bg-lime-500 text-black"
-          : v >= 6 ? "bg-amber-400 text-black"
-            : "bg-red-500 text-white";
+    : v >= 8 ? "bg-kit text-kit-ink"
+      : v >= 7 ? "bg-win text-white"
+        : v >= 6.5 ? "bg-win/15 text-win"
+          : v >= 6 ? "bg-warn/15 text-warn"
+            : "bg-loss/12 text-loss";
 
 export const ratingTextTone = (r: number) =>
-  r >= 8 ? "text-[#4f9bff]" : r >= 7 ? "text-emerald-400" : r >= 6.5 ? "text-lime-400" : r >= 6 ? "text-amber-400" : "text-red-400";
+  r >= 8 ? "text-primary" : r >= 7 ? "text-win" : r >= 6.5 ? "text-win/80" : r >= 6 ? "text-warn" : "text-loss";

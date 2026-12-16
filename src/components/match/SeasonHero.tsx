@@ -1,6 +1,5 @@
-import { motion, useScroll, useTransform } from "framer-motion";
 import { CalendarClock, MapPin, Users } from "lucide-react";
-import BallMark from "@/components/fx/BallMark";
+import burneesLogo from "@/assets/burnees-logo.png";
 import Tilt3D from "@/components/fx/Tilt3D";
 import CountUp from "@/components/fx/CountUp";
 import { parseLocalDate } from "@/lib/utils";
@@ -33,10 +32,11 @@ interface Props {
   onOpenMatch?: (id: number) => void;
 }
 
-const FORM_STYLE: Record<ResultKind, string> = {
-  win: "bg-win text-white",
-  draw: "bg-draw text-black",
-  loss: "bg-loss text-white",
+/** Form chips in kit colours: a win is the club pink, a draw a muted plate, a loss only an outline. */
+const FORM_CHIP: Record<ResultKind, string> = {
+  win: "bg-kit-ink text-kit",
+  draw: "bg-white/15 text-white",
+  loss: "text-white/60 ring-1 ring-inset ring-white/30",
 };
 
 function dDay(date: string) {
@@ -46,120 +46,93 @@ function dDay(date: string) {
   return diff === 0 ? "D-DAY" : diff > 0 ? `D-${diff}` : `D+${-diff}`;
 }
 
-/** Club record hero: win-rate ring, W/D/L split, last-5 form and the next fixture, with a live 3D ball. */
+/**
+ * The club's record printed like the back of a shirt: crest-ink panel, wins / draws / losses in
+ * jersey numerals with the wins in bunny pink, the W-D-L split as one bar, last five as kit chips,
+ * and the next fixture along the hem.
+ */
 export default function SeasonHero({ record, next, isEn, onOpenMatch }: Props) {
   const L = (ko: string, en: string) => (isEn ? en : ko);
-  const { scrollY } = useScroll();
-  const ballRotate = useTransform(scrollY, [0, 500], [0, 220]);
-  const ballY = useTransform(scrollY, [0, 300], [0, -26]);
-  const ballScale = useTransform(scrollY, [0, 300], [1, 1.18]);
   const decided = record.win + record.draw + record.loss;
   const winRate = decided ? Math.round((record.win / decided) * 100) : 0;
-  const R = 34;
-  const C = 2 * Math.PI * R;
-  const seg = (n: number) => (decided ? (n / decided) * C : 0);
+  const pct = (n: number) => (decided ? `${(n / decided) * 100}%` : "0%");
   const gd = record.goalsFor - record.goalsAgainst;
 
+  const cols: { n: number; label: string; tone: string }[] = [
+    { n: record.win, label: L("승", "Won"), tone: "text-kit-ink" },
+    { n: record.draw, label: L("무", "Drawn"), tone: "text-white" },
+    { n: record.loss, label: L("패", "Lost"), tone: "text-white" },
+  ];
+
   return (
-    <Tilt3D max={6} wrapperClassName="mx-4" className="surface overflow-hidden rounded-3xl">
-      {/* ambient glow */}
-
-      <div className="relative flex items-center gap-4 p-5 pb-4" style={{ transformStyle: "preserve-3d" }}>
-        {/* Win-rate ring split into W / D / L arcs */}
-        <div className="relative h-[88px] w-[88px] shrink-0" style={{ transform: "translateZ(24px)" }}>
-          <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
-            <circle cx="40" cy="40" r={R} fill="none" stroke="hsl(var(--muted))" strokeWidth="7" />
-            {[
-              { n: record.win, off: 0, c: "hsl(var(--win))" },
-              { n: record.draw, off: seg(record.win), c: "hsl(var(--draw))" },
-              { n: record.loss, off: seg(record.win) + seg(record.draw), c: "hsl(var(--loss))" },
-            ].map((s, i) =>
-              s.n > 0 ? (
-                <motion.circle
-                  key={i}
-                  cx="40"
-                  cy="40"
-                  r={R}
-                  fill="none"
-                  stroke={s.c}
-                  strokeWidth="7"
-                  strokeLinecap="butt"
-                  strokeDasharray={`${seg(s.n)} ${C}`}
-                  initial={{ strokeDashoffset: seg(s.n) }}
-                  animate={{ strokeDashoffset: -s.off }}
-                  transition={{ duration: 1.1, delay: 0.15 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
-                />
-              ) : null
-            )}
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-num text-2xl font-extrabold leading-none tracking-tight"><CountUp value={winRate} duration={1.1} /><span className="text-sm">%</span></span>
-            <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{L("승률", "Win")}</span>
-          </div>
+    <Tilt3D max={5} holo={false} wrapperClassName="mx-4" className="overflow-hidden rounded-[22px] bg-kit text-white">
+      <div className="px-5 pb-4 pt-4">
+        <div className="flex items-center gap-2">
+          <img src={burneesLogo} alt="" className="h-7 w-7 rounded-full ring-1 ring-white/20" />
+          <span className="text-[13px] font-bold text-white/90">{L("버니즈 FC 통산 기록", "Bunnies FC all-time")}</span>
+          <span className="ml-auto text-[12px] font-semibold text-white/55">
+            <CountUp value={record.played} />
+            {L("경기", " played")}
+          </span>
         </div>
 
-        <div className="min-w-0 flex-1" style={{ transform: "translateZ(16px)" }}>
-          <div className="eyebrow">{L("클럽 전적", "Club record")}</div>
-          <div className="mt-1 flex items-baseline gap-2 font-num">
-            <CountUp value={record.played} className="text-3xl font-extrabold tracking-tight" />
-            <span className="text-xs font-semibold text-muted-foreground">{L("경기", "played")}</span>
-          </div>
-          <div className="mt-1.5 flex items-center gap-2 whitespace-nowrap font-num text-[13px] font-bold">
-            <span className="text-win"><CountUp value={record.win} />{L("승", "W")}</span>
-            <span className="text-draw"><CountUp value={record.draw} />{L("무", "D")}</span>
-            <span className="text-loss"><CountUp value={record.loss} />{L("패", "L")}</span>
-          </div>
-          <div className="mt-1 truncate whitespace-nowrap font-num text-[11px] text-muted-foreground">
-            {L("득", "GF")} <CountUp value={record.goalsFor} /> · {L("실", "GA")} <CountUp value={record.goalsAgainst} /> ·{" "}
-            <CountUp value={gd} signed className={gd > 0 ? "text-win" : gd < 0 ? "text-loss" : ""} />
-          </div>
+        {/* W / D / L as shirt numbers */}
+        <div className="mt-3 grid grid-cols-3">
+          {cols.map(c => (
+            <div key={c.label} className="flex flex-col">
+              <CountUp value={c.n} duration={1.1} className={`font-jersey text-[64px] font-black leading-[0.9] ${c.tone}`} />
+              <span className="mt-1 text-[12px] font-semibold text-white/60">{c.label}</span>
+            </div>
+          ))}
         </div>
 
-        {/* floating 3D ball — rolls and lifts as the page scrolls */}
-        <div className="relative -my-4 -mr-3 shrink-0 max-[370px]:-mr-6 max-[370px]:scale-[0.8]" style={{ transform: "translateZ(50px)" }}>
-          <motion.div style={{ rotate: ballRotate, y: ballY, scale: ballScale }}>
-            <BallMark size={92} className="m-1 drop-shadow-[0_8px_14px_rgba(0,0,0,0.18)]" />
-          </motion.div>
+        {/* one bar instead of a ring: how the decided games split */}
+        <div className="mt-4 flex h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden>
+          <span className="bg-kit-ink" style={{ width: pct(record.win) }} />
+          <span className="bg-white/45" style={{ width: pct(record.draw) }} />
         </div>
-      </div>
+        <div className="mt-2 flex items-baseline justify-between text-[12px] text-white/60">
+          <span>
+            {L("승률", "Win rate")} <b className="font-jersey text-[17px] font-extrabold text-white">{winRate}%</b>
+          </span>
+          <span>
+            {L("득", "GF")} {record.goalsFor} {L("실", "GA")} {record.goalsAgainst}{" "}
+            <b className={`font-jersey text-[17px] font-extrabold ${gd > 0 ? "text-kit-ink" : "text-white"}`}>
+              {gd > 0 ? `+${gd}` : gd}
+            </b>
+          </span>
+        </div>
 
-      {record.form.length > 0 && (
-        <div className="relative flex items-center justify-between border-t border-border px-5 py-3">
-          <span className="eyebrow">{L("최근 폼", "Form")}</span>
-          <div className="flex gap-1.5">
+        {record.form.length > 0 && (
+          <div className="mt-3 flex items-center gap-1.5">
+            <span className="mr-1 text-[12px] text-white/60">{L("최근", "Last")} {record.form.length}</span>
             {record.form.map((f, i) => (
-              <motion.span
-                key={i}
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.3 + i * 0.06, type: "spring", stiffness: 500, damping: 24 }}
-                className={`flex h-6 w-6 items-center justify-center rounded-lg text-[10px] font-black shadow-sm ${FORM_STYLE[f]} ${i === 0 ? "ring-2 ring-white/60" : ""}`}
-              >
+              <span key={i} className={`flex h-6 w-6 items-center justify-center rounded-md text-[11px] font-black ${FORM_CHIP[f]}`}>
                 {f === "win" ? L("승", "W") : f === "draw" ? L("무", "D") : L("패", "L")}
-              </motion.span>
+              </span>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {next && (
         <button
           onClick={() => onOpenMatch?.(next.id)}
-          className="relative flex w-full items-center gap-3 border-t border-border bg-primary/[0.07] px-5 py-3 text-left transition-colors hover:bg-primary/[0.12]"
+          className="flex w-full items-center gap-3 border-t border-white/10 bg-white/[0.04] px-5 py-3 text-left active:bg-white/10"
         >
-          <span className="rounded-lg gradient-pink px-2 py-1 font-num text-[11px] font-extrabold text-primary-foreground">{dDay(next.date)}</span>
+          <span className="font-jersey rounded-md bg-kit-ink px-2 py-0.5 text-[15px] font-black text-kit">{dDay(next.date)}</span>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-bold">
-              {L("다음 경기", "Next")} · vs {next.opponent}
+            <div className="truncate text-[14px] font-bold">
+              {L("다음 경기", "Next")} vs {next.opponent}
             </div>
-            <div className="mt-0.5 flex items-center gap-2 truncate text-[11px] text-muted-foreground">
-              <span className="flex items-center gap-1"><CalendarClock size={11} />{next.date}</span>
-              {next.venue && <span className="flex min-w-0 items-center gap-1 truncate"><MapPin size={11} />{next.venue}</span>}
+            <div className="mt-0.5 flex items-center gap-2 truncate text-[12px] text-white/60">
+              <span className="flex shrink-0 items-center gap-1"><CalendarClock size={12} />{next.date.slice(5).replace("-", ".")}</span>
+              {next.venue && <span className="flex min-w-0 items-center gap-1 truncate"><MapPin size={12} />{next.venue}</span>}
             </div>
           </div>
           {next.attending ? (
-            <span className="flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-bold text-primary">
-              <Users size={11} /> {next.attending}
+            <span className="flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[12px] font-bold">
+              <Users size={12} /> {next.attending}
             </span>
           ) : null}
         </button>
