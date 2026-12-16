@@ -120,7 +120,7 @@ const App = () => (
           <TooltipProvider>
             <Toaster />
             <LiquidGlassDefs />
-            <Sonner />
+            <Sonner position="top-center" offset="calc(env(safe-area-inset-top) + 12px)" />
             <BrowserRouter>
               <FetchBar />
               <div className="relative mx-auto min-h-screen max-w-lg overflow-x-clip bg-background safe-bottom">
