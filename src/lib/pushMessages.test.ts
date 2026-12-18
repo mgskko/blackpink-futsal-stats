@@ -38,3 +38,11 @@ describe("push notification copy", () => {
     expect(isPushEndpoint("http://fcm.googleapis.com/x")).toBe(false);
   });
 });
+
+describe("sweep timing", () => {
+  it("announces newly found fixtures only in Korean daytime", async () => {
+    const { inDaytime } = await import("../../supabase/functions/push/messages");
+    expect(inDaytime(Date.parse("2026-12-18T06:30:00Z"))).toBe(true); // 15:30 KST
+    expect(inDaytime(Date.parse("2026-12-18T17:00:00Z"))).toBe(false); // 02:00 KST
+  });
+});

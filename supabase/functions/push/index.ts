@@ -8,12 +8,14 @@
 //   stats                (admin)    → { devices, members }
 //   notify       (admin) { kind: "match_created" | "match_result", matchId, force? }
 //                (admin) { kind: "announce", title, body, url? }
-//   reminders                       → evening-before reminders for tomorrow's matches (idempotent;
-//                                     called by the daily schedule and, as a fallback, by app opens)
+//   reminders                       → sweep (idempotent; called by the daily schedule and by app opens):
+//                                     announces upcoming fixtures nobody announced yet (daytime only —
+//                                     e.g. a match added outside the admin form) and sends the
+//                                     evening-before reminders for tomorrow's matches
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { generateVapidKeys, sendWebPush, type PushSubscriptionKeys, type VapidKeys } from "./webpush.ts";
 import {
-  addDays, announceMessage, createdMessage, inReminderWindow, isPushEndpoint, kstDate, reminderMessage, resultMessage,
+  addDays, announceMessage, createdMessage, inDaytime, inReminderWindow, isPushEndpoint, kstDate, reminderMessage, resultMessage,
   type MatchInfo, type PushMessage,
 } from "./messages.ts";
 
@@ -107,6 +109,23 @@ async function deliver(rows: SubRow[], messageFor: (r: SubRow) => PushMessage | 
 }
 
 const allDevices = async () => ((await db.from("push_subscriptions").select("endpoint, p256dh, auth, user_id")).data ?? []) as SubRow[];
+
+/** Upcoming fixtures that were never announced (the admin form announces instantly; this catches the rest). */
+async function announceNewFixtures(now: number): Promise<number> {
+  if (!inDaytime(now)) return 0;
+  const today = kstDate(now);
+  const { data: upcoming } = await db.from("matches").select("id").gte("date", today);
+  if (!upcoming?.length) return 0;
+  const { data: done } = await db.from("push_log").select("key").in("key", upcoming.map(m => `match_created:${m.id}`));
+  const announced = new Set((done ?? []).map(d => d.key));
+  let sent = 0;
+  for (const { id } of upcoming) {
+    if (announced.has(`match_created:${id}`) || !(await claim(`match_created:${id}`))) continue;
+    const info = await matchInfo(id);
+    if (info) sent += await deliver(await allDevices(), () => createdMessage(info));
+  }
+  return sent;
+}
 
 async function reminders(now: number) {
   if (!inReminderWindow(now)) return { sent: 0, reason: "outside the 17–22h window" };
@@ -221,8 +240,11 @@ Deno.serve(async req => {
         return json({ sent: await deliver(await allDevices(), () => msg) });
       }
 
-      case "reminders":
-        return json(await reminders(Date.now()));
+      case "reminders": {
+        const now = Date.now();
+        const announced = await announceNewFixtures(now);
+        return json({ announced, ...(await reminders(now)) });
+      }
 
       default:
         return json({ error: "unknown action" }, 400);
