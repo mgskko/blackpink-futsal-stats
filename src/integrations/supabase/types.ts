@@ -392,6 +392,36 @@ export type Database = {
           },
         ]
       }
+      member_visits: {
+        Row: {
+          day: string
+          last_seen_at: string
+          opens: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          last_seen_at?: string
+          opens?: number
+          user_id: string
+        }
+        Update: {
+          day?: string
+          last_seen_at?: string
+          opens?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_visits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mom_votes: {
         Row: {
           created_at: string
@@ -1114,6 +1144,7 @@ export type Database = {
           name_en: string
         }[]
       }
+      touch_visit: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"

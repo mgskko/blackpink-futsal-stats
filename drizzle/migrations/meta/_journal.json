@@ -71,6 +71,13 @@
       "when": 1797575414517,
       "tag": "0009_enable_push_scheduling_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797577597618,
+      "tag": "0010_create_member_visits",
+      "breakpoints": true
     }
   ]
 }
