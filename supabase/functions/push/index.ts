@@ -5,7 +5,7 @@
 //   subscribe   { subscription }    → save this device for the signed-in member
 //   unsubscribe { endpoint }        → forget this device
 //   test                            → "notifications are on" to the caller's own devices
-//   stats                (admin)    → { devices, members }
+//   stats                (admin)    → { devices, members, on, off, notJoined }  (member names by status)
 //   notify       (admin) { kind: "match_created" | "match_result", matchId, force? }
 //                (admin) { kind: "announce", title, body, url? }
 //   reminders                       → sweep (idempotent; called by the daily schedule and by app opens):
@@ -237,8 +237,36 @@ Deno.serve(async req => {
       case "stats": {
         const me = await caller(req);
         if (!me?.isAdmin) return json({ error: "admins only" }, 403);
-        const devices = await allDevices();
-        return json({ devices: devices.length, members: new Set(devices.map(d => d.user_id)).size });
+        const [devices, { data: profiles }, { data: players }] = await Promise.all([
+          allDevices(),
+          db.from("profiles").select("id, player_id"),
+          db.from("players").select("id, name, is_active, is_member, is_guest"),
+        ]);
+        const devicesOf = new Map<string, number>();
+        devices.forEach(d => devicesOf.set(d.user_id, (devicesOf.get(d.user_id) ?? 0) + 1));
+        const accountsOf = new Map<number, string[]>();
+        (profiles ?? []).forEach(p => {
+          if (p.player_id != null) accountsOf.set(p.player_id, [...(accountsOf.get(p.player_id) ?? []), p.id]);
+        });
+        const on: string[] = [];
+        const off: string[] = [];
+        const notJoined: string[] = [];
+        for (const p of players ?? []) {
+          // active club members only: no guests (용병, 용병2 …) or non-members
+          if (!p.is_active || p.is_member === false || p.is_guest || /^\s*용병\s*\d*\s*$/.test(p.name)) continue;
+          const accounts = accountsOf.get(p.id);
+          if (!accounts?.length) notJoined.push(p.name);
+          else if (accounts.some(a => (devicesOf.get(a) ?? 0) > 0)) on.push(p.name);
+          else off.push(p.name);
+        }
+        const ko = (a: string, b: string) => a.localeCompare(b, "ko");
+        return json({
+          devices: devices.length,
+          members: devicesOf.size,
+          on: on.sort(ko),
+          off: off.sort(ko),
+          notJoined: notJoined.sort(ko),
+        });
       }
 
       case "notify": {
