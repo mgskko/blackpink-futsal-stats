@@ -86,16 +86,33 @@ async function claim(key: string): Promise<boolean> {
   return !error;
 }
 
+/**
+ * Runs a claimed send; if it throws or no device could be reached, the claim is released so the next
+ * sweep (daily schedule / app opens) tries again instead of the notification being lost.
+ */
+async function sendClaimed(key: string, send: () => Promise<{ sent: number; attempted: number }>): Promise<number> {
+  try {
+    const r = await send();
+    if (r.attempted > 0 && r.sent === 0) await db.from("push_log").delete().eq("key", key);
+    return r.sent;
+  } catch (e) {
+    await db.from("push_log").delete().eq("key", key);
+    throw e;
+  }
+}
+
 /** Sends to every given device (20 at a time), drops devices the push service says are gone. */
-async function deliver(rows: SubRow[], messageFor: (r: SubRow) => PushMessage | null): Promise<number> {
+async function deliver(rows: SubRow[], messageFor: (r: SubRow) => PushMessage | null): Promise<{ sent: number; attempted: number }> {
   const keys = await vapid();
   let sent = 0;
+  let attempted = 0;
   const gone: string[] = [];
   for (let i = 0; i < rows.length; i += 20) {
     const batch = rows.slice(i, i + 20).flatMap(r => {
       const msg = messageFor(r);
       return msg ? [{ r, msg }] : [];
     });
+    attempted += batch.length;
     const results = await Promise.all(
       batch.map(({ r, msg }) => sendWebPush(toKeys(r), msg, keys, SUBJECT, { topic: msg.tag, urgency: "high" })),
     );
@@ -105,7 +122,7 @@ async function deliver(rows: SubRow[], messageFor: (r: SubRow) => PushMessage | 
     }
   }
   if (gone.length) await db.from("push_subscriptions").delete().in("endpoint", gone);
-  return sent;
+  return { sent, attempted };
 }
 
 const allDevices = async () => ((await db.from("push_subscriptions").select("endpoint, p256dh, auth, user_id")).data ?? []) as SubRow[];
@@ -120,9 +137,12 @@ async function announceNewFixtures(now: number): Promise<number> {
   const announced = new Set((done ?? []).map(d => d.key));
   let sent = 0;
   for (const { id } of upcoming) {
-    if (announced.has(`match_created:${id}`) || !(await claim(`match_created:${id}`))) continue;
-    const info = await matchInfo(id);
-    if (info) sent += await deliver(await allDevices(), () => createdMessage(info));
+    const key = `match_created:${id}`;
+    if (announced.has(key) || !(await claim(key))) continue;
+    sent += await sendClaimed(key, async () => {
+      const info = await matchInfo(id);
+      return info ? deliver(await allDevices(), () => createdMessage(info)) : { sent: 0, attempted: 0 };
+    });
   }
   return sent;
 }
@@ -133,22 +153,25 @@ async function reminders(now: number) {
   const { data: matches } = await db.from("matches").select("id").eq("date", tomorrow);
   let sent = 0;
   for (const { id } of matches ?? []) {
-    if (!(await claim(`reminder:${id}`))) continue;
-    const info = await matchInfo(id);
-    if (!info) continue;
-    const [devices, { data: profiles }, { data: votes }] = await Promise.all([
-      allDevices(),
-      db.from("profiles").select("id, player_id"),
-      db.from("match_attendance").select("player_id, status").eq("match_id", id),
-    ]);
-    const playerOf = new Map((profiles ?? []).map(p => [p.id as string, p.player_id as number | null]));
-    const attending = new Set((votes ?? []).filter(v => v.status === "attending").map(v => v.player_id));
-    const answered = new Set((votes ?? []).map(v => v.player_id));
-    sent += await deliver(devices, d => {
-      const pid = playerOf.get(d.user_id);
-      if (pid != null && attending.has(pid)) return reminderMessage(info, true);
-      if (pid != null && answered.has(pid)) return null; // said they can't come
-      return reminderMessage(info, false);
+    const key = `reminder:${id}`;
+    if (!(await claim(key))) continue;
+    sent += await sendClaimed(key, async () => {
+      const info = await matchInfo(id);
+      if (!info) return { sent: 0, attempted: 0 };
+      const [devices, { data: profiles }, { data: votes }] = await Promise.all([
+        allDevices(),
+        db.from("profiles").select("id, player_id"),
+        db.from("match_attendance").select("player_id, status").eq("match_id", id),
+      ]);
+      const playerOf = new Map((profiles ?? []).map(p => [p.id as string, p.player_id as number | null]));
+      const attending = new Set((votes ?? []).filter(v => v.status === "attending").map(v => v.player_id));
+      const answered = new Set((votes ?? []).map(v => v.player_id));
+      return deliver(devices, d => {
+        const pid = playerOf.get(d.user_id);
+        if (pid != null && attending.has(pid)) return reminderMessage(info, true);
+        if (pid != null && answered.has(pid)) return null; // said they can't come
+        return reminderMessage(info, false);
+      });
     });
   }
   return { sent };
@@ -202,7 +225,7 @@ Deno.serve(async req => {
         const me = await caller(req);
         if (!me) return json({ error: "sign in first" }, 401);
         const mine = (await allDevices()).filter(d => d.user_id === me.id);
-        const sent = await deliver(mine, () => ({
+        const { sent } = await deliver(mine, () => ({
           title: "알림이 켜졌어요",
           body: "새 경기, 경기 전날 안내, 경기 결과를 이 기기로 알려드릴게요.",
           url: "/my",
@@ -226,18 +249,20 @@ Deno.serve(async req => {
           const text = String(body.body ?? "").trim();
           if (!title || !text) return json({ error: "title and body required" }, 400);
           const msg = announceMessage(title, text, String(body.url ?? "/"));
-          return json({ sent: await deliver(await allDevices(), () => msg) });
+          return json({ sent: (await deliver(await allDevices(), () => msg)).sent });
         }
         const matchId = Number(body.matchId);
         if (!matchId || (body.kind !== "match_created" && body.kind !== "match_result")) {
           return json({ error: "kind and matchId required" }, 400);
         }
         const key = `${body.kind}:${matchId}`;
-        if (!body.force && !(await claim(key))) return json({ sent: 0, skipped: "already sent" });
         const info = await matchInfo(matchId);
         if (!info) return json({ error: "match not found" }, 404);
+        if (!body.force && !(await claim(key))) return json({ sent: 0, skipped: "already sent" });
         const msg = body.kind === "match_created" ? createdMessage(info) : resultMessage(info);
-        return json({ sent: await deliver(await allDevices(), () => msg) });
+        const devices = await allDevices();
+        const send = () => deliver(devices, () => msg);
+        return json({ sent: body.force ? (await send()).sent : await sendClaimed(key, send) });
       }
 
       case "reminders": {
