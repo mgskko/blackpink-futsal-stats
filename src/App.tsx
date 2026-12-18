@@ -7,6 +7,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { pokeReminders } from "@/lib/push";
 import { PushOnboardingSheet } from "@/components/PushCard";
+import { touchVisit } from "@/lib/activity";
+import { useAuth } from "@/hooks/useAuth";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/hooks/useAuth";
 import BottomNav from "@/components/BottomNav";
@@ -98,6 +100,19 @@ function PushBridge() {
   return null;
 }
 
+/** Signed-in members leave a "seen today" mark when they open (or come back to) the app. */
+function VisitTracker() {
+  const { user } = useAuth();
+  useEffect(() => {
+    if (!user) return;
+    touchVisit(user.id);
+    const onVisible = () => document.visibilityState === "visible" && touchVisit(user.id);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [user]);
+  return null;
+}
+
 function AppRoutes() {
   return (
     <PageStage
@@ -143,6 +158,7 @@ const App = () => (
               <FetchBar />
               <PushBridge />
               <PushOnboardingSheet />
+              <VisitTracker />
               <div className="relative mx-auto min-h-screen max-w-lg overflow-x-clip bg-background safe-bottom">
                 <AppRoutes />
                 <BottomNav />
