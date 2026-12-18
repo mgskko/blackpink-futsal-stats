@@ -57,6 +57,20 @@
       "when": 1796199611191,
       "tag": "0007_split_club_settings_admin_write_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797575383706,
+      "tag": "0008_create_push_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797575414517,
+      "tag": "0009_enable_push_scheduling_extensions",
+      "breakpoints": true
     }
   ]
 }
