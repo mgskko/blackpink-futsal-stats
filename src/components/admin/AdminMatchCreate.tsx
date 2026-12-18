@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { localISODate } from "@/lib/utils";
+import { notifyMatch } from "@/lib/push";
 import { Chip } from "@/components/admin/AdminStep";
 
 const AGE_CATEGORIES = [
@@ -155,6 +156,12 @@ const AdminMatchCreate = ({ onCreated }: { onCreated?: (matchId: number) => void
 
       ["matches", "teams", "results", "rosters"].forEach(k => queryClient.invalidateQueries({ queryKey: [k] }));
       toast({ title: "경기가 등록되었습니다 ⚽", description: "이어서 기록을 입력할 수 있어요." });
+      // upcoming fixture: members with notifications on hear about it (once per match)
+      if (date >= localISODate()) {
+        notifyMatch("match_created", match.id)
+          .then(r => r.sent && toast({ title: `회원 ${r.sent}명에게 새 경기 알림을 보냈어요` }))
+          .catch(() => {});
+      }
       onCreated?.(match.id);
       navigate(`/admin/match/${match.id}`);
     } catch (err: any) {

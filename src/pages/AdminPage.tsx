@@ -2,8 +2,9 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  AlertCircle, CalendarClock, CheckCircle2, ChevronRight, ClipboardCheck, History, KeyRound, Plus, Receipt, Shield, UserCog, Wallet, LayoutGrid,
+  AlertCircle, BellRing, CalendarClock, CheckCircle2, ChevronRight, ClipboardCheck, History, KeyRound, Plus, Receipt, Shield, UserCog, Wallet, LayoutGrid,
 } from "lucide-react";
+import AdminNotify from "@/components/admin/AdminNotify";
 import PageHeader from "@/components/PageHeader";
 import AdminGate from "@/components/admin/AdminGate";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -18,9 +19,10 @@ import { useAllFutsalData, getMatchResult, getMatchSides, type Match } from "@/h
 import { localISODate, parseLocalDate } from "@/lib/utils";
 import { useAllQuarters } from "@/hooks/useSquadTable";
 
-type ToolKey = "attendance" | "dues" | "fines" | "players" | "history" | "depth" | "roles";
+type ToolKey = "notify" | "attendance" | "dues" | "fines" | "players" | "history" | "depth" | "roles";
 
 const TOOLS: { key: ToolKey; label: string; desc: string; icon: typeof Wallet; render: () => ReactNode }[] = [
+  { key: "notify", label: "알림 보내기", desc: "알림 켠 회원에게 공지", icon: BellRing, render: () => <AdminNotify /> },
   { key: "attendance", label: "참석 체크", desc: "경기별 참석/불참", icon: ClipboardCheck, render: () => <AdminAttendance /> },
   { key: "players", label: "선수 관리", desc: "등록 · 등번호 · 사진", icon: UserCog, render: () => <AdminPlayerManage /> },
   { key: "dues", label: "회비", desc: "월 회비 · 장부", icon: Wallet, render: () => <AdminTreasury /> },
