@@ -39,6 +39,12 @@ export function addDays(iso: string, days: number): string {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
+/** Daytime in Korea (08:00–21:59): new-fixture announcements found by the sweep wait for it. */
+export const inDaytime = (now: number): boolean => {
+  const h = kstHour(now);
+  return h >= 8 && h < 22;
+};
+
 /** The evening before a match: 17:00–21:59 in Korea. */
 export const inReminderWindow = (now: number): boolean => {
   const h = kstHour(now);
