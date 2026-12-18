@@ -4,6 +4,9 @@ import path from "path";
 import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
+// Workbox evaluates this callback in the service worker, where `self` provides the app origin.
+declare const self: { location: { origin: string } };
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
