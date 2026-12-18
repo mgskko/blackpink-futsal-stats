@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
           },
         ],
         // Announces a new version to open windows (see public/sw-update.js and src/lib/appUpdate.ts)
-        importScripts: ["sw-update.js"],
+        importScripts: ["sw-update.js", "sw-push.js"],
       },
       manifest: {
         name: "Bunnies FC",

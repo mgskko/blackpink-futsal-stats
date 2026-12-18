@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
+import { notifyMatch } from "@/lib/push";
 import { Trash2, Edit, Plus, Save, AlertTriangle, UserPlus, Star, X, Search, Link2, Sigma } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { MATCH_FORMATS, DEFAULT_FORMAT } from "@/lib/positions";
@@ -336,6 +337,10 @@ const AdminMatchEdit = ({ fixedMatchId, onDeleted }: AdminMatchEditProps = {}) =
       }
       invalidateAll();
       toast({ title: "스코어가 수정되었습니다! ✅" });
+      // the first time a score is saved, members get the result (later corrections stay quiet)
+      notifyMatch("match_result", matchId)
+        .then(r => r.sent && toast({ title: `회원 ${r.sent}명에게 결과 알림을 보냈어요` }))
+        .catch(() => {});
       } catch (err: any) {
       toast({ title: "오류", description: err.message, variant: "destructive" });
     } finally { setSaving(false); }

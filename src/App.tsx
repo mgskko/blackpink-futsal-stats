@@ -1,10 +1,11 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { pokeReminders } from "@/lib/push";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/hooks/useAuth";
 import BottomNav from "@/components/BottomNav";
@@ -80,6 +81,22 @@ const queryClient = new QueryClient({
   },
 });
 
+/** Tapping a notification while the app is open routes in place; app opens also nudge due reminders. */
+function PushBridge() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    pokeReminders();
+    const sw = navigator.serviceWorker;
+    if (!sw) return;
+    const onMessage = (e: MessageEvent<{ type?: string; path?: string }>) => {
+      if (e.data?.type === "BFC_OPEN" && typeof e.data.path === "string" && e.data.path.startsWith("/")) navigate(e.data.path);
+    };
+    sw.addEventListener("message", onMessage);
+    return () => sw.removeEventListener("message", onMessage);
+  }, [navigate]);
+  return null;
+}
+
 function AppRoutes() {
   return (
     <PageStage
@@ -123,6 +140,7 @@ const App = () => (
             <Sonner position="top-center" offset="calc(env(safe-area-inset-top) + 12px)" />
             <BrowserRouter>
               <FetchBar />
+              <PushBridge />
               <div className="relative mx-auto min-h-screen max-w-lg overflow-x-clip bg-background safe-bottom">
                 <AppRoutes />
                 <BottomNav />

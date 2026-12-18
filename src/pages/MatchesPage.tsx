@@ -7,6 +7,7 @@ import { useAllFutsalData, getMatchResult, getMatchSides } from "@/hooks/useFuts
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import PageHeader from "@/components/PageHeader";
+import { PushPrompt } from "@/components/PushCard";
 import SportToggle from "@/components/SportToggle";
 import GlassSegmented from "@/components/GlassSegmented";
 import SeasonHero, { type ResultKind, type SeasonRecord } from "@/components/match/SeasonHero";
@@ -165,6 +166,7 @@ const MatchesPage = () => {
       )}
 
       <SeasonHero record={record} next={next} isEn={isEn} onOpenMatch={id => navigate(`/match/${id}`)} />
+      {user && <PushPrompt />}
 
       <div className="glass-bar sticky z-30 space-y-2 px-4 pb-3 pt-4" style={{ top: "calc(env(safe-area-inset-top) + 3.75rem)" }}>
         <GlassSegmented
