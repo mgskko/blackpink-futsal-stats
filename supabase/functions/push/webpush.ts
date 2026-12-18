@@ -17,6 +17,10 @@ export interface VapidKeys {
 
 const enc = new TextEncoder();
 
+// WebCrypto and fetch require an ArrayBuffer-backed view; copying also normalizes
+// Uint8Array<ArrayBufferLike> values returned by generic byte helpers.
+const bufferSource = (bytes: Uint8Array): Uint8Array<ArrayBuffer> => new Uint8Array(bytes);
+
 export function b64urlEncode(bytes: Uint8Array): string {
   let s = "";
   for (const b of bytes) s += String.fromCharCode(b);
@@ -59,8 +63,12 @@ export async function vapidJwt(audience: string, subject: string, privateJwk: Js
 }
 
 async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, bytes: number): Promise<Uint8Array> {
-  const key = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, key, bytes * 8));
+  const key = await crypto.subtle.importKey("raw", bufferSource(ikm), "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits(
+    { name: "HKDF", hash: "SHA-256", salt: bufferSource(salt), info: bufferSource(info) },
+    key,
+    bytes * 8,
+  ));
 }
 
 /**
@@ -78,7 +86,7 @@ export async function encryptPayload(
     testing?.senderKeys ??
     ((await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"])) as CryptoKeyPair);
   const asPublic = new Uint8Array(await crypto.subtle.exportKey("raw", sender.publicKey));
-  const uaKey = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const uaKey = await crypto.subtle.importKey("raw", bufferSource(uaPublic), { name: "ECDH", namedCurve: "P-256" }, false, []);
   const ecdhSecret = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, sender.privateKey, 256));
 
   const keyInfo = concat(enc.encode("WebPush: info\0"), uaPublic, asPublic);
@@ -88,8 +96,12 @@ export async function encryptPayload(
   const nonce = await hkdf(salt, ikm, enc.encode("Content-Encoding: nonce\0"), 12);
 
   const record = concat(plaintext, new Uint8Array([2])); // 0x02 = last (and only) record, no padding
-  const aes = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
-  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aes, record));
+  const aes = await crypto.subtle.importKey("raw", bufferSource(cek), "AES-GCM", false, ["encrypt"]);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: bufferSource(nonce) },
+    aes,
+    bufferSource(record),
+  ));
 
   const rs = new Uint8Array(4);
   new DataView(rs.buffer).setUint32(0, 4096);
@@ -124,7 +136,7 @@ export async function sendWebPush(
     };
     // Topic replaces an undelivered message with the same topic (max 32 url-safe chars)
     if (opts.topic) headers.Topic = opts.topic.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
-    const res = await fetch(sub.endpoint, { method: "POST", headers, body });
+    const res = await fetch(sub.endpoint, { method: "POST", headers, body: bufferSource(body) });
     return { endpoint: sub.endpoint, status: res.status, gone: res.status === 404 || res.status === 410 };
   } catch {
     return { endpoint: sub.endpoint, status: 0, gone: false };
