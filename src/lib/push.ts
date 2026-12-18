@@ -73,7 +73,15 @@ export const notifyMatch = (kind: "match_created" | "match_result", matchId: num
   call<{ sent?: number; skipped?: string }>({ action: "notify", kind, matchId });
 export const notifyAnnouncement = (title: string, body: string, url = "/") =>
   call<{ sent?: number }>({ action: "notify", kind: "announce", title, body, url });
-export const pushStats = () => call<{ devices: number; members: number }>({ action: "stats" });
+export interface PushStats {
+  devices: number;
+  members: number;
+  /** active club members by notification status (names) */
+  on?: string[];
+  off?: string[];
+  notJoined?: string[];
+}
+export const pushStats = () => call<PushStats>({ action: "stats" });
 
 /**
  * Evening-before reminders also go out when anyone opens the app (the server sends each match's
