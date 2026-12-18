@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import RootErrorBoundary from "./components/RootErrorBoundary";
-import "@fontsource-variable/big-shoulders-display/index.css";
+import "@fontsource-variable/big-shoulders-display";
 import "./index.css";
 import "./i18n";
 import { installAppUpdateHandling } from "./lib/appUpdate";
