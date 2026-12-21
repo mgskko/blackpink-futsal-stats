@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import SignInHero from "@/components/SignInHero";
 import PageHeader from "@/components/PageHeader";
 import { PushCard } from "@/components/PushCard";
+import { RecapCard } from "@/components/recap/RecapGate";
 import NicknameEditor from "@/components/my/NicknameEditor";
 import Tilt3D from "@/components/fx/Tilt3D";
 import PlayerAvatar from "@/components/player/PlayerAvatar";
@@ -135,6 +136,7 @@ const MyPage = () => {
       <PageHeader title="MY PAGE" subtitle={isEn ? `Welcome, ${displayName(linkedPlayer)}` : `${linkedPlayer.name}님, 환영합니다`} />
 
       <div className="px-4 space-y-4">
+        <RecapCard />
         <PushCard />
         {/* Profile card (3D tilt) */}
         <Tilt3D max={8} className="rounded-3xl">

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { pokeReminders } from "@/lib/push";
 import { PushOnboardingSheet } from "@/components/PushCard";
+import { RecapGate } from "@/components/recap/RecapGate";
 import { touchVisit } from "@/lib/activity";
 import { useAuth } from "@/hooks/useAuth";
 import { ThemeProvider } from "next-themes";
@@ -145,6 +146,17 @@ function AppRoutes() {
   );
 }
 
+/** The year story takes the screen first; the notification sheet waits its turn. */
+function Prompts() {
+  const [recapOpen, setRecapOpen] = useState(false);
+  return (
+    <>
+      <RecapGate onOpenChange={setRecapOpen} />
+      {!recapOpen && <PushOnboardingSheet />}
+    </>
+  );
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <MotionConfig reducedMotion="user">
@@ -157,7 +169,7 @@ const App = () => (
             <BrowserRouter>
               <FetchBar />
               <PushBridge />
-              <PushOnboardingSheet />
+              <Prompts />
               <VisitTracker />
               <div className="relative mx-auto min-h-screen max-w-lg overflow-x-clip bg-background safe-bottom">
                 <AppRoutes />
