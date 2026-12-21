@@ -32,13 +32,27 @@ function markSeen(userId: string, year = recapYear()) {
 export function RecapGate({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   const { user, profile } = useAuth();
   const year = recapYear();
-  const { recap } = useRecap(profile?.player_id, year);
+  // nothing is fetched for the recap until this member could actually be shown one
+  const wanted = !!user && !!profile?.player_id && !hasSeenRecap(user.id, year);
+  const [ready, setReady] = useState(false);
+  const { recap } = useRecap(profile?.player_id, year, wanted && ready);
   const [open, setOpen] = useState(false);
+
+  // wait for the app to go quiet before loading the story's data
+  useEffect(() => {
+    if (!wanted) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(() => setReady(true), { timeout: 4000 });
+      return () => (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id);
+    }
+    const t = window.setTimeout(() => setReady(true), 2500);
+    return () => window.clearTimeout(t);
+  }, [wanted]);
 
   useEffect(() => {
     if (!user || !recap?.hasData || hasSeenRecap(user.id, year)) return;
-    // let the home screen paint first, then take over
-    const t = window.setTimeout(() => setOpen(true), 1200);
+    const t = window.setTimeout(() => setOpen(true), 500);
     return () => window.clearTimeout(t);
   }, [user, recap, year]);
 
@@ -62,6 +76,7 @@ export function RecapGate({ onOpenChange }: { onOpenChange?: (open: boolean) => 
 export function RecapCard() {
   const { user, profile } = useAuth();
   const year = recapYear();
+  // MY already reads the quarter log, so the story costs nothing extra here
   const { recap } = useRecap(profile?.player_id, year);
   const [open, setOpen] = useState(false);
   if (!recap?.hasData) return null;

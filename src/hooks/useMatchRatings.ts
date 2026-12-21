@@ -13,8 +13,9 @@ export interface RatingOverrideRow {
 }
 
 /** All admin rating overrides (global, cached once). */
-export function useRatingOverrides() {
+export function useRatingOverrides(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["match_rating_overrides"],
     queryFn: async () => {
       const { data, error } = await (supabase as any)
@@ -61,8 +62,8 @@ export function useMatchOverrideMap(matchId: number) {
 }
 
 /** Overrides for every match keyed as `${matchId}:${playerId}` (season aggregation). */
-export function useKeyedOverrideMap() {
-  const { data } = useRatingOverrides();
+export function useKeyedOverrideMap(enabled = true) {
+  const { data } = useRatingOverrides(enabled);
   return useMemo(() => {
     const m = new Map<string, number>();
     (data ?? []).forEach(o => m.set(`${o.match_id}:${o.player_id}`, o.rating));

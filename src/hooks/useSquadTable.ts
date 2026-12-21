@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { getPlayerStats, type Match, type MatchQuarter, type Player } from "@/hooks/useFutsalData";
+import { getPlayerStats, useTable, type Match, type MatchQuarter, type Player } from "@/hooks/useFutsalData";
 import { computeSeasonRatings } from "@/hooks/useSeasonRating";
 import { useKeyedOverrideMap } from "@/hooks/useMatchRatings";
 import { useFines } from "@/hooks/useFines";
@@ -9,26 +9,17 @@ import { getMOMRanking } from "@/hooks/useAdvancedStats";
 import { ALL_SLOTS, type RoleKey } from "@/lib/positions";
 import type { useAllFutsalData } from "@/hooks/useFutsalData";
 
-/** Every quarter of every match (paginated). Shared cache key with the rest of the app. */
-export function useAllQuarters() {
-  return useQuery({
-    queryKey: ["all_match_quarters"],
-    queryFn: async () => {
-      let all: MatchQuarter[] = [];
-      for (let from = 0; ; from += 1000) {
-        const { data, error } = await (supabase as any).from("match_quarters").select("*").range(from, from + 999);
-        if (error) throw error;
-        if (!data || data.length === 0) break;
-        all = all.concat(data as MatchQuarter[]);
-        if (data.length < 1000) break;
-      }
-      return all;
-    },
-  });
+/**
+ * Every quarter of every match — by far the heaviest table (the lineup of each quarter).
+ * Cached on the device like the other club tables, and only fetched by screens that read it.
+ */
+export function useAllQuarters(enabled = true) {
+  return useTable<MatchQuarter>("match_quarters", enabled);
 }
 
-export function useMomVotes() {
+export function useMomVotes(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["mom_votes_all"],
     queryFn: async () => {
       const { data } = await supabase.from("mom_votes").select("match_id, voted_player_id");

@@ -12,16 +12,24 @@ export function recapYear(now = new Date()): string {
   return now.getMonth() >= 11 ? String(y) : String(y - 1);
 }
 
-/** One member's year story, built from the club's records already in the cache. */
-export function useRecap(playerId: number | null | undefined, year = recapYear()): { recap: Recap | null; isLoading: boolean } {
+/**
+ * One member's year story. `enabled` is false until the story is actually about to be shown, so
+ * opening the app never pays for the quarter log, the votes and the rating overrides.
+ */
+export function useRecap(
+  playerId: number | null | undefined,
+  year = recapYear(),
+  enabled = true,
+): { recap: Recap | null; isLoading: boolean } {
+  const on = enabled && !!playerId;
   const data = useAllFutsalData();
   const { players, matches, teams, results, rosters, goalEvents, isLoading } = data;
-  const { data: quarters = [], isLoading: qLoading } = useAllQuarters();
-  const { data: votes = [] } = useMomVotes();
-  const overrideKeyed = useKeyedOverrideMap();
+  const { data: quarters = [], isLoading: qLoading } = useAllQuarters(on);
+  const { data: votes = [] } = useMomVotes(on);
+  const overrideKeyed = useKeyedOverrideMap(on);
 
   const recap = useMemo(() => {
-    if (!playerId || isLoading || qLoading || !players.length) return null;
+    if (!on || !playerId || isLoading || qLoading || !players.length) return null;
     const today = localISODate();
     const momByMatch = new Map<number, number>();
     yearMatches(matches, year, today).forEach(m => {
@@ -46,7 +54,7 @@ export function useRecap(playerId: number | null | undefined, year = recapYear()
       overrideKeyed,
       today,
     });
-  }, [playerId, year, players, matches, teams, results, rosters, goalEvents, quarters, votes, overrideKeyed, isLoading, qLoading]);
+  }, [on, playerId, year, players, matches, teams, results, rosters, goalEvents, quarters, votes, overrideKeyed, isLoading, qLoading]);
 
-  return { recap, isLoading: isLoading || qLoading };
+  return { recap, isLoading: on && (isLoading || qLoading) };
 }

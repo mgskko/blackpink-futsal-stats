@@ -19,11 +19,16 @@ const PAGE = 1000;
  * instead of one round trip after another.
  */
 async function fetchAll<T>(table: string): Promise<T[]> {
-  const first = await (supabase as any).from(table).select("*", { count: "exact" }).order("id").range(0, PAGE - 1);
+  // No exact count on the first page: every club table fits in one page, and asking the database to
+  // count all rows of every table on each launch is work nobody reads.
+  const first = await (supabase as any).from(table).select("*").order("id").range(0, PAGE - 1);
   if (first.error) throw first.error;
   const rows = (first.data ?? []) as T[];
-  const total: number = first.count ?? rows.length;
-  if (rows.length < PAGE || total <= PAGE) return rows;
+  if (rows.length < PAGE) return rows;
+  // a full page means there may be more: now it is worth asking how many
+  const counted = await (supabase as any).from(table).select("id", { count: "exact", head: true });
+  const total: number = counted.count ?? rows.length;
+  if (total <= PAGE) return rows;
   const rest = await Promise.all(
     Array.from({ length: Math.ceil(total / PAGE) - 1 }, (_, i) =>
       (supabase as any).from(table).select("*").order("id").range((i + 1) * PAGE, (i + 2) * PAGE - 1),
@@ -68,12 +73,31 @@ function writeTableCache(table: string, data: unknown[]) {
   }
 }
 
-function useTable<T>(table: string) {
-  const cached = readTableCache<T>(table);
+/**
+ * index.html starts the public tables downloading before this bundle has even parsed, which on a
+ * phone saves about a second. The first read of a table takes that response instead of opening a
+ * second request; anything unexpected falls through to the normal fetch.
+ */
+function takePrefetched<T>(table: string): Promise<T[] | null> {
+  const store = (window as Window & { __bfcPrefetch?: Record<string, Promise<unknown>> }).__bfcPrefetch;
+  const p = store?.[table];
+  if (!p) return Promise.resolve(null);
+  delete store![table];
+  return p.then(d => (Array.isArray(d) && d.length < PAGE ? (d as T[]) : null)).catch(() => null);
+}
+
+/**
+ * One club table, kept on the device: the saved copy renders at once and is refreshed behind it.
+ * `enabled: false` keeps a heavy table (the quarter log) off screens that never read it — including
+ * the cost of parsing its saved copy.
+ */
+export function useTable<T>(table: string, enabled = true) {
+  const cached = enabled ? readTableCache<T>(table) : undefined;
   return useQuery({
+    enabled,
     queryKey: [table],
     queryFn: async () => {
-      const data = await fetchAll<T>(table);
+      const data = (await takePrefetched<T>(table)) ?? (await fetchAll<T>(table));
       writeTableCache(table, data);
       return data;
     },
@@ -125,7 +149,9 @@ export function useAllFutsalData() {
   const rosters = useRosters();
   const goalEvents = useGoalEvents();
 
-  const isLoading = players.isLoading || venues.isLoading || matches.isLoading || teams.isLoading || results.isLoading || rosters.isLoading || goalEvents.isLoading;
+  // the match list only needs the fixtures and the scoreline, so it must not wait for the rest
+  const coreLoading = matches.isLoading || teams.isLoading || results.isLoading || venues.isLoading;
+  const isLoading = coreLoading || players.isLoading || rosters.isLoading || goalEvents.isLoading;
 
   return {
     players: players.data ?? [],
@@ -136,6 +162,7 @@ export function useAllFutsalData() {
     rosters: rosters.data ?? [],
     goalEvents: goalEvents.data ?? [],
     isLoading,
+    coreLoading,
   };
 }
 
