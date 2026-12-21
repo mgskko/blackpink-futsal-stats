@@ -18,20 +18,26 @@ const PAGE = 1000;
  * The first page also returns the row count, so any further pages load in parallel
  * instead of one round trip after another.
  */
+/** A request that never answers must fail, not hold the screen for ever. */
+const REQUEST_TIMEOUT_MS = 10_000;
+type Answer = { data: unknown; error: unknown; count?: number | null };
+const withTimeout = (q: { abortSignal: (s: AbortSignal) => PromiseLike<Answer> }): PromiseLike<Answer> =>
+  q.abortSignal(AbortSignal.timeout(REQUEST_TIMEOUT_MS));
+
 async function fetchAll<T>(table: string): Promise<T[]> {
   // No exact count on the first page: every club table fits in one page, and asking the database to
   // count all rows of every table on each launch is work nobody reads.
-  const first = await (supabase as any).from(table).select("*").order("id").range(0, PAGE - 1);
+  const first = await withTimeout((supabase as any).from(table).select("*").order("id").range(0, PAGE - 1));
   if (first.error) throw first.error;
   const rows = (first.data ?? []) as T[];
   if (rows.length < PAGE) return rows;
   // a full page means there may be more: now it is worth asking how many
-  const counted = await (supabase as any).from(table).select("id", { count: "exact", head: true });
+  const counted = await withTimeout((supabase as any).from(table).select("id", { count: "exact", head: true }));
   const total: number = counted.count ?? rows.length;
   if (total <= PAGE) return rows;
   const rest = await Promise.all(
     Array.from({ length: Math.ceil(total / PAGE) - 1 }, (_, i) =>
-      (supabase as any).from(table).select("*").order("id").range((i + 1) * PAGE, (i + 2) * PAGE - 1),
+      withTimeout((supabase as any).from(table).select("*").order("id").range((i + 1) * PAGE, (i + 2) * PAGE - 1)),
     ),
   );
   for (const r of rest) {
@@ -151,6 +157,14 @@ export function useAllFutsalData() {
 
   // the match list only needs the fixtures and the scoreline, so it must not wait for the rest
   const coreLoading = matches.isLoading || teams.isLoading || results.isLoading || venues.isLoading;
+  // nothing to show and the database did not answer: the screen says so rather than spinning
+  const coreFailed = !matches.data?.length && (matches.isError || teams.isError || results.isError);
+  const retryCore = () => {
+    void matches.refetch();
+    void teams.refetch();
+    void results.refetch();
+    void venues.refetch();
+  };
   const isLoading = coreLoading || players.isLoading || rosters.isLoading || goalEvents.isLoading;
 
   return {
@@ -163,6 +177,8 @@ export function useAllFutsalData() {
     goalEvents: goalEvents.data ?? [],
     isLoading,
     coreLoading,
+    coreFailed,
+    retryCore,
   };
 }
 
