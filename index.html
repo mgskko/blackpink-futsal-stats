@@ -27,6 +27,7 @@
           } catch (e) {}
           out[t] = fetch(url + "/rest/v1/" + t + "?select=*&order=id&limit=1000", {
             headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/json" },
+            signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined,
           })
             .then(function (r) { return r.ok ? r.json() : null; })
             .catch(function () { return null; });

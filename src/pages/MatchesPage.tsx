@@ -1,4 +1,5 @@
 import { MatchListSkeleton } from "@/components/loading/Skeletons";
+import ServerDown, { useWaitedTooLong } from "@/components/loading/ServerDown";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogIn, PenSquare } from "lucide-react";
@@ -47,13 +48,16 @@ function useAttendanceCounts(enabled: boolean) {
 const MatchesPage = () => {
   const navigate = useNavigate();
   const { user, isAdmin, loading: authLoading } = useAuth();
-  const { matches: allSportMatches, venues, teams, results, coreLoading } = useAllFutsalData();
+  const { matches: allSportMatches, venues, teams, results, coreLoading, coreFailed, retryCore } = useAllFutsalData();
   const [sport, setSport] = useState<SportFilter>("all");
   const [view, setView] = useState<"results" | "fixtures">("results");
   const attendanceCounts = useAttendanceCounts(!!user);
   const { t, i18n } = useTranslation();
   const isEn = (i18n.language ?? "ko").startsWith("en");
   const teamName = useTeamName();
+
+  // nothing on screen and the database still has not answered: say so rather than spin
+  const tooSlow = useWaitedTooLong(coreLoading && !allSportMatches.length);
 
   const matches = useMemo(() => filterMatchesBySport(allSportMatches, sport), [allSportMatches, sport]);
 
@@ -127,6 +131,7 @@ const MatchesPage = () => {
   }, [visible, isEn]);
 
   // Club records are public: never hold the home screen for the sign-in check.
+  if (coreFailed || tooSlow) return <ServerDown onRetry={retryCore} isEn={isEn} />;
   if (coreLoading) return <MatchListSkeleton />;
 
   const statusLabel = (s: MatchStatus) =>
