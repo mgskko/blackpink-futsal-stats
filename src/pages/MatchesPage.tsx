@@ -47,7 +47,7 @@ function useAttendanceCounts(enabled: boolean) {
 const MatchesPage = () => {
   const navigate = useNavigate();
   const { user, isAdmin, loading: authLoading } = useAuth();
-  const { matches: allSportMatches, venues, teams, results, isLoading } = useAllFutsalData();
+  const { matches: allSportMatches, venues, teams, results, coreLoading } = useAllFutsalData();
   const [sport, setSport] = useState<SportFilter>("all");
   const [view, setView] = useState<"results" | "fixtures">("results");
   const attendanceCounts = useAttendanceCounts(!!user);
@@ -127,7 +127,7 @@ const MatchesPage = () => {
   }, [visible, isEn]);
 
   // Club records are public: never hold the home screen for the sign-in check.
-  if (isLoading) return <MatchListSkeleton />;
+  if (coreLoading) return <MatchListSkeleton />;
 
   const statusLabel = (s: MatchStatus) =>
     s === "win" ? t("matches.win") : s === "loss" ? t("matches.loss") : s === "draw" ? t("matches.draw") : t("matches.scheduled");
