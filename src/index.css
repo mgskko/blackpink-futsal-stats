@@ -462,6 +462,8 @@
   :root[data-nav="theme"]::view-transition-new(root) { animation: vt-reveal 0.6s cubic-bezier(0.32, 0.72, 0, 1) both; }
 }
 @keyframes shine { 0%, 58% { transform: translateX(-130%); } 88%, 100% { transform: translateX(130%); } }
+/* year recap: the story's progress segment fills over the scene's time */
+@keyframes recap-bar { from { width: 0; } to { width: 100%; } }
 @keyframes ball-spin { to { transform: rotate(360deg); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes vt-push-out { to { transform: translateX(-30%); filter: brightness(0.92); } }
