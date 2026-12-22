@@ -85,6 +85,13 @@
       "when": 1797773199164,
       "tag": "0011_restrict_member_data_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797913148898,
+      "tag": "0012_create_club_snapshot",
+      "breakpoints": true
     }
   ]
 }
