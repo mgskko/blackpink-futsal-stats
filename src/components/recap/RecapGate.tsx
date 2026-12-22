@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { recapYear, useRecap } from "@/hooks/useRecap";
 import YearRecap from "@/components/recap/YearRecap";
+import { headlineText } from "@/lib/recap";
 
 /**
  * The year recap opens by itself the first time a member signs in (or next opens the app) once
@@ -75,6 +77,8 @@ export function RecapGate({ onOpenChange }: { onOpenChange?: (open: boolean) => 
 /** MY tab: replay this year's story whenever they want. */
 export function RecapCard() {
   const { user, profile } = useAuth();
+  const { i18n } = useTranslation();
+  const isEn = (i18n.language ?? i18n.resolvedLanguage ?? "ko").startsWith("en");
   const year = recapYear();
   // MY already reads the quarter log, so the story costs nothing extra here
   const { recap } = useRecap(profile?.player_id, year);
@@ -94,7 +98,7 @@ export function RecapCard() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-jersey text-[26px] font-black leading-none text-kit-ink">{year} RECAP</span>
-          <span className="mt-1 block text-[13px] text-white/65">{recap.headline}</span>
+          <span className="mt-1 block text-[13px] text-white/65">{headlineText(recap.headline, isEn)}</span>
         </span>
         <ChevronRight size={18} className="shrink-0 text-white/40" />
       </motion.button>

@@ -11,28 +11,32 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Bunnies FC" />
     <link rel="apple-touch-icon" href="/pwa-icon-512.png" />
-    <!-- Start the club's public tables downloading now, in parallel with the app's own JavaScript.
+    <!-- Start the fixtures downloading now, in parallel with the app's own JavaScript.
          Without this the first request waits for the whole bundle to parse (about a second on a phone).
-         Only tables every visitor may read, with the same publishable key the app ships anyway. -->
+         club_core() returns the fixtures, teams, scorelines and venues in ONE request: the database
+         charges about the same second for any request, so four of them cost four times as much and
+         hold four connections. Only records every visitor may read, with the publishable key the app
+         ships anyway. -->
     <script>
       (function () {
         var url = "%VITE_SUPABASE_URL%", key = "%VITE_SUPABASE_PUBLISHABLE_KEY%";
         if (!url || url.charAt(0) === "%" || !key || key.charAt(0) === "%") return;
-        var out = {};
-        ["matches", "teams", "results", "venues"].forEach(function (t) {
-          // a copy saved moments ago is still good; don't spend the data again
-          try {
+        // copies saved moments ago are still good; don't spend the data again
+        try {
+          var fresh = ["matches", "teams", "results", "venues"].every(function (t) {
             var saved = JSON.parse(localStorage.getItem("bfc:table:" + t) || "null");
-            if (saved && Date.now() - saved.t < 60000) return;
-          } catch (e) {}
-          out[t] = fetch(url + "/rest/v1/" + t + "?select=*&order=id&limit=1000", {
+            return saved && Date.now() - saved.t < 60000;
+          });
+          if (fresh) return;
+        } catch (e) {}
+        window.__bfcPrefetch = {
+          core: fetch(url + "/rest/v1/rpc/club_core", {
             headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/json" },
             signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined,
           })
             .then(function (r) { return r.ok ? r.json() : null; })
-            .catch(function () { return null; });
-        });
-        window.__bfcPrefetch = out;
+            .catch(function () { return null; }),
+        };
       })();
     </script>
     <!-- paint the right canvas before any CSS/JS arrives: no white or black flash on launch -->
