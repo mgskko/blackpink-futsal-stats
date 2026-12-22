@@ -1126,7 +1126,8 @@ export type Database = {
     }
     Functions: {
       add_admin_by_email: { Args: { admin_email: string }; Returns: string }
-      club_snapshot: { Args: { p_scope?: string }; Returns: Json }
+      club_core: { Args: Record<PropertyKey, never>; Returns: Json }
+      club_rest: { Args: Record<PropertyKey, never>; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

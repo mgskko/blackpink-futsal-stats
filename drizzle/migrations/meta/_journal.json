@@ -92,6 +92,13 @@
       "when": 1797913148898,
       "tag": "0012_create_club_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797913576201,
+      "tag": "0013_split_club_snapshot_functions",
+      "breakpoints": true
     }
   ]
 }
