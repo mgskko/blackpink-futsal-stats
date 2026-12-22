@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRecap, recapScenes, yearMatches, type RecapInput } from "./recap";
+import { buildRecap, headlineText, recapScenes, yearMatches, type RecapInput } from "./recap";
 import type { GoalEvent, Match, MatchQuarter, Player, Result, Roster, Team } from "@/hooks/useFutsalData";
 
 const player = (id: number, name: string, extra: Partial<Player> = {}): Player =>
@@ -124,8 +124,52 @@ describe("year recap", () => {
   });
 
   it("writes a headline and lists the scenes to show", () => {
-    expect(r.headline).toContain("2026");
+    expect(r.headline.year).toBe("2026");
+    expect(headlineText(r.headline, false)).toContain("2026");
     expect(recapScenes(r)).toEqual(["intro", "apps", "attack", "bestMatch", "rating", "mom", "partner", "position", "record", "card"]);
+  });
+
+  it("tells the headline in either language, without leaving Korean behind", () => {
+    const en = headlineText(r.headline, true);
+    const ko = headlineText(r.headline, false);
+    expect(en).not.toBe(ko);
+    expect(en).not.toMatch(/[\uac00-\ud7a3]/); // no Hangul in the English line
+    expect(ko).toMatch(/[\uac00-\ud7a3]/);
+    // every headline a member can land on reads in both languages
+    for (const key of ["none", "clutch", "topRating", "topAp", "everPresent", "goals", "assists", "wall", "regular", "points", "appearances"] as const) {
+      const h = { key, year: "2026", n: 7 };
+      expect(headlineText(h, true)).not.toMatch(/[\uac00-\ud7a3]/);
+      expect(headlineText(h, true).length).toBeGreaterThan(3);
+      expect(headlineText(h, false).length).toBeGreaterThan(3);
+    }
+  });
+
+  it("tells futsal and football apart, and the split adds up to the whole", () => {
+    // every fixture in this set is futsal, so there is one bucket and no extra scene
+    expect(r.bySport.map(s => s.sport)).toEqual(["futsal"]);
+    expect(r.bySport[0].apps).toBe(r.apps);
+    expect(r.bySport[0].goals).toBe(r.goals);
+    expect(r.bySport[0].assists).toBe(r.assists);
+    expect(recapScenes(r)).not.toContain("sport");
+
+    // make one of the three a football match: now both sports show, and the totals still agree
+    const mixed = buildRecap(
+      input({
+        matches: matches.map(m => (m.id === 11 ? ({ ...m, match_format: "soccer11", match_type: "11:11 축구" } as Match) : m)),
+      }),
+    );
+    expect(mixed.apps).toBe(r.apps);
+    expect(mixed.bySport.map(s => s.sport).sort()).toEqual(["futsal", "soccer"]);
+    expect(mixed.bySport.reduce((a, s) => a + s.apps, 0)).toBe(mixed.apps);
+    expect(mixed.bySport.reduce((a, s) => a + s.goals, 0)).toBe(mixed.goals);
+    expect(mixed.bySport.reduce((a, s) => a + s.assists, 0)).toBe(mixed.assists);
+    expect(mixed.bySport.reduce((a, s) => a + s.quarters, 0)).toBe(mixed.quarters);
+    expect(mixed.bySport.reduce((a, s) => a + s.wins + s.draws + s.losses, 0)).toBe(
+      mixed.wins + mixed.draws + mixed.losses,
+    );
+    // most-played sport first
+    expect(mixed.bySport[0].apps).toBeGreaterThanOrEqual(mixed.bySport[1].apps);
+    expect(recapScenes(mixed)).toContain("sport");
   });
 
   it("gives a member who never played an empty recap, and guests none at all", () => {

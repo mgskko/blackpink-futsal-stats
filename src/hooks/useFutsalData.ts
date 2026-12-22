@@ -79,17 +79,82 @@ function writeTableCache(table: string, data: unknown[]) {
   }
 }
 
+// ─── One request for the whole club, not one per table ───────────────────────
+// Every request to the database costs about the same second whatever it asks for — a 23-row table
+// is as slow as a 648-row one — and holds a connection while it waits. Eight of them on each launch
+// is what used to exhaust the pool and answer "데이터베이스 연결 시간 초과". These two functions
+// return the same rows in one round trip each, so a launch opens two connections instead of eight.
+// They run as the caller, so everyone still reads exactly what they are allowed to read.
+
+type Bundle = "core" | "rest";
+const RPC_OF = { core: "club_core", rest: "club_rest" } as const;
+/** Which bundle each table arrives in. A table that is in neither is fetched on its own. */
+const BUNDLE_OF: Record<string, Bundle> = {
+  matches: "core",
+  teams: "core",
+  results: "core",
+  venues: "core",
+  players: "rest",
+  rosters: "rest",
+  goal_events: "rest",
+  match_quarters: "rest",
+};
+type BundleRows = Record<string, unknown[]>;
+
 /**
- * index.html starts the public tables downloading before this bundle has even parsed, which on a
- * phone saves about a second. The first read of a table takes that response instead of opening a
- * second request; anything unexpected falls through to the normal fetch.
+ * index.html starts the core bundle downloading before this file has even parsed, which on a phone
+ * saves about a second. Anything unexpected falls through to a normal request.
  */
-function takePrefetched<T>(table: string): Promise<T[] | null> {
+function takePrefetched(bundle: Bundle): Promise<BundleRows | null> | null {
   const store = (window as Window & { __bfcPrefetch?: Record<string, Promise<unknown>> }).__bfcPrefetch;
-  const p = store?.[table];
-  if (!p) return Promise.resolve(null);
-  delete store![table];
-  return p.then(d => (Array.isArray(d) && d.length < PAGE ? (d as T[]) : null)).catch(() => null);
+  const p = store?.[bundle];
+  if (!p) return null;
+  delete store[bundle];
+  return p.then(d => (d && typeof d === "object" && !Array.isArray(d) ? (d as BundleRows) : null)).catch(() => null);
+}
+
+// A reader who may not read one of a bundle's tables is refused the whole bundle — a signed-out
+// visitor and the squad list, today. Asking again on every screen would cost them a wasted round
+// trip each time, so the first refusal stands for this visit and they go straight to the tables
+// they may read. A timeout is not a refusal: the database may well answer the next request.
+const refused = new Set<Bundle>();
+
+async function callBundle(bundle: Bundle): Promise<BundleRows | null> {
+  if (refused.has(bundle)) return null;
+  try {
+    const { data, error } = await withTimeout(supabase.rpc(RPC_OF[bundle]));
+    if (error) {
+      const code = (error as { code?: string }).code;
+      if (code === "42501" || code === "PGRST301") refused.add(bundle);
+      return null;
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+    return data as BundleRows;
+  } catch {
+    return null; // a timeout: the caller asks for the tables one by one instead
+  }
+}
+
+// The tables of one bundle all mount in the same tick, so they share a single call. The hold is
+// deliberately short: a later refresh must ask the database again rather than replay this answer.
+const BUNDLE_SHARE_MS = 2_000;
+const inFlight = new Map<Bundle, { at: number; rows: Promise<BundleRows | null> }>();
+
+function loadBundle(bundle: Bundle): Promise<BundleRows | null> {
+  const held = inFlight.get(bundle);
+  if (held && Date.now() - held.at < BUNDLE_SHARE_MS) return held.rows;
+  const early = takePrefetched(bundle);
+  const rows = early ? early.then(d => d ?? callBundle(bundle)) : callBundle(bundle);
+  inFlight.set(bundle, { at: Date.now(), rows });
+  return rows;
+}
+
+/** This table's rows out of its bundle, or null if the bundle is unavailable to this reader. */
+async function takeBundled<T>(table: string): Promise<T[] | null> {
+  const bundle = BUNDLE_OF[table];
+  if (!bundle) return null;
+  const rows = (await loadBundle(bundle))?.[table];
+  return Array.isArray(rows) ? (rows as T[]) : null;
 }
 
 /**
@@ -103,7 +168,7 @@ export function useTable<T>(table: string, enabled = true) {
     enabled,
     queryKey: [table],
     queryFn: async () => {
-      const data = (await takePrefetched<T>(table)) ?? (await fetchAll<T>(table));
+      const data = (await takeBundled<T>(table)) ?? (await fetchAll<T>(table));
       writeTableCache(table, data);
       return data;
     },

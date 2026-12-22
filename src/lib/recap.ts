@@ -1,7 +1,9 @@
 import { computeMatchRatings } from "@/lib/matchRating";
 import { guestIdSet, isGuestPlayer } from "@/lib/guests";
 import { partnerCombos } from "@/lib/combos";
+import { resolveTeamName } from "@/lib/displayName";
 import { slotLabel } from "@/lib/positions";
+import { sportLabel, sportOfMatch, type SportKey } from "@/lib/sport";
 import type { GoalEvent, Match, MatchQuarter, Player, Result, Roster, Team } from "@/hooks/useFutsalData";
 
 /**
@@ -14,6 +16,8 @@ export interface RecapMatch {
   id: number;
   date: string;
   opponent: string;
+  /** the opponent as English readers see them elsewhere in the app */
+  opponentEn: string;
   scoreFor: number | null;
   scoreAgainst: number | null;
   outcome: Outcome | null;
@@ -23,6 +27,30 @@ export interface RecapMatch {
   quarters: number;
 }
 export type Outcome = "win" | "draw" | "loss";
+
+/** The closing line, as a choice rather than a sentence, so it can be told in either language. */
+export type HeadlineKey =
+  | "none" | "clutch" | "topRating" | "topAp" | "everPresent"
+  | "goals" | "assists" | "wall" | "regular" | "points" | "appearances";
+export interface Headline {
+  key: HeadlineKey;
+  year: string;
+  n?: number;
+}
+
+/** What the member did in one of the two sports the club plays. */
+export interface SportSplit {
+  sport: SportKey;
+  apps: number;
+  goals: number;
+  assists: number;
+  quarters: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  /** mean match rating in that sport */
+  rating: number;
+}
 
 export interface RecapRank {
   /** 1-based place among members who played this year */
@@ -34,6 +62,8 @@ export interface Recap {
   year: string;
   playerId: number;
   name: string;
+  /** the member's English name when they have one, their Korean name otherwise */
+  nameEn: string;
   /** matches the member played */
   apps: number;
   /** matches the club played that year */
@@ -63,15 +93,17 @@ export interface Recap {
   /** highest-rated match */
   bestMatch: RecapMatch | null;
   /** most-played detailed position, e.g. "L-DM" with a Korean label */
-  position: { code: string; label: string; quarters: number } | null;
+  position: { code: string; label: string; labelEn: string; quarters: number } | null;
   /** teammate they combined with most (either direction) */
-  partner: { playerId: number; name: string; goals: number } | null;
+  partner: { playerId: number; name: string; nameEn: string; goals: number } | null;
   /** longest run of consecutive club matches attended */
   attendStreak: number;
   /** longest run of own appearances with at least one attack point */
   apStreak: number;
+  /** futsal and football told apart, most-played first; only sports actually played */
+  bySport: SportSplit[];
   /** one-line summary used on the closing card */
-  headline: string;
+  headline: Headline;
   /** true when there is enough to show a recap at all */
   hasData: boolean;
 }
@@ -118,18 +150,44 @@ function longestRun(flags: boolean[]): number {
   return best;
 }
 
-function headlineOf(r: Omit<Recap, "headline">): string {
-  if (!r.hasData) return `${r.year}년, 다음 시즌을 기다리는 중`;
-  if (r.mom >= 3) return `${r.year}년의 해결사`;
-  if (r.ratingRank?.place === 1) return `${r.year}년 최고 평점`;
-  if (r.apRank?.place === 1) return `${r.year}년 공격포인트 1위`;
-  if (r.attendanceRank?.place === 1) return `${r.year}년 개근왕`;
-  if (r.goals >= 10) return `${r.goals}골을 넣은 해`;
-  if (r.assists >= 10) return `${r.assists}도움을 깐 해`;
-  if (r.cleanSheetQuarters >= 10) return `${r.cleanSheetQuarters}쿼터를 잠근 해`;
-  if (r.apps >= r.clubMatches * 0.7 && r.clubMatches >= 5) return `거의 매 경기 함께한 해`;
-  if (r.ap > 0) return `${r.ap}개의 공격포인트를 남긴 해`;
-  return `${r.apps}경기를 함께한 해`;
+function headlineOf(r: Omit<Recap, "headline">): Headline {
+  const h = (key: HeadlineKey, n?: number): Headline => ({ key, year: r.year, n });
+  if (!r.hasData) return h("none");
+  if (r.mom >= 3) return h("clutch");
+  if (r.ratingRank?.place === 1) return h("topRating");
+  if (r.apRank?.place === 1) return h("topAp");
+  if (r.attendanceRank?.place === 1) return h("everPresent");
+  if (r.goals >= 10) return h("goals", r.goals);
+  if (r.assists >= 10) return h("assists", r.assists);
+  if (r.cleanSheetQuarters >= 10) return h("wall", r.cleanSheetQuarters);
+  if (r.apps >= r.clubMatches * 0.7 && r.clubMatches >= 5) return h("regular");
+  if (r.ap > 0) return h("points", r.ap);
+  return h("appearances", r.apps);
+}
+
+/** The headline as a sentence. */
+export function headlineText(h: Headline, isEn: boolean): string {
+  const n = h.n ?? 0;
+  switch (h.key) {
+    case "clutch": return isEn ? `The one who decided ${h.year}` : `${h.year}년의 해결사`;
+    case "topRating": return isEn ? `Top rating of ${h.year}` : `${h.year}년 최고 평점`;
+    case "topAp": return isEn ? `Most goal contributions in ${h.year}` : `${h.year}년 공격포인트 1위`;
+    case "everPresent": return isEn ? `Ever-present in ${h.year}` : `${h.year}년 개근왕`;
+    case "goals": return isEn ? `The year of ${n} goals` : `${n}골을 넣은 해`;
+    case "assists": return isEn ? `The year of ${n} assists` : `${n}도움을 깐 해`;
+    case "wall": return isEn ? `${n} quarters kept clean` : `${n}쿼터를 잠근 해`;
+    case "regular": return isEn ? "There for almost every match" : "거의 매 경기 함께한 해";
+    case "points": return isEn ? `${n} goal contributions` : `${n}개의 공격포인트를 남긴 해`;
+    case "appearances": return isEn ? `${n} matches together` : `${n}경기를 함께한 해`;
+    default: return isEn ? `${h.year} — waiting for next season` : `${h.year}년, 다음 시즌을 기다리는 중`;
+  }
+}
+
+/** A sport's own line, e.g. "풋살 12경기 · 5골" */
+export function sportSplitLabel(s: SportSplit, isEn: boolean): string {
+  return isEn
+    ? `${sportLabel(s.sport, true)} ${s.apps} ${s.apps === 1 ? "match" : "matches"}`
+    : `${sportLabel(s.sport, false)} ${s.apps}경기`;
 }
 
 export interface RecapInput {
@@ -158,6 +216,7 @@ export function buildRecap(input: RecapInput): Recap {
   const overrideKeyed = input.overrideKeyed ?? new Map<string, number>();
   const me = players.find(p => p.id === playerId);
   const name = me?.name ?? "";
+  const nameEn = me?.name_en?.trim() || name;
   const guestIds = guestIdSet(players);
   const isGuest = !me || isGuestPlayer(me);
 
@@ -219,6 +278,7 @@ export function buildRecap(input: RecapInput): Recap {
   let mom = 0;
   const slotCount = new Map<string, number>();
   const attended: boolean[] = [];
+  const sportTally = new Map<SportKey, { apps: number; goals: number; assists: number; quarters: number; wins: number; draws: number; losses: number; ratings: number[] }>();
 
   for (const m of yMatches) {
     const d = detailByMatch.get(m.id)?.get(playerId);
@@ -239,6 +299,7 @@ export function buildRecap(input: RecapInput): Recap {
       id: m.id,
       date: m.date,
       opponent: oppName,
+      opponentEn: m.is_custom ? "Intra-club" : resolveTeamName(oppName, "en"),
       scoreFor: row?.score_for ?? null,
       scoreAgainst: row?.score_against ?? null,
       outcome,
@@ -258,6 +319,18 @@ export function buildRecap(input: RecapInput): Recap {
     else if (outcome === "loss") losses++;
     if (momByMatch.get(m.id) === playerId) mom++;
     if (d.slot) slotCount.set(d.slot, (slotCount.get(d.slot) ?? 0) + d.quartersPlayed);
+
+    const sport = sportOfMatch(m);
+    const tally = sportTally.get(sport) ?? { apps: 0, goals: 0, assists: 0, quarters: 0, wins: 0, draws: 0, losses: 0, ratings: [] };
+    tally.apps++;
+    tally.goals += d.goals;
+    tally.assists += d.assists;
+    tally.quarters += d.quartersPlayed;
+    if (outcome === "win") tally.wins++;
+    else if (outcome === "draw") tally.draws++;
+    else if (outcome === "loss") tally.losses++;
+    tally.ratings.push(d.rating);
+    sportTally.set(sport, tally);
   }
 
   const goals = mine.reduce((s, x) => s + x.goals, 0);
@@ -274,7 +347,23 @@ export function buildRecap(input: RecapInput): Recap {
   const bestSlot = [...slotCount.entries()].sort((a, b) => b[1] - a[1])[0];
   const partners = partnerCombos(yEvents, playerId, new Set(members.map(p => p.id)), 1);
   const top = partners[0];
-  const partnerName = top ? players.find(p => p.id === top.partnerId)?.name ?? "" : "";
+  const partnerOf = top ? players.find(p => p.id === top.partnerId) : undefined;
+  const partnerName = partnerOf?.name ?? "";
+  const partnerNameEn = partnerOf?.name_en?.trim() || partnerName;
+
+  const bySport: SportSplit[] = [...sportTally.entries()]
+    .map(([sport, t]) => ({
+      sport,
+      apps: t.apps,
+      goals: t.goals,
+      assists: t.assists,
+      quarters: t.quarters,
+      wins: t.wins,
+      draws: t.draws,
+      losses: t.losses,
+      rating: t.ratings.length ? Number(mean(t.ratings).toFixed(2)) : 0,
+    }))
+    .sort((a, b) => b.apps - a.apps || a.sport.localeCompare(b.sport));
 
   const bestMonthIdx = byMonth.reduce((best, v, i) => (v > byMonth[best] ? i : best), 0);
   const bestMonthAp = byMonth[bestMonthIdx] ?? 0;
@@ -283,6 +372,7 @@ export function buildRecap(input: RecapInput): Recap {
     year,
     playerId,
     name,
+    nameEn,
     apps,
     clubMatches: yMatches.length,
     attendanceRank: isGuest ? null : rankOf(apps, appsAll),
@@ -304,8 +394,16 @@ export function buildRecap(input: RecapInput): Recap {
     bestMonth: bestMonthAp > 0 ? bestMonthIdx + 1 : null,
     bestMonthAp,
     bestMatch,
-    position: bestSlot ? { code: bestSlot[0], label: slotLabel(bestSlot[0], false) || bestSlot[0], quarters: bestSlot[1] } : null,
-    partner: top && top.total > 0 ? { playerId: top.partnerId, name: partnerName, goals: top.total } : null,
+    position: bestSlot
+      ? {
+          code: bestSlot[0],
+          label: slotLabel(bestSlot[0], false) || bestSlot[0],
+          labelEn: slotLabel(bestSlot[0], true) || bestSlot[0],
+          quarters: bestSlot[1],
+        }
+      : null,
+    partner: top && top.total > 0 ? { playerId: top.partnerId, name: partnerName, nameEn: partnerNameEn, goals: top.total } : null,
+    bySport,
     attendStreak: longestRun(attended),
     apStreak: longestRun(mine.map(x => x.goals + x.assists > 0)),
     hasData: !isGuest && apps > 0,
@@ -326,6 +424,7 @@ export type SceneKind =
   | "partner"
   | "position"
   | "record"
+  | "sport"
   | "card";
 
 /** Scenes in order, skipping the ones this member has nothing to show for. */
@@ -338,8 +437,10 @@ export function recapScenes(r: Recap): SceneKind[] {
   if (r.partner) out.push("partner");
   if (r.position) out.push("position");
   if (r.wins + r.draws + r.losses > 0) out.push("record");
+  if (r.bySport.length > 1) out.push("sport");
   out.push("card");
   return out;
 }
 
-export const MONTH_LABEL = (m: number) => `${m}월`;
+const MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const MONTH_LABEL = (m: number, isEn = false) => (isEn ? MONTH_EN[m - 1] ?? String(m) : `${m}월`);
