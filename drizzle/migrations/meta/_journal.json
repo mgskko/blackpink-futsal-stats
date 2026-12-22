@@ -99,6 +99,13 @@
       "when": 1797913576201,
       "tag": "0013_split_club_snapshot_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797917658737,
+      "tag": "0014_restore_guest_players_read",
+      "breakpoints": true
     }
   ]
 }
